@@ -66,6 +66,7 @@ Debugger::enable(); // Auto-detects environment
 // Debugger::enable('23.75.345.200'); // Restrict debug bar to specific IPs
 Debugger::$logDirectory = __DIR__ . $ds . '..' . $ds . 'log'; // Log directory
 Debugger::$strictMode = true; // Show all errors (set to E_ALL & ~E_DEPRECATED for less noise)
+Debugger::$showBar = false;
 // Debugger::$maxLen = 1000; // Max length of dumped variables (default: 150)
 // Debugger::$maxDepth = 5; // Max depth of dumped structures (default: 3)
 // Debugger::$editor = 'vscode'; // Enable clickable file links in debug bar
@@ -83,12 +84,27 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // $dsn = 'mysql:host=' . $config['database']['host'] . ';dbname=' . $config['database']['dbname'] . ';charset=utf8mb4';
 
 // SQLite Example:
-// $dsn = 'sqlite:' . $config['database']['file_path'];
+if (!is_file($config['database']['file_path'])) {
+	throw new RuntimeException('La base SQLite configurée est introuvable.');
+}
+$dsn = 'sqlite:' . $config['database']['file_path'];
 
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 // $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;
-// $app->register('db', $pdoClass, [ $dsn, $config['database']['user'] ?? null, $config['database']['password'] ?? null ]);
+$app->register('db', PdoWrapper::class, [ $dsn ]);
+$app->db()->exec('PRAGMA foreign_keys = ON');
+$app->db()->exec('PRAGMA busy_timeout = 5000');
+$app->db()->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+session_name('location_session');
+session_start([
+	'use_strict_mode' => true,
+	'cookie_httponly' => true,
+	'cookie_samesite' => 'Lax',
+	'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+	'cookie_path' => base_url(),
+]);
 
 /**********************************************
  *         Third-Party Integrations           *

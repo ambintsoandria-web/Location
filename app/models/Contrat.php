@@ -4,8 +4,127 @@ use flight\ActiveRecord;
 
 class Contrat extends ActiveRecord
 {
+    private $db;
+
     public function __construct($db)
     {
+        $this->db = $db;
         parent::__construct($db, 'contrats');
     }
+
+    public function getActifBien($bien_id)
+    {
+        return $this->eq('bien_id', $bien_id)->eq('statut', 'ACTIF')->find();
+    }
+
+    public function getActifClient($locataire_id)
+    {
+        return $this->eq('locataire_id', $locataire_id)->eq('statut', 'ACTIF')->find();
+    }
+
+    public function getByAgentId($agent_id, $id)
+    {
+        return $this->eq('agent_id', $agent_id)->find($id);
+    }
+
+    public function createContrat($bien_id, $locataire_id, $agent_id, $date_debut, $jour_echeance, $loyer_fixe, $caution_versee)
+    {
+        $this->numero_bail = 'BAIL-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(5)));
+        $this->bien_id = $bien_id;
+        $this->locataire_id = $locataire_id;
+        $this->agent_id = $agent_id;
+        $this->date_debut = $date_debut;
+        $this->jour_echeance = (int) $jour_echeance;
+        $this->loyer_fixe = (float) $loyer_fixe;
+        $this->caution_versee = (float) $caution_versee;
+        $this->statut = 'ACTIF';
+        $this->insert();
+        return $this;
+    }
+
+    public function getByLocataireId($locataire_id, $id)
+    {
+        return $this->eq('locataire_id', $locataire_id)->find($id);
+    }
+
+    public function getContratActifClient($locataire_id, $id)
+    {
+        return $this->eq('locataire_id', $locataire_id)->eq('statut', 'ACTIF')->find($id);
+    }
+
+    public function getByAgent($userId)
+    {
+        $statement = $this->db->prepare('SELECT c.*, b.titre AS bien_titre, b.quartier AS bien_quartier, b.statut AS bien_statut, u.nom AS client_nom, u.prenom AS client_prenom, u.email AS client_email
+            FROM contrats c
+            JOIN biens b ON b.id = c.bien_id
+            JOIN users u ON u.id = c.locataire_id
+            WHERE c.agent_id = ?
+            ORDER BY c.id DESC');
+        $statement->execute([$userId]);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    public function getByClient($userId)
+    {
+        $statement = $this->db->prepare('SELECT c.*, b.titre AS bien_titre, b.quartier AS bien_quartier, b.statut AS bien_statut, u.nom AS client_nom, u.prenom AS client_prenom, u.email AS client_email
+            FROM contrats c
+            JOIN biens b ON b.id = c.bien_id
+            JOIN users u ON u.id = c.locataire_id
+            WHERE c.locataire_id = ?
+            ORDER BY c.id DESC');
+        $statement->execute([$userId]);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    public function creerDepuisVisite($id, $agentId, $date_debut, $jour_echeance, $loyer_fixe, $caution_versee)
+    {
+        $db = $this->db;
+        $db->beginTransaction();
+        try {
+            $data = $this->getVisiteConfirmee($id, $agentId);
+            $bien = $data['bien'];
+            $visite = $data['visite'];
+            $existingBien = (new Contrat($db))->getActifBien($bien->id);
+            $existingClient = (new Contrat($db))->getActifClient($visite->client_id);
+            if ($existingBien->id || $existingClient->id) {
+                throw new \DomainException('Le bien ou le client possède déjà un contrat actif.', 409);
+            }
+            $contrat = new Contrat($db);
+            $contrat->createContrat($bien->id, $visite->client_id, $agentId, $date_debut, $jour_echeance, $loyer_fixe, $caution_versee);
+
+            $bien->markLoue();
+
+            $loyer = new PaiementLoyer($db);
+            $loyer->createLoyer($contrat->id, $contrat->loyer_fixe, $contrat->jour_echeance);
+
+            $visite->markEffectuee();
+            $db->commit();
+        } catch (\Throwable $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    private function getVisiteConfirmee($id, $agentId)
+    {
+        $visite = (new Visite($this->db))->getById($id);
+        if (!$visite->id) {
+            throw new \DomainException('Visite introuvable.', 404);
+        }
+        $bien = (new Bien($this->db))->getBienAgent($agentId, $visite->bien_id);
+        if (!$bien->id) {
+            throw new \DomainException('Ce bien ne vous appartient pas.', 403);
+        }
+        if ($visite->statut !== 'CONFIRMEE' || $bien->statut !== 'DISPONIBLE') {
+            throw new \DomainException('Cette visite ne permet plus de créer un bail.', 409);
+        }
+        $client = (new User($this->db))->getClientActif($visite->client_id);
+        if (!$client->id) {
+            throw new \DomainException('Ce client est indisponible.', 409);
+        }
+        return ['visite' => $visite, 'bien' => $bien];
+    }
+
 }
