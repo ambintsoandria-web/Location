@@ -23,6 +23,11 @@ $app = Flight::app();
  */
 $config = require('config.php');
 
+require_once __DIR__ . '/../utils/helpers.php';
+foreach (glob(__DIR__ . '/../models/*.php') as $modelFile) {
+	require_once $modelFile;
+}
+
 /*
  * Load the services file.
  * A "service" is basically something special that you want to use in your app.

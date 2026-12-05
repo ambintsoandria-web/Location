@@ -1,0 +1,281 @@
+<?php
+
+require __DIR__ . '/../vendor/autoload.php';
+date_default_timezone_set('Indian/Antananarivo');
+foreach (glob(__DIR__ . '/../app/models/*.php') as $file) {
+    require_once $file;
+}
+
+$root = dirname(__DIR__);
+$directory = sys_get_temp_dir() . '/location-test-' . bin2hex(random_bytes(5));
+mkdir($directory);
+$database = $directory . '/test.db';
+$db = new PDO('sqlite:' . $database);
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec(file_get_contents($root . '/database/location.sql'));
+$password = 'Test-Location-2026';
+
+function check($condition, $message)
+{
+    if (!$condition) {
+        global $lastResponse;
+        $body = preg_replace('/<(style|script)\b[^>]*>.*?<\/\1>/si', '', $lastResponse['body'] ?? '');
+        echo substr(html_entity_decode(strip_tags($body)), 0, 4000) . PHP_EOL;
+        throw new RuntimeException($message);
+    }
+    echo 'OK ' . $message . PHP_EOL;
+}
+
+function request($path, $jar, $data = null)
+{
+    global $base, $lastResponse;
+    $curl = curl_init($base . $path);
+    curl_setopt_array($curl, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HEADER => true,
+        CURLOPT_COOKIEJAR => $jar,
+        CURLOPT_COOKIEFILE => $jar,
+        CURLOPT_TIMEOUT => 15,
+    ]);
+    if ($data !== null) {
+        curl_setopt($curl, CURLOPT_POST, true);
+        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($data));
+    }
+    $response = curl_exec($curl);
+    if ($response === false) {
+        throw new RuntimeException(curl_error($curl));
+    }
+    $size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
+    $lastResponse = [
+        'status' => curl_getinfo($curl, CURLINFO_RESPONSE_CODE),
+        'headers' => substr($response, 0, $size),
+        'body' => substr($response, $size),
+    ];
+    return $lastResponse;
+}
+
+function token($path, $jar)
+{
+    $response = request($path, $jar);
+    if (!preg_match('/name="csrf" value="([a-f0-9]+)"/', $response['body'], $matches)) {
+        throw new RuntimeException('Jeton CSRF introuvable sur ' . $path . ' : ' . $response['status']);
+    }
+    return $matches[1];
+}
+
+function login($email, $jar)
+{
+    global $password;
+    if (is_file($jar)) {
+        unlink($jar);
+    }
+    return request('/login', $jar, [
+        'csrf' => token('/login', $jar),
+        'email' => $email,
+        'mot_de_passe' => $password,
+    ]);
+}
+
+$agents = [];
+foreach (['agent', 'autre-agent', 'admin', 'autre-client'] as $name) {
+    $user = new App\Model\User($db);
+    $user->nom = 'Test';
+    $user->prenom = $name;
+    $user->email = $name . '@example.test';
+    $user->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
+    $user->role = $name === 'admin' ? 'ADMIN' : ($name === 'autre-client' ? 'CLIENT' : 'AGENT');
+    $user->insert();
+    $agents[$name] = $user;
+}
+
+$socket = stream_socket_server('tcp://127.0.0.1:0');
+$address = stream_socket_get_name($socket, false);
+fclose($socket);
+$base = 'http://' . $address;
+putenv('LOCATION_DATABASE=' . $database);
+$process = proc_open([PHP_BINARY, '-S', $address, '-t', $root . '/public'], [
+    0 => ['pipe', 'r'],
+    1 => ['file', $directory . '/server.log', 'a'],
+    2 => ['file', $directory . '/server.log', 'a'],
+], $pipes, $root);
+fclose($pipes[0]);
+$guest = $directory . '/guest.cookies';
+$client = $directory . '/client.cookies';
+$agent = $directory . '/agent.cookies';
+$other = $directory . '/other.cookies';
+$admin = $directory . '/admin.cookies';
+$checksPassed = false;
+
+try {
+    $db->exec("INSERT INTO type_biens (code, libelle) VALUES ('DUPLEX', 'Duplex')");
+    check((new App\Model\TypeBien($db))->isValid('DUPLEX'), 'Types de biens lus en base');
+    $command = proc_open([PHP_BINARY, $root . '/tools/create-agent.php'], [
+        0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w'],
+    ], $commandPipes, $root);
+    fwrite($commandPipes[0], "Premier\nAgent\npremier-agent@example.test\n\n" . $password . "\n");
+    fclose($commandPipes[0]);
+    $commandOutput = stream_get_contents($commandPipes[1]);
+    fclose($commandPipes[1]);
+    fclose($commandPipes[2]);
+    $commandStatus = proc_close($command);
+    $createdAgent = (new App\Model\User($db))->eq('email', 'premier-agent@example.test')->find();
+    check($commandStatus === 0 && $createdAgent->role === 'AGENT' && password_verify($password, $createdAgent->mot_de_passe), 'Création du premier agent en ligne de commande');
+    for ($attempt = 0; $attempt < 50; $attempt++) {
+        $ready = @fsockopen('127.0.0.1', (int) substr(strrchr($address, ':'), 1));
+        if ($ready) {
+            fclose($ready);
+            break;
+        }
+        usleep(100000);
+    }
+    check(request('/', $guest)['status'] === 200, 'Catalogue public');
+    check(request('/assets/css/style.css', $guest)['status'] === 200, 'Feuille de style accessible');
+    check(request('/assets/images/property.svg', $guest)['status'] === 200, 'Illustration accessible');
+    $response = request('/agent', $guest);
+    check($response['status'] === 303 && strpos($response['headers'], 'Location: /login') !== false, 'Authentification obligatoire');
+    check(request('/client/incidents', $guest, [])['status'] === 303, 'Authentification avant traitement des formulaires');
+    check(request('/register', $guest, [])['status'] === 403, 'Protection CSRF');
+
+    $registration = [
+        'csrf' => token('/register', $client), 'nom' => 'Client', 'prenom' => '<script>test</script>',
+        'email' => 'client@example.test', 'mot_de_passe' => $password, 'role' => 'ADMIN',
+    ];
+    $bad = $registration;
+    $bad['email'] = 'incorrect';
+    check(request('/register', $client, $bad)['status'] === 422, 'Validation inscription');
+    check(request('/register', $client, $registration)['status'] === 303, 'Inscription client');
+    $user = (new App\Model\User($db))->eq('email', 'client@example.test')->find();
+    check($user->role === 'CLIENT' && (int) $user->email_verifie === 0 && password_verify($password, $user->mot_de_passe), 'Rôle imposé et mot de passe haché');
+    check(request('/register', $client, $registration)['status'] === 422, 'Email unique');
+    check(request('/login', $client, ['csrf' => token('/login', $client), 'email' => $user->email, 'mot_de_passe' => 'incorrect'])['status'] === 422, 'Mot de passe incorrect refusé');
+    $response = login($user->email, $client);
+    check($response['status'] === 303 && strpos($response['headers'], 'Location: /client') !== false, 'Connexion et redirection client');
+    $response = request('/client', $client);
+    check($response['status'] === 200 && strpos($response['body'], '&lt;script&gt;test&lt;/script&gt;') !== false, 'Dashboard client et échappement HTML');
+    check(request('/agent', $client)['status'] === 403, 'Rôle client limité');
+    $response = login('agent@example.test', $agent);
+    check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false, 'Connexion et redirection agent');
+    check(request('/agent', $agent)['status'] === 200, 'Dashboard agent');
+    check(strpos(request('/agent/biens/nouveau', $agent)['body'], 'Duplex') !== false, 'Nouveau type disponible dans le formulaire');
+    $bienData = [
+        'csrf' => token('/agent/biens/nouveau', $agent), 'titre' => 'Appartement <script>test</script>',
+        'description' => 'Une description de test', 'type_bien' => 'APPARTEMENT', 'quartier' => 'Analakely',
+        'adresse' => '12 rue de test', 'surface_m2' => '75', 'nb_pieces' => '3',
+        'loyer_mensuel' => '650000', 'caution' => '650000', 'meuble' => '1',
+        'url_photo' => 'https://example.test/photo.jpg', 'agent_id' => $agents['autre-agent']->id,
+    ];
+    $bad = $bienData;
+    $bad['surface_m2'] = '-1';
+    check(request('/agent/biens', $agent, $bad)['status'] === 422, 'Validation création de bien');
+    check(request('/agent/biens', $agent, $bienData)['status'] === 303, 'Publication du bien avec photo');
+    $bien = (new App\Model\Bien($db))->eq('titre', $bienData['titre'])->find();
+    check((int) $bien->agent_id === (int) $agents['agent']->id && $bien->statut === 'DISPONIBLE', 'Propriétaire du bien imposé par la session');
+    check(count((new App\Model\BienPhoto($db))->eq('bien_id', $bien->id)->findAll()) === 1, 'Photo enregistrée');
+    $deleted = new App\Model\Bien($db);
+    foreach (['agent_id', 'type_bien', 'quartier', 'adresse', 'surface_m2', 'nb_pieces', 'loyer_mensuel', 'caution'] as $field) {
+        $deleted->$field = $bien->$field;
+    }
+    $deleted->titre = 'BIEN SUPPRIME';
+    $deleted->reference = 'SUPPRIME';
+    $deleted->statut = 'DISPONIBLE';
+    $deleted->deleted_at = date('Y-m-d H:i:s');
+    $deleted->insert();
+    $response = request('/biens', $guest);
+    check(strpos($response['body'], 'Appartement &lt;script&gt;test&lt;/script&gt;') !== false && strpos($response['body'], 'BIEN SUPPRIME') === false, 'Catalogue échappé et suppression logique respectée');
+    check(strpos(request('/biens?quartier=Analakely&type_bien=APPARTEMENT&loyer_max=700000', $guest)['body'], 'Appartement &lt;script&gt;') !== false, 'Filtres combinés');
+    check(strpos(request('/biens?loyer_max=500000', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Loyer maximum');
+    check(strpos(request('/biens?quartier=Inconnu', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Filtre quartier');
+    check(strpos(request('/biens?type_bien=VILLA', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Filtre type');
+    check(request('/biens/' . $deleted->id, $guest)['status'] === 404, 'Détail supprimé inaccessible');
+    check(request('/biens/999999', $guest)['status'] === 404, 'Bien inexistant');
+    check(strpos(request('/biens/' . $bien->id, $guest)['body'], 'https://example.test/photo.jpg') !== false, 'Détail et photo');
+
+    $visitData = [
+        'csrf' => token('/biens/' . $bien->id, $client), 'date_visite' => date('Y-m-d\TH:i', time() + 86400),
+        'message_client' => 'Disponible demain', 'client_id' => $agents['autre-client']->id,
+    ];
+    $bad = $visitData;
+    $bad['date_visite'] = '2026-02-30T12:00';
+    check(request('/client/biens/' . $bien->id . '/visites', $client, $bad)['status'] === 422, 'Date de visite invalide refusée');
+    check(request('/client/biens/' . $bien->id . '/visites', $client, $visitData)['status'] === 303, 'Demande de visite');
+    $visite = (new App\Model\Visite($db))->eq('bien_id', $bien->id)->find();
+    check((int) $visite->client_id === (int) $user->id && $visite->statut === 'EN_ATTENTE', 'Client de la visite imposé par la session');
+    check(request('/client/biens/' . $bien->id . '/visites', $client, $visitData)['status'] === 409, 'Demande de visite en doublon refusée');
+    login('autre-agent@example.test', $other);
+    $otherToken = token('/agent', $other);
+    check(request('/agent/visites/' . $visite->id . '/confirmer', $other, ['csrf' => $otherToken])['status'] === 403, 'Agent tiers ne peut pas confirmer');
+    $agentToken = token('/agent', $agent);
+    check(request('/agent/visites/' . $visite->id . '/contrat', $agent)['status'] === 409, 'Bail avant confirmation refusé');
+    check(request('/agent/visites/' . $visite->id . '/confirmer', $agent, ['csrf' => $agentToken])['status'] === 303, 'Confirmation de visite');
+    check((new App\Model\Visite($db))->find($visite->id)->statut === 'CONFIRMEE', 'Statut de visite confirmé');
+    check(request('/agent/visites/' . $visite->id . '/contrat', $other)['status'] === 403, 'Agent tiers ne peut pas créer le bail');
+    $contratData = [
+        'csrf' => token('/agent/visites/' . $visite->id . '/contrat', $agent),
+        'date_debut' => date('Y-m-d'), 'jour_echeance' => '28', 'loyer_fixe' => '650000', 'caution_versee' => '650000',
+    ];
+    $bad = $contratData;
+    $bad['jour_echeance'] = '31';
+    check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $bad)['status'] === 422, 'Validation jour d’échéance');
+    $db->exec("CREATE TRIGGER test_fail_payment BEFORE INSERT ON paiements_loyers BEGIN SELECT RAISE(ABORT, 'test rollback'); END");
+    check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 500, 'Erreur simulée sur première échéance');
+    check(count((new App\Model\Contrat($db))->findAll()) === 0 && (new App\Model\Bien($db))->find($bien->id)->statut === 'DISPONIBLE', 'Transaction intégralement annulée');
+    $db->exec('DROP TRIGGER test_fail_payment');
+    check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 303, 'Création du contrat');
+    $contrat = (new App\Model\Contrat($db))->eq('bien_id', $bien->id)->find();
+    $loyer = (new App\Model\PaiementLoyer($db))->eq('contrat_id', $contrat->id)->find();
+    check($contrat->statut === 'ACTIF' && $contrat->numero_bail && (new App\Model\Bien($db))->find($bien->id)->statut === 'LOUE', 'Bail actif et bien loué');
+    check($loyer->mois_concerne === date('Y-m') && $loyer->statut === 'EN_ATTENTE' && (float) $loyer->montant === 650000.0, 'Première échéance du mois courant');
+    check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 409, 'Double bail refusé');
+    check(strpos(request('/biens', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Bien loué retiré du catalogue');
+    check(request('/client', $client)['status'] === 200 && request('/agent', $agent)['status'] === 200, 'Tableaux de bord avec contrat');
+    $loyer->date_echeance = date('Y-m-d', time() - 86400);
+    $loyer->update();
+    request('/agent', $agent);
+    check((new App\Model\PaiementLoyer($db))->find($loyer->id)->statut === 'EN_RETARD', 'Détection des loyers en retard');
+    login('autre-client@example.test', $other);
+    $otherToken = token('/client', $other);
+    check(request('/client/loyers/' . $loyer->id . '/payer', $other, ['csrf' => $otherToken, 'mode_paiement' => 'VIREMENT'])['status'] === 403, 'Client tiers ne peut pas payer ce loyer');
+    $clientToken = token('/client', $client);
+    check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'CARTE'])['status'] === 422, 'Mode de paiement invalide refusé');
+    check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'MOBILE_MONEY'])['status'] === 303, 'Règlement du loyer');
+    $paid = (new App\Model\PaiementLoyer($db))->find($loyer->id);
+    check($paid->statut === 'PAYE' && $paid->date_paiement && $paid->mode_paiement === 'MOBILE_MONEY', 'Date et mode de paiement enregistrés');
+    check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'VIREMENT'])['status'] === 409, 'Double paiement refusé');
+    $incidentData = ['csrf' => $clientToken, 'contrat_id' => $contrat->id, 'titre' => 'Fuite <script>test</script>', 'description' => 'Sous l’évier', 'priorite' => 'URGENTE'];
+    $bad = $incidentData;
+    $bad['csrf'] = $otherToken;
+    check(request('/client/incidents', $other, $bad)['status'] === 403, 'Client tiers ne peut pas signaler sur ce contrat');
+    check(request('/client/incidents', $client, $incidentData)['status'] === 303, 'Signalement d’incident');
+    $incident = (new App\Model\Incident($db))->eq('contrat_id', $contrat->id)->find();
+    check($incident->statut === 'OUVERT' && $incident->priorite === 'URGENTE', 'Incident ouvert et priorité conservée');
+    login('autre-agent@example.test', $other);
+    $otherToken = token('/agent', $other);
+    check(request('/agent/incidents/' . $incident->id . '/resoudre', $other, ['csrf' => $otherToken, 'commentaire_resolution' => 'Test'])['status'] === 403, 'Agent tiers ne peut pas résoudre');
+    check(request('/agent/incidents/' . $incident->id . '/resoudre', $agent, ['csrf' => $agentToken, 'commentaire_resolution' => 'Joint remplacé'])['status'] === 303, 'Résolution d’incident');
+    $resolved = (new App\Model\Incident($db))->find($incident->id);
+    check($resolved->statut === 'RESOLU' && $resolved->resolved_at && $resolved->commentaire_resolution === 'Joint remplacé', 'Résolution datée et commentée');
+    $response = login('admin@example.test', $admin);
+    check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false && request('/agent', $admin)['status'] === 200, 'Accès administrateur au dashboard agent');
+    check(request('/client', $admin)['status'] === 403, 'Rôle administrateur distinct du rôle client');
+    check(request('/logout', $client, ['csrf' => $clientToken])['status'] === 303, 'Déconnexion');
+    check(request('/client', $client)['status'] === 303, 'Session détruite');
+    check(request('/logout', $guest)['status'] === 405, 'Déconnexion par POST uniquement');
+    check(request('/biens?loyer_max%5B%5D=1', $guest)['status'] === 200, 'Paramètre GET mal formé maîtrisé');
+    $bienData['type_bien'] = 'DUPLEX';
+    $bienData['titre'] = 'Duplex depuis la table des types';
+    check(request('/agent/biens', $agent, $bienData)['status'] === 303, 'Publication avec un type ajouté en base');
+    $checksPassed = true;
+    echo PHP_EOL . 'Parcours complet validé sur une base temporaire.' . PHP_EOL;
+} finally {
+    proc_terminate($process);
+    proc_close($process);
+    if (!$checksPassed) {
+        echo PHP_EOL . file_get_contents($directory . '/server.log');
+    }
+    $db = null;
+    putenv('LOCATION_DATABASE');
+    foreach (glob($directory . '/*') as $file) {
+        @unlink($file);
+    }
+    @rmdir($directory);
+}

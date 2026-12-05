@@ -1,0 +1,107 @@
+<?php
+
+function base_url($path = '')
+{
+    $base = Flight::get('flight.base_url');
+    return rtrim($base ?: Flight::request()->base, '/') . '/' . ltrim($path, '/');
+}
+
+function e($value)
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function page($view, $data = [], $status = 200)
+{
+    Flight::response()->status($status);
+    Flight::render($view, $data, 'content');
+    Flight::render('layout', $data);
+}
+
+function redirect_to($path)
+{
+    Flight::response()->clearBody()->status(303)->header('Location', base_url($path))->send();
+    exit;
+}
+
+function stop_request($status, $message)
+{
+    page('error', ['title' => 'Action impossible', 'message' => $message], $status);
+    Flight::response()->send();
+    exit;
+}
+
+function flash($message)
+{
+    $_SESSION['flash'] = $message;
+}
+
+function csrf_token()
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function input($key, $default = '')
+{
+    $value = $_POST[$key] ?? $default;
+    return is_string($value) ? trim($value) : '';
+}
+
+function query_input($key)
+{
+    $value = $_GET[$key] ?? '';
+    return is_string($value) ? trim($value) : '';
+}
+
+function dashboard_path()
+{
+    return ($_SESSION['role'] ?? '') === 'CLIENT' ? '/client' : '/agent';
+}
+
+function money($value)
+{
+    return number_format((float) $value, 0, ',', ' ') . ' Ar';
+}
+
+function display_date($value, $withTime = false)
+{
+    return $value ? date($withTime ? 'd/m/Y à H:i' : 'd/m/Y', strtotime($value)) : '—';
+}
+
+function status_label($value)
+{
+    $labels = [
+        'DISPONIBLE' => 'Disponible', 'LOUE' => 'Loué', 'MAINTENANCE' => 'Maintenance',
+        'EN_ATTENTE' => 'En attente', 'CONFIRMEE' => 'Confirmée', 'EFFECTUEE' => 'Effectuée',
+        'ANNULEE' => 'Annulée', 'ACTIF' => 'Actif', 'TERMINE' => 'Terminé', 'RESILIE' => 'Résilié',
+        'PAYE' => 'Payé', 'EN_RETARD' => 'En retard', 'OUVERT' => 'Ouvert',
+        'EN_COURS' => 'En cours', 'RESOLU' => 'Résolu', 'BASSE' => 'Basse',
+        'NORMALE' => 'Normale', 'URGENTE' => 'Urgente',
+    ];
+    return $labels[$value] ?? ucfirst(strtolower(str_replace('_', ' ', $value)));
+}
+
+function photo_url($path)
+{
+    if (filter_var($path, FILTER_VALIDATE_URL) && parse_url($path, PHP_URL_SCHEME) === 'https') {
+        return $path;
+    }
+    if (!$path || strpos($path, ':') !== false || strpos($path, '//') === 0 || strpos($path, '\\') !== false) {
+        return base_url('/assets/images/property.svg');
+    }
+    return base_url($path);
+}
+
+function valid_date($value, $format = 'Y-m-d')
+{
+    $date = DateTime::createFromFormat('!' . $format, $value);
+    return $date && $date->format($format) === $value;
+}
+
+function valid_amount($value, $allowZero = false)
+{
+    return is_numeric($value) && is_finite((float) $value) && ($allowZero ? (float) $value >= 0 : (float) $value > 0);
+}

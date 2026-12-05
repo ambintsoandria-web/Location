@@ -17,7 +17,7 @@
  *         Application Environment            *
  **********************************************/
 // Set your timezone (e.g., 'America/New_York', 'UTC')
-date_default_timezone_set('UTC');
+date_default_timezone_set('Indian/Antananarivo');
 
 // Error reporting level (E_ALL recommended for development)
 error_reporting(E_ALL);
@@ -74,6 +74,7 @@ return [
 
 		// SQLite Example:
 		// 'file_path' => __DIR__ . $ds . '..' . $ds . 'database.sqlite', // Path to SQLite file
+		'file_path' => getenv('LOCATION_DATABASE') ?: __DIR__ . '/../../database/location.db',
 	],
 
 	// Google OAuth Credentials

@@ -1,7 +1,13 @@
 <?php
 
-use app\controllers\ApiExampleController;
+use app\controllers\AuthController;
+use app\controllers\BienController;
+use app\controllers\AgentController;
+use app\controllers\ClientController;
 use app\middlewares\SecurityHeadersMiddleware;
+use app\middlewares\AuthMiddleware;
+use app\middlewares\RoleMiddleware;
+use app\middlewares\CsrfMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
@@ -13,21 +19,30 @@ use flight\net\Router;
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 
-	$router->get('/', function () use ($app) {
-		$app->render('welcome', ['message' => 'niova ve ?You are gonna do great things!']); //ty le mampiasa view welcome
-	});
+	$router->get('/', [BienController::class, 'index']);
+	$router->get('/biens', [BienController::class, 'index']);
+	$router->get('/biens/@id:[0-9]+', [BienController::class, 'show']);
+	$router->get('/register', [AuthController::class, 'registerForm']);
+	$router->post('/register', [AuthController::class, 'register'])->addMiddleware(CsrfMiddleware::class);
+	$router->get('/login', [AuthController::class, 'loginForm']);
+	$router->post('/login', [AuthController::class, 'login'])->addMiddleware(CsrfMiddleware::class);
+	$router->post('/logout', [AuthController::class, 'logout'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
 
-	$router->get('/route-iray', function () use ($app) {
-		echo "<h1>route iray ve! <h1/>";
-	});
+	$router->group('/agent', function (Router $router) {
+		$router->get('', [AgentController::class, 'dashboard']);
+		$router->get('/biens/nouveau', [AgentController::class, 'bienForm']);
+		$router->post('/biens', [AgentController::class, 'createBien']);
+		$router->post('/visites/@id:[0-9]+/confirmer', [AgentController::class, 'confirmVisite']);
+		$router->get('/visites/@id:[0-9]+/contrat', [AgentController::class, 'contratForm']);
+		$router->post('/visites/@id:[0-9]+/contrat', [AgentController::class, 'createContrat']);
+		$router->post('/incidents/@id:[0-9]+/resoudre', [AgentController::class, 'resolveIncident']);
+	}, [AuthMiddleware::class, new RoleMiddleware(['ADMIN', 'AGENT']), CsrfMiddleware::class]);
 
-	$router->get('/hello-world/@name', function ($name) {
-		echo '<h1>Hello world! Oh hey ' . $name . '!</h1>';
-	});
+	$router->group('/client', function (Router $router) {
+		$router->get('', [ClientController::class, 'dashboard']);
+		$router->post('/biens/@id:[0-9]+/visites', [ClientController::class, 'requestVisite']);
+		$router->post('/loyers/@id:[0-9]+/payer', [ClientController::class, 'payLoyer']);
+		$router->post('/incidents', [ClientController::class, 'createIncident']);
+	}, [AuthMiddleware::class, new RoleMiddleware(['CLIENT']), CsrfMiddleware::class]);
 
-	$router->group('/api', function () use ($router) {
-		$router->get('/users', [ApiExampleController::class, 'getUsers']);
-		$router->get('/users/@id:[0-9]', [ApiExampleController::class, 'getUser']);
-		$router->post('/users/@id:[0-9]', [ApiExampleController::class, 'updateUser']);
-	});
 }, [SecurityHeadersMiddleware::class]);

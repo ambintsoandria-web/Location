@@ -27,14 +27,26 @@ CREATE TABLE auth_tokens (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE type_biens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    libelle TEXT NOT NULL
+);
+
+INSERT INTO type_biens (code, libelle) VALUES
+('APPARTEMENT', 'Appartement'),
+('MAISON', 'Maison'),
+('STUDIO', 'Studio'),
+('VILLA', 'Villa'),
+('BUREAU', 'Bureau');
+
 CREATE TABLE biens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     agent_id INTEGER NOT NULL,
     reference TEXT NOT NULL UNIQUE,
     titre TEXT NOT NULL,
     description TEXT,
-    type_bien TEXT NOT NULL
-        CHECK (type_bien IN ('APPARTEMENT','MAISON','STUDIO','VILLA','BUREAU')),
+    type_bien TEXT NOT NULL REFERENCES type_biens(code),
     quartier TEXT NOT NULL,
     adresse TEXT NOT NULL,
     surface_m2 REAL NOT NULL CHECK (surface_m2 > 0),

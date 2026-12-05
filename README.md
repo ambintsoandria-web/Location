@@ -1,3 +1,72 @@
+# Location — Gestion immobilière
+
+Application en Flight PHP, SQLite et vues PHP natives. Les modèles existants et les commentaires de configuration Flight sont conservés.
+
+## Démarrer
+
+PHP avec PDO SQLite et Composer sont nécessaires.
+
+```bash
+composer install
+composer start
+```
+
+Ouvrir http://localhost:8000. Le serveur doit exposer uniquement le dossier `public`.
+
+La base existante est `database/location.db`. Son chemin se trouve dans `app/config/config.php`. Si ce fichier manque, copier `app/config/config_sample.php` vers `app/config/config.php`. Aucun remplacement ni réinitialisation de la base n’est effectué au démarrage. Les dates utilisent le fuseau `Indian/Antananarivo`.
+
+## Créer le premier agent
+
+```bash
+php tools/create-agent.php
+```
+
+Le programme demande le prénom, le nom, l’email, le rôle (`AGENT` ou `ADMIN`) et le mot de passe. Les inscriptions publiques créent uniquement des comptes `CLIENT`.
+
+Pour ajouter les données de démonstration, exécuter `php tools/seed-demo.php`. Cette commande ajoute dix comptes (un administrateur, trois agents et six clients) et dix biens disponibles, sans créer de doublons lors des exécutions suivantes. Elle conserve les comptes et biens déjà présents.
+
+Comptes principaux : `admin@location.test`, `agent@location.test`, `client@location.test`. Leur mot de passe de démonstration est `aaaaaaaa`. Les autres comptes sont `agent2@location.test`, `agent3@location.test` et `client2@location.test` à `client6@location.test`.
+
+## Utiliser l’application
+
+1. L’agent se connecte sur `/login`, ajoute un bien et peut renseigner une adresse HTTPS pour sa photo principale.
+2. Le client crée un compte sur `/register`, parcourt `/biens`, filtre les annonces et demande une visite depuis le détail d’un bien.
+3. L’agent confirme la visite dans `/agent`, puis crée le bail depuis cette visite confirmée.
+4. La création du bail active le contrat, marque le bien comme loué et crée une échéance pour le mois courant. Ces opérations sont enregistrées dans une seule transaction.
+5. Le client retrouve son contrat et ses loyers dans `/client`, enregistre un règlement et peut signaler un incident.
+6. L’agent consulte les loyers en retard et résout les incidents avec un commentaire.
+
+Le bouton « Payer » enregistre le statut, la date et le mode de règlement dans SQLite. Aucun service bancaire ni encaissement Mobile Money n’est connecté. Le flow demandé crée la première échéance uniquement ; la génération automatique des mois suivants n’est pas incluse.
+
+Les tableaux de bord ne montrent que les données du compte connecté. `ADMIN` utilise le même espace que `AGENT`, avec son propre portefeuille. Les actions vérifient la session, le rôle, la propriété des données et le jeton CSRF. Les mots de passe sont hachés et les valeurs affichées passent par `htmlspecialchars` dans le helper `e()`.
+
+## Repères dans le code
+
+| Fichier ou dossier | Utilité |
+| --- | --- |
+| `app/config/routes.php` | Routes de l’application |
+| `app/controllers/AuthController.php` | Inscription, connexion, déconnexion |
+| `app/controllers/BienController.php` | Catalogue et détail public |
+| `app/controllers/AgentController.php` | Biens, visites, contrats, résolution d’incidents |
+| `app/controllers/ClientController.php` | Espace client, demandes, règlements, signalements |
+| `app/middlewares/` | Authentification, rôles, CSRF, en-têtes de sécurité |
+| `app/models/` | Les dix modèles Active Record existants |
+| `app/utils/helpers.php` | URL, échappement, vues et formats simples |
+| `app/views/` | Vues PHP et disposition commune |
+| `public/assets/css/style.css` | CSS commun et responsive |
+
+Les appels aux modèles utilisent uniquement `insert`, `update`, `find`, `findAll`, `eq`, `isNull` et `orderBy`. Le filtre de loyer maximum est appliqué en PHP. La connexion et les transactions utilisent PDO.
+
+## Vérifier le parcours
+
+```bash
+php tests/flow.php
+```
+
+Le test nécessite l’extension PHP cURL. Il lance son propre serveur local et utilise une base SQLite temporaire via `LOCATION_DATABASE`. Il vérifie le parcours complet, les contrôles d’accès, le CSRF, les filtres, l’échappement HTML, les doublons et le retour arrière de la transaction lors d’une erreur. Il ne modifie pas `database/location.db`.
+
+---
+
 # Flight PHP Skeleton App
 
 Use this skeleton application to quickly setup and start working on a new Flight PHP application. This application uses the latest version of Flight PHP v3.
