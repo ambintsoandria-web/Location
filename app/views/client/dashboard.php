@@ -3,7 +3,11 @@
         <span class="eyebrow">
             ESPACE LOCATAIRE
         </span>
-        <h1>Bienvenue, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+        <?php if ($section === 'overview'): ?>
+            <h1>Bienvenue, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+        <?php else: ?>
+            <h1><?= e($sectionTitle) ?></h1>
+        <?php endif; ?>
         <p class="muted">
             Votre logement et vos démarches, en toute simplicité.
         </p>
@@ -12,6 +16,7 @@
         Explorer les biens ↗
     </a>
 </div>
+<?php if ($section === 'overview'): ?>
 <div class="stats-grid client-stats">
     <div class="card stat-card">
         <span class="stat-label">
@@ -56,20 +61,9 @@
         </span>
     </div>
 </div>
-<nav class="section-tabs" aria-label="Sections de mon espace">
-    <a href="#logement">
-        Mon logement
-    </a>
-    <a href="#visites">
-        Mes visites
-    </a>
-    <a href="#loyers">
-        Mes loyers
-    </a>
-    <a href="#incidents">
-        Mes incidents
-    </a>
-</nav>
+
+<?php endif; ?>
+<?php if (in_array($section, ['overview', 'logement'], true)): ?>
 <section class="card home-contract" id="logement">
     <?php if ($active->id): ?>
         <div class="home-contract-intro">
@@ -149,6 +143,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['visites'], true)): ?>
 <section class="card table-section" id="visites">
     <div class="section-heading">
         <div>
@@ -215,6 +211,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['loyers'], true)): ?>
 <section class="card table-section" id="loyers">
     <div class="section-heading">
         <div>
@@ -323,6 +321,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['incidents'], true)): ?>
 <section class="card table-section" id="incidents">
     <div class="section-heading">
         <div>
@@ -409,8 +409,10 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
 <?php if ($active->id): ?>
-    <section class="card form-section" id="signaler">
+    <?php if (in_array($section, ['incidents'], true)): ?>
+<section class="card form-section" id="signaler">
         <div class="section-heading">
             <div>
                 <span class="eyebrow">
@@ -458,4 +460,5 @@
             </div>
         </form>
     </section>
+<?php endif; ?>
 <?php endif; ?>

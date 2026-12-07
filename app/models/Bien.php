@@ -46,6 +46,7 @@ class Bien extends ActiveRecord
             $this->setDetails($data);
             $this->update();
             $this->insertPhotos($photoPaths);
+            (new BienPhoto($db))->ensurePrimary($this->id);
             $db->commit();
             return $removedPhotoPaths;
         } catch (\Throwable $error) {
@@ -91,9 +92,9 @@ class Bien extends ActiveRecord
         return $this->eq('statut', 'DISPONIBLE')->isNull('deleted_at')->find($id);
     }
 
-    public function getCatalogue($quartier, $type, $maximum)
+    private function getFiltresCatalogue($quartier, $type, $maximum, $recherche)
     {
-        $sql = "SELECT b.*, (SELECT url_photo FROM bien_photos WHERE bien_id = b.id ORDER BY est_principale DESC, id ASC LIMIT 1) AS photo FROM biens b WHERE b.statut = 'DISPONIBLE' AND b.deleted_at IS NULL";
+        $sql = " WHERE b.statut = 'DISPONIBLE' AND b.deleted_at IS NULL";
         $params = [];
         if ($quartier !== '') {
             $sql .= ' AND b.quartier = ?';
@@ -105,14 +106,64 @@ class Bien extends ActiveRecord
         }
         if ($maximum !== '') {
             if (!valid_amount($maximum, true)) {
-                return [];
+                $sql .= ' AND 1 = 0';
+            } else {
+                $sql .= ' AND b.loyer_mensuel <= ?';
+                $params[] = (float) $maximum;
             }
-            $sql .= ' AND b.loyer_mensuel <= ?';
-            $params[] = (float) $maximum;
         }
-        $statement = $this->db->prepare($sql . ' ORDER BY b.created_at DESC, b.id DESC');
-        $statement->execute($params);
+        if ($recherche !== '') {
+            $sql .= ' AND (b.titre LIKE ? OR b.quartier LIKE ? OR b.reference LIKE ?)';
+            $params[] = '%' . $recherche . '%';
+            $params[] = '%' . $recherche . '%';
+            $params[] = '%' . $recherche . '%';
+        }
+        return ['sql' => $sql, 'params' => $params];
+    }
+
+    public function getNombreCatalogue($quartier, $type, $maximum, $recherche = '')
+    {
+        $filters = $this->getFiltresCatalogue($quartier, $type, $maximum, $recherche);
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM biens b' . $filters['sql']);
+        $statement->execute($filters['params']);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function getCatalogue($quartier, $type, $maximum, $recherche = '', $tri = 'recent', $page = 1)
+    {
+        $orders = ['recent' => 'b.created_at DESC, b.id DESC', 'loyer_asc' => 'b.loyer_mensuel ASC, b.id DESC', 'loyer_desc' => 'b.loyer_mensuel DESC, b.id DESC', 'surface' => 'b.surface_m2 DESC, b.id DESC'];
+        $order = $orders[$tri] ?? $orders['recent'];
+        $filters = $this->getFiltresCatalogue($quartier, $type, $maximum, $recherche);
+        $sql = 'SELECT b.*,
+            (SELECT url_photo FROM bien_photos WHERE bien_id = b.id ORDER BY est_principale DESC, id ASC LIMIT 1) AS photo,
+            (SELECT COUNT(*) FROM bien_photos WHERE bien_id = b.id) AS photo_count
+            FROM biens b';
+        $offset = (max(1, (int) $page) - 1) * 6;
+        $statement = $this->db->prepare($sql . $filters['sql'] . ' ORDER BY ' . $order . ' LIMIT 6 OFFSET ' . $offset);
+        $statement->execute($filters['params']);
         return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    public function getRepartitionAgent($agentId)
+    {
+        $statement = $this->db->prepare('SELECT statut, COUNT(*) AS total FROM biens WHERE agent_id = ? AND deleted_at IS NULL GROUP BY statut ORDER BY statut');
+        $statement->execute([$agentId]);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    public function getByReference($reference)
+    {
+        return $this->eq('reference', $reference)->find();
+    }
+
+    public function supprimer()
+    {
+        $contrat = (new Contrat($this->db))->getActifBien($this->id);
+        if ($contrat->id) {
+            throw new \DomainException('Un contrat actif est lie a ce bien.', 409);
+        }
+        $this->deleted_at = date('Y-m-d H:i:s');
+        return $this->update();
     }
 
     public function getQuartiers()
@@ -140,8 +191,9 @@ class Bien extends ActiveRecord
 
     private function insertPhotos($photoPaths)
     {
+        $hasPhotos = !empty((new BienPhoto($this->db))->getByBienIdList($this->id));
         foreach ($photoPaths as $index => $path) {
-            (new BienPhoto($this->db))->createPhoto($this->id, $path, $index === 0);
+            (new BienPhoto($this->db))->createPhoto($this->id, $path, !$hasPhotos && $index === 0);
         }
     }
 

@@ -86,7 +86,10 @@ function status_label($value)
 
 function photo_url($path)
 {
-    if (!is_string($path) || !preg_match('/\Auploads\/biens\/[a-f0-9]{32}\.(?:jpg|png|webp)\z/', $path)) {
+    if (!is_string($path) || !preg_match('/\Auploads\/(?:biens|demo)\/[a-f0-9]{32}\.(?:jpg|png|webp)\z/', $path)) {
+        return base_url('/assets/images/property.svg');
+    }
+    if (!is_file(__DIR__ . '/../../public/' . $path)) {
         return base_url('/assets/images/property.svg');
     }
     return base_url('/' . $path);

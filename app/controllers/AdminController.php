@@ -10,9 +10,19 @@ class AdminController
 {
     public function listUsers()
     {
+        $model = new User(Flight::db());
+        $recherche = query_input('q');
+        $role = query_input('role');
+        $etat = query_input('etat');
+        $tri = query_input('tri');
+        $total = $model->getNombreUtilisateurs($recherche, $role, $etat);
+        $pages = max(1, (int) ceil($total / 10));
+        $pageNumber = min($pages, max(1, (int) query_input('page')));
         page('admin/users', [
             'title' => 'Les utilisateurs',
-            'users' => (new User(Flight::db()))->getAll(),
+            'users' => $model->getListeUtilisateurs($recherche, $role, $etat, $tri, $pageNumber),
+            'recherche' => $recherche, 'roleFilter' => $role, 'etat' => $etat,
+            'tri' => $tri, 'total' => $total, 'pages' => $pages, 'pageNumber' => $pageNumber,
         ]);
     }
 
@@ -94,6 +104,9 @@ class AdminController
 
     public function disableUser($id)
     {
+        if ((int) $id === (int) $_SESSION['user_id']) {
+            stop_request(409, 'Vous ne pouvez pas désactiver votre propre compte.');
+        }
         $user = (new User(Flight::db()))->getById($id);
         if (!$user->id) {
             stop_request(404, 'Utilisateur introuvable.');

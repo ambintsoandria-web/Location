@@ -12,24 +12,101 @@
     </div>
     <a class="button" href="<?= e(base_url('/admin/users/nouveau')) ?>">
         Ajouter un utilisateur
-        <span aria-hidden="true">↗</span>
+        <span aria-hidden="true">
+            ↗
+        </span>
     </a>
 </div>
+<form class="card list-filters" action="<?= e(base_url('/admin/users')) ?>" method="get">
+    <label for="user-search">
+        Rechercher
+        <input id="user-search" name="q" type="search" value="<?= e($recherche) ?>" placeholder="Nom ou adresse email">
+    </label>
+    <label for="role-filter">
+        Rôle
+        <select id="role-filter" name="role">
+            <option value="">
+                Tous les rôles
+            </option>
+            <?php foreach (['CLIENT' => 'Clients', 'AGENT' => 'Agents', 'ADMIN' => 'Administrateurs'] as $code => $label): ?>
+                <option value="<?= e($code) ?>" <?= $roleFilter === $code ? 'selected' : '' ?>>
+                    <?= e($label) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </label>
+    <label for="etat-filter">
+        Statut
+        <select id="etat-filter" name="etat">
+            <option value="">
+                Tous les statuts
+            </option>
+            <option value="actif" <?= $etat === 'actif' ? 'selected' : '' ?>>
+                Actifs
+            </option>
+            <option value="inactif" <?= $etat === 'inactif' ? 'selected' : '' ?>>
+                Inactifs
+            </option>
+        </select>
+    </label>
+    <label for="user-tri">
+        Trier par
+        <select id="user-tri" name="tri">
+            <option value="recent">
+                Plus récents
+            </option>
+            <option value="nom" <?= $tri === 'nom' ? 'selected' : '' ?>>
+                Nom, de A à Z
+            </option>
+        </select>
+    </label>
+    <button class="button" type="submit">
+        Filtrer
+    </button>
+</form>
+<p class="muted">
+    <?= e($total) ?>
+    compte(s) trouvé(s).
+</p>
 <section class="card">
     <?php if (!$users): ?>
-        <p class="muted">Aucun utilisateur.</p>
+        <div class="empty-state">
+            <h2>
+                Aucun compte pour cette recherche
+            </h2>
+            <p>
+                Essayez un autre nom ou retirez un filtre.
+            </p>
+            <a class="button button-light" href="<?= e(base_url('/admin/users')) ?>">
+                Voir tous les utilisateurs
+            </a>
+        </div>
     <?php else: ?>
         <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
-                        <th>Nom</th>
-                        <th>Email</th>
-                        <th>Téléphone</th>
-                        <th>Rôle</th>
-                        <th>Créé le</th>
-                        <th>Statut</th>
-                        <th>Action</th>
+                        <th>
+                            Nom
+                        </th>
+                        <th>
+                            Email
+                        </th>
+                        <th>
+                            Téléphone
+                        </th>
+                        <th>
+                            Rôle
+                        </th>
+                        <th>
+                            Créé le
+                        </th>
+                        <th>
+                            Statut
+                        </th>
+                        <th>
+                            Action
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,17 +121,25 @@
                                     <?= e($user->prenom . ' ' . $user->nom) ?>
                                 <?php endif; ?>
                             </td>
-                            <td><?= e($user->email) ?></td>
-                            <td><?= e($user->telephone ?: '—') ?></td>
-                            <td><?= e(status_label($user->role)) ?></td>
-                            <td><?= e(display_date($user->created_at)) ?></td>
+                            <td>
+                                <?= e($user->email) ?>
+                            </td>
+                            <td>
+                                <?= e($user->telephone ?: '—') ?>
+                            </td>
+                            <td>
+                                <?= e(status_label($user->role)) ?>
+                            </td>
+                            <td>
+                                <?= e(display_date($user->created_at)) ?>
+                            </td>
                             <td>
                                 <span class="badge <?= $user->deleted_at === null ? 'actif' : '' ?>">
                                     <?= $user->deleted_at === null ? 'Actif' : 'Inactif' ?>
                                 </span>
                             </td>
                             <td>
-                                <form method="post" action="<?= e(base_url('/admin/users/' . $user->id . '/' . ($user->deleted_at === null ? 'desactiver' : 'activer'))) ?>">
+                                <form method="post" data-confirm="Confirmer le changement de statut de ce compte ?" action="<?= e(base_url('/admin/users/' . $user->id . '/' . ($user->deleted_at === null ? 'desactiver' : 'activer'))) ?>">
                                     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                     <button class="button button-small" type="submit">
                                         <?= $user->deleted_at === null ? 'Désactiver' : 'Réactiver' ?>
@@ -68,3 +153,12 @@
         </div>
     <?php endif; ?>
 </section>
+<?php if ($pages > 1): ?>
+    <nav class="pagination" aria-label="Pages des utilisateurs">
+        <?php for ($number = 1; $number <= $pages; $number++): ?>
+            <a href="<?= e(base_url('/admin/users?' . http_build_query(['q' => $recherche, 'role' => $roleFilter, 'etat' => $etat, 'tri' => $tri, 'page' => $number]))) ?>" <?= $number === $pageNumber ? 'aria-current="page"' : '' ?>>
+                <?= e($number) ?>
+            </a>
+        <?php endfor; ?>
+    </nav>
+<?php endif; ?>

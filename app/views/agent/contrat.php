@@ -1,4 +1,4 @@
-<a class="back-link" href="<?= e(base_url('/agent#visites')) ?>">
+<a class="back-link" href="<?= e(base_url('/agent/visites')) ?>">
     ← Retour aux visites
 </a>
 <div class="section-heading">

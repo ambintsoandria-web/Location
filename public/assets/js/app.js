@@ -1,0 +1,67 @@
+document.querySelectorAll('.menu-toggle').forEach(function (button) {
+    button.addEventListener('click', function () {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        document.getElementById('top-navigation').classList.toggle('is-open', open);
+    });
+});
+
+document.querySelectorAll('[data-photo-input]').forEach(function (input) {
+    const preview = document.querySelector('[data-photo-preview]');
+    const feedback = document.querySelector('[data-photo-feedback]');
+    let urls = [];
+    function validateFiles() {
+        const removed = document.querySelectorAll('input[name="remove_photos[]"]:checked').length;
+        const available = 10 - Number(input.dataset.existingPhotos || 0) + removed;
+        const files = Array.from(input.files);
+        let message = '';
+        if (files.length > available) {
+            message = 'Vous pouvez ajouter ' + available + ' photo(s) supplémentaire(s).';
+        } else if (files.some(function (file) { return file.size > 5 * 1024 * 1024; })) {
+            message = 'Chaque photo doit peser au maximum 5 Mo.';
+        } else if (files.some(function (file) { return !['image/jpeg', 'image/png', 'image/webp'].includes(file.type); })) {
+            message = 'Choisissez uniquement des photos JPG, PNG ou WEBP.';
+        }
+        input.setCustomValidity(message);
+        feedback.textContent = message || (files.length ? files.length + ' photo(s) sélectionnée(s). La première sera la couverture.' : 'Aucune photo sélectionnée.');
+    }
+    document.querySelectorAll('input[name="remove_photos[]"]').forEach(function (checkbox) {
+        checkbox.addEventListener('change', validateFiles);
+    });
+    input.addEventListener('change', function () {
+        urls.forEach(function (url) { URL.revokeObjectURL(url); });
+        urls = [];
+        preview.replaceChildren();
+        const files = Array.from(input.files);
+        validateFiles();
+        files.forEach(function (file) {
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return;
+            const figure = document.createElement('figure');
+            const img = document.createElement('img');
+            const caption = document.createElement('figcaption');
+            const url = URL.createObjectURL(file);
+            urls.push(url);
+            img.src = url;
+            img.alt = file.name;
+            caption.textContent = file.name;
+            figure.append(img, caption);
+            preview.append(figure);
+        });
+    });
+});
+
+document.querySelectorAll('form[data-submit]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+        const button = form.querySelector('button[type="submit"]');
+        if (button) {
+            button.disabled = true;
+            button.textContent = 'Enregistrement…';
+        }
+    });
+});
+
+document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+});

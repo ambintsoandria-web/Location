@@ -26,7 +26,7 @@ function check($condition, $message)
     echo 'OK ' . $message . PHP_EOL;
 }
 
-function request($path, $jar, $data = null)
+function request($path, $jar, $data = null, $multipart = false)
 {
     global $base, $lastResponse;
     $curl = curl_init($base . $path);
@@ -39,7 +39,7 @@ function request($path, $jar, $data = null)
     ]);
     if ($data !== null) {
         curl_setopt($curl, CURLOPT_POST, true);
-        curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($data));
+        curl_setopt($curl, CURLOPT_POSTFIELDS, $multipart ? $data : http_build_query($data));
     }
     $response = curl_exec($curl);
     if ($response === false) {
@@ -105,6 +105,7 @@ $agent = $directory . '/agent.cookies';
 $other = $directory . '/other.cookies';
 $admin = $directory . '/admin.cookies';
 $checksPassed = false;
+$uploadedPaths = [];
 
 try {
     $db->exec("INSERT INTO type_biens (code, libelle) VALUES ('DUPLEX', 'Duplex')");
@@ -156,6 +157,13 @@ try {
     $response = login('agent@example.test', $agent);
     check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false, 'Connexion et redirection agent');
     check(request('/agent', $agent)['status'] === 200, 'Dashboard agent');
+    foreach (['biens', 'visites', 'contrats', 'loyers', 'incidents'] as $screen) {
+        check(request('/agent/' . $screen, $agent)['status'] === 200, 'Page agent : ' . $screen);
+    }
+    check(strpos(request('/agent', $agent)['body'], 'class="section-tabs"') === false, 'Navigation regroupée en haut');
+    foreach (['logement', 'visites', 'loyers', 'incidents'] as $screen) {
+        check(request('/client/' . $screen, $client)['status'] === 200, 'Page client : ' . $screen);
+    }
     check(strpos(request('/agent/biens/nouveau', $agent)['body'], 'Duplex') !== false, 'Nouveau type disponible dans le formulaire');
     $bienData = [
         'csrf' => token('/agent/biens/nouveau', $agent), 'titre' => 'Appartement <script>test</script>',
@@ -188,7 +196,43 @@ try {
     check(strpos(request('/biens?type_bien=VILLA', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Filtre type');
     check(request('/biens/' . $deleted->id, $guest)['status'] === 404, 'Détail supprimé inaccessible');
     check(request('/biens/999999', $guest)['status'] === 404, 'Bien inexistant');
-    check(strpos(request('/biens/' . $bien->id, $guest)['body'], 'https://example.test/photo.jpg') !== false, 'Détail et photo');
+    check(strpos(request('/biens/' . $bien->id, $guest)['body'], '/assets/images/property.svg') !== false, 'Illustration locale en absence de photo');
+    $picture = imagecreatetruecolor(40, 30);
+    imagefill($picture, 0, 0, imagecolorallocate($picture, 70, 110, 170));
+    imagepng($picture, $directory . '/photo.png');
+    file_put_contents($directory . '/fake.png', '<?php echo "test";');
+    $uploadData = $bienData;
+    $uploadData['photos[0]'] = new CURLFile($directory . '/fake.png', 'image/png', 'fake.png');
+    check(request('/agent/biens/' . $bien->id, $agent, $uploadData, true)['status'] === 422, 'Fausse image refusée');
+    $uploadData['photos[0]'] = new CURLFile($directory . '/photo.png', 'image/png', 'salon.png');
+    $uploadData['photos[1]'] = new CURLFile($directory . '/photo.png', 'image/png', 'chambre.png');
+    check(request('/agent/biens/' . $bien->id, $agent, $uploadData, true)['status'] === 303, 'Ajout de plusieurs photos locales');
+    $savedPhotos = (new App\Model\BienPhoto($db))->getByBienIdList($bien->id);
+    check(count($savedPhotos) === 2, 'Deux photos liées au même bien');
+    foreach ($savedPhotos as $photo) {
+        $uploadedPaths[] = $root . '/public/' . $photo->url_photo;
+        check(is_file($root . '/public/' . $photo->url_photo), 'Photo enregistrée dans uploads');
+    }
+    check(strpos(request('/biens/' . $bien->id, $guest)['body'], $savedPhotos[0]->url_photo) !== false, 'Galerie avec les photos locales');
+    $tooMany = $bienData;
+    for ($index = 0; $index < 11; $index++) {
+        $tooMany['photos[' . $index . ']'] = new CURLFile($directory . '/photo.png', 'image/png', 'photo.png');
+    }
+    check(request('/agent/biens', $agent, $tooMany, true)['status'] === 422, 'Plus de dix photos refusées côté serveur');
+    $replace = $bienData;
+    $replace['remove_photos[]'] = (string) $savedPhotos[0]->id;
+    $replace['photos[0]'] = new CURLFile($directory . '/photo.png', 'image/png', 'nouveau-salon.png');
+    check(request('/agent/biens/' . $bien->id, $agent, $replace, true)['status'] === 303, 'Ajout et retrait de photos pendant la même modification');
+    check(!is_file($root . '/public/' . $savedPhotos[0]->url_photo), 'Ancienne photo supprimée du disque');
+    $remaining = (new App\Model\BienPhoto($db))->getByBienIdList($bien->id);
+    check(count($remaining) === 2 && (int) $remaining[0]->est_principale === 1, 'Une couverture conservée après suppression');
+    foreach ($remaining as $photo) {
+        $uploadedPaths[] = $root . '/public/' . $photo->url_photo;
+    }
+    login('autre-agent@example.test', $other);
+    $foreignEdit = $uploadData;
+    $foreignEdit['csrf'] = token('/agent', $other);
+    check(request('/agent/biens/' . $bien->id, $other, $foreignEdit, true)['status'] === 403, 'Modification par un agent tiers refusée');
 
     $visitData = [
         'csrf' => token('/biens/' . $bien->id, $client), 'date_visite' => date('Y-m-d\TH:i', time() + 86400),
@@ -224,6 +268,7 @@ try {
     $contrat = (new App\Model\Contrat($db))->eq('bien_id', $bien->id)->find();
     $loyer = (new App\Model\PaiementLoyer($db))->eq('contrat_id', $contrat->id)->find();
     check($contrat->statut === 'ACTIF' && $contrat->numero_bail && (new App\Model\Bien($db))->find($bien->id)->statut === 'LOUE', 'Bail actif et bien loué');
+    check(request('/agent/biens/' . $bien->id . '/supprimer', $agent, ['csrf' => $agentToken])['status'] === 409, 'Archivage avec bail actif refusé');
     check($loyer->mois_concerne === date('Y-m') && $loyer->statut === 'EN_ATTENTE' && (float) $loyer->montant === 650000.0, 'Première échéance du mois courant');
     check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 409, 'Double bail refusé');
     check(strpos(request('/biens', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Bien loué retiré du catalogue');
@@ -257,6 +302,12 @@ try {
     $response = login('admin@example.test', $admin);
     check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false && request('/agent', $admin)['status'] === 200, 'Accès administrateur au dashboard agent');
     check(request('/client', $admin)['status'] === 403, 'Rôle administrateur distinct du rôle client');
+    check(request('/admin/users', $agent)['status'] === 403, 'Gestion des comptes réservée à l’administrateur');
+    check(request('/admin/users', $admin)['status'] === 200, 'Liste des utilisateurs');
+    check(strpos(request('/admin/users?role=CLIENT&q=client', $admin)['body'], 'autre-agent@example.test') === false, 'Filtres de comptes par rôle et recherche');
+    $adminToken = token('/admin/users', $admin);
+    check(request('/admin/users/' . $agents['admin']->id . '/desactiver', $admin, ['csrf' => $adminToken])['status'] === 409, 'L’administrateur ne peut pas désactiver son propre compte');
+    check(request('/profil', $client)['status'] === 200 && request('/profil/modifier', $client)['status'] === 200, 'Profil et paramètres du compte');
     check(request('/logout', $client, ['csrf' => $clientToken])['status'] === 303, 'Déconnexion');
     check(request('/client', $client)['status'] === 303, 'Session détruite');
     check(request('/logout', $guest)['status'] === 405, 'Déconnexion par POST uniquement');
@@ -264,6 +315,23 @@ try {
     $bienData['type_bien'] = 'DUPLEX';
     $bienData['titre'] = 'Duplex depuis la table des types';
     check(request('/agent/biens', $agent, $bienData)['status'] === 303, 'Publication avec un type ajouté en base');
+    $archive = (new App\Model\Bien($db))->eq('titre', $bienData['titre'])->find();
+    check(request('/agent/biens/' . $archive->id . '/supprimer', $agent)['status'] === 200, 'Page de confirmation avant archivage');
+    check(request('/agent/biens/' . $archive->id . '/supprimer', $agent, ['csrf' => $agentToken])['status'] === 303, 'Archivage confirmé');
+    check((new App\Model\Bien($db))->find($archive->id)->deleted_at !== null, 'Suppression logique conservant les données');
+    check(request('/page-inconnue', $guest)['status'] === 404, 'Page introuvable personnalisée');
+    for ($index = 0; $index < 8; $index++) {
+        $data = $bienData;
+        $data['titre'] = 'Pagination ' . $index;
+        $data['loyer_mensuel'] = 100000 + $index * 10000;
+        (new App\Model\Bien($db))->createBien($agents['agent']->id, $data);
+    }
+    $pageOne = request('/biens?q=Pagination&tri=loyer_asc', $guest);
+    check(substr_count($pageOne['body'], 'class="property-card card"') === 6, 'Pagination SQL : six biens par page');
+    $pageTwo = request('/biens?q=Pagination&tri=loyer_asc&page=2', $guest);
+    check(substr_count($pageTwo['body'], 'class="property-card card"') === 2, 'Seconde page sans doublons');
+    check(strpos($pageOne['body'], 'Pagination 0') < strpos($pageOne['body'], 'Pagination 1'), 'Tri par loyer croissant');
+    check(strpos(request('/biens?q=Introuvable', $guest)['body'], 'class="property-card card"') === false, 'Recherche côté serveur');
     $checksPassed = true;
     echo PHP_EOL . 'Parcours complet validé sur une base temporaire.' . PHP_EOL;
 } finally {
@@ -273,6 +341,11 @@ try {
         echo PHP_EOL . file_get_contents($directory . '/server.log');
     }
     $db = null;
+    foreach ($uploadedPaths as $file) {
+        if (is_file($file)) {
+            unlink($file);
+        }
+    }
     putenv('LOCATION_DATABASE');
     foreach (glob($directory . '/*') as $file) {
         @unlink($file);

@@ -54,7 +54,8 @@
                 </div>
             <?php endif; ?>
         </div>
-        <script src="<?= e(base_url('/assets/js/carousel.js')) ?>" defer></script>
+        <script src="<?= e(base_url('/assets/js/carousel.js')) ?>" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
+        <?php if (strpos($bien->reference, 'DEMO-') === 0): ?><p class="photo-feedback">Photos d’illustration · Bien de démonstration</p><?php endif; ?>
         <section class="card detail-info">
             <h2>
                 Un espace à découvrir

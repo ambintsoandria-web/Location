@@ -1,49 +1,55 @@
 <section class="hero">
     <div class="hero-content">
-        <span class="eyebrow">
+        <span class="eyebrow hero-kicker">
             <span class="status-dot">
             </span>
-            VOTRE PROCHAIN CHAPITRE
+            L’IMMOBILIER, À VOTRE RYTHME
         </span>
         <h1>
-            Le bon endroit.
+            Des lieux à vivre.
             <br>
-            <span>
-                Pour vous.
-            </span>
+            <em>
+                Des projets à construire.
+            </em>
         </h1>
         <p>
-            Un studio pour commencer, une maison pour grandir.
+            Un appartement lumineux, une maison pour se retrouver.
             <br>
-            Découvrez des biens qui correspondent à votre vie.
+            Trouvez votre place, nous vous accompagnons pour la suite.
         </p>
-        <div class="hero-note">
+        <a class="button button-white" href="#catalogue">
+            Découvrir les biens
             <span aria-hidden="true">
-                ✓
+                ↗
             </span>
-            Des biens disponibles · Des visites en toute simplicité
+        </a>
+        <div class="hero-note">
+            <span>
+                01. Explorez
+            </span>
+            <span>
+                02. Visitez
+            </span>
+            <span>
+                03. Installez-vous
+            </span>
         </div>
     </div>
-    <div class="hero-visual" aria-hidden="true">
-        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="">
-        <div class="floating-note">
-            <span class="floating-icon">
-                ⌂
-            </span>
-            <div>
-                <strong>
-                    Votre futur chez-vous
-                </strong>
-                <small>
-                    À quelques clics d’une visite
-                </small>
-            </div>
-        </div>
-    </div>
+    <span class="hero-caption">
+        ANTANANARIVO & SES QUARTIERS · Photos d’illustration
+    </span>
 </section>
 <form class="search-bar card" action="<?= e(base_url('/biens')) ?>" method="get">
+    <label for="recherche">
+        <span>
+            VOTRE RECHERCHE
+        </span>
+        <input id="recherche" name="q" type="search" value="<?= e($recherche) ?>" placeholder="Un quartier, un bien…">
+    </label>
     <label for="quartier">
-        Quartier
+        <span>
+            LE QUARTIER
+        </span>
         <select name="quartier" id="quartier">
             <option value="">
                 Tous les quartiers
@@ -56,7 +62,9 @@
         </select>
     </label>
     <label for="type_bien">
-        Type de bien
+        <span>
+            LE TYPE DE BIEN
+        </span>
         <select name="type_bien" id="type_bien">
             <option value="">
                 Tous les types
@@ -69,9 +77,10 @@
         </select>
     </label>
     <label for="loyer_max">
-        Budget maximum / mois
-        <input id="loyer_max" name="loyer_max" type="number" min="0" step="any" value="<?= e($maximum) ?>"
-            placeholder="Montant en Ar">
+        <span>
+            VOTRE BUDGET / MOIS
+        </span>
+        <input id="loyer_max" name="loyer_max" type="number" min="0" step="any" value="<?= e($maximum) ?>" placeholder="Maximum en Ar">
     </label>
     <button type="submit" class="button">
         Rechercher
@@ -80,38 +89,69 @@
         </span>
     </button>
 </form>
-<div class="section-heading catalog-heading">
+<div class="section-heading catalog-heading" id="catalogue">
     <div>
         <span class="eyebrow">
-            FAITES PLACE À VOS ENVIES
+            UNE ADRESSE QUI VOUS RESSEMBLE
         </span>
         <h2>
-            Les biens disponibles
+            À vous de trouver votre place
+            <span class="heading-dot">
+                .
+            </span>
         </h2>
+        <p class="muted">
+            <?= e($total) ?>
+            bien
+            <?= $total > 1 ? 's' : '' ?>
+            disponible
+            <?= $total > 1 ? 's' : '' ?>
+            pour votre recherche.
+        </p>
     </div>
-    <span class="result-count">
-        <?= e(count($results)) ?>
-        résultat
-        <?= count($results) > 1 ? 's' : '' ?>
-    </span>
+    <form class="sort-form" method="get" action="<?= e(base_url('/biens')) ?>">
+        <?php foreach (['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum] as $key => $value): ?>
+            <input type="hidden" name="<?= e($key) ?>" value="<?= e($value) ?>">
+        <?php endforeach; ?>
+        <label for="tri" class="sr-only">
+            Trier les biens
+        </label>
+        <select name="tri" id="tri">
+            <option value="recent" <?= $tri === 'recent' ? 'selected' : '' ?>>
+                Les plus récents
+            </option>
+            <option value="loyer_asc" <?= $tri === 'loyer_asc' ? 'selected' : '' ?>>
+                Loyer croissant
+            </option>
+            <option value="loyer_desc" <?= $tri === 'loyer_desc' ? 'selected' : '' ?>>
+                Loyer décroissant
+            </option>
+            <option value="surface" <?= $tri === 'surface' ? 'selected' : '' ?>>
+                Les plus spacieux
+            </option>
+        </select>
+        <button class="button button-light button-small" type="submit">
+            Trier
+        </button>
+    </form>
 </div>
-<?php if ($quartier !== '' || $type !== '' || $maximum !== ''): ?>
+<?php if ($quartier !== '' || $type !== '' || $maximum !== '' || $recherche !== ''): ?>
     <p class="filter-reset">
         <a href="<?= e(base_url('/biens')) ?>">
-            Effacer les filtres ×
+            Réinitialiser les filtres ×
         </a>
     </p>
 <?php endif; ?>
 <?php if (empty($results)): ?>
     <section class="card empty-state">
-        <div class="empty-icon" aria-hidden="true">
+        <span class="empty-icon" aria-hidden="true">
             ⌂
-        </div>
+        </span>
         <h3>
-            Aucun bien pour le moment
+            Le bon bien se fait encore attendre
         </h3>
         <p>
-            Essayez d’autres critères ou revenez découvrir les prochaines annonces.
+            Essayez un autre quartier ou élargissez votre budget pour découvrir plus d’adresses.
         </p>
         <a class="button button-light" href="<?= e(base_url('/biens')) ?>">
             Voir tous les biens
@@ -120,29 +160,39 @@
 <?php else: ?>
     <div class="property-grid">
         <?php foreach ($results as $bien): ?>
-
             <article class="property-card card">
                 <a class="property-image" href="<?= e(base_url('/biens/' . $bien->id)) ?>">
                     <img src="<?= e(photo_url($bien->photo)) ?>" alt="<?= e($bien->titre) ?>" loading="lazy">
                     <span class="badge disponible">
                         Disponible
                     </span>
-                    <span class="property-type">
-                        <?= e(status_label($bien->type_bien)) ?>
+                    <span class="property-photo-count">
+                        <?= e($bien->photo_count) ?>
+                        photo
+                        <?= $bien->photo_count > 1 ? 's' : '' ?>
                     </span>
                 </a>
                 <div class="property-body">
-                    <p class="property-location">
-                        <span aria-hidden="true">
-                            ⌖
+                    <div class="property-overline">
+                        <span>
+                            <?= e(status_label($bien->type_bien)) ?>
                         </span>
-                        <?= e($bien->quartier) ?>
-                    </p>
+                        <span>
+                            <?= e($bien->reference) ?>
+                        </span>
+                    </div>
                     <h3>
                         <a href="<?= e(base_url('/biens/' . $bien->id)) ?>">
                             <?= e($bien->titre) ?>
                         </a>
                     </h3>
+                    <p class="property-location">
+                        <span aria-hidden="true">
+                            ⌖
+                        </span>
+                        <?= e($bien->quartier) ?>
+                        , Antananarivo
+                    </p>
                     <div class="property-features">
                         <span>
                             <?= e($bien->surface_m2) ?>
@@ -166,8 +216,7 @@
                                 / mois
                             </small>
                         </div>
-                        <a class="arrow-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>"
-                            aria-label="<?= e('Voir ' . $bien->titre) ?>">
+                        <a class="arrow-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>" aria-label="<?= e('Découvrir ' . $bien->titre) ?>">
                             ↗
                         </a>
                     </div>
@@ -176,38 +225,47 @@
         <?php endforeach; ?>
     </div>
 <?php endif; ?>
+<?php if ($pages > 1): ?>
+    <nav class="pagination" aria-label="Pages du catalogue">
+        <?php for ($number = 1; $number <= $pages; $number++): ?>
+            <a href="<?= e(base_url('/biens?' . http_build_query(['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum, 'tri' => $tri, 'page' => $number]))) ?>" <?= $number === $pageNumber ? 'aria-current="page"' : '' ?>>
+                <?= e($number) ?>
+            </a>
+        <?php endfor; ?>
+    </nav>
+<?php endif; ?>
 <section class="benefits">
     <div>
         <span class="benefit-number">
-            01
+            01 — EXPLORER
         </span>
         <h3>
-            Trouvez votre bien
+            Tout commence par une envie.
         </h3>
         <p>
-            Filtrez par quartier, type et budget.
+            Des filtres simples pour trouver une adresse qui correspond à votre quotidien.
         </p>
     </div>
     <div>
         <span class="benefit-number">
-            02
+            02 — RENCONTRER
         </span>
         <h3>
-            Rencontrez votre agent
+            Projetez-vous, pour de vrai.
         </h3>
         <p>
-            Demandez une visite depuis l’annonce.
+            Choisissez votre créneau et rencontrez votre agent lors d’une visite.
         </p>
     </div>
     <div>
         <span class="benefit-number">
-            03
+            03 — HABITER
         </span>
         <h3>
-            Installez-vous sereinement
+            Un seul espace. L’esprit léger.
         </h3>
         <p>
-            Suivez votre bail et vos loyers en ligne.
+            Votre bail, vos loyers et vos échanges sont réunis au même endroit.
         </p>
     </div>
 </section>
