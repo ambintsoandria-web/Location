@@ -1,5 +1,10 @@
-<a class="back-link" href="<?= e(base_url('/agent')) ?>">
-    ← Retour au tableau de bord
+<?php
+$backPath = $isEdit ? '/biens/' . $bien->id : '/agent';
+$formAction = $isEdit ? '/agent/biens/' . $bien->id : '/agent/biens';
+$meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bien->meuble) ? '1' : '';
+?>
+<a class="back-link" href="<?= e(base_url($backPath)) ?>">
+    <?= $isEdit ? '← Retour au bien' : '← Retour au tableau de bord' ?>
 </a>
 <div class="section-heading">
     <div>
@@ -7,22 +12,24 @@
             VOTRE PORTEFEUILLE
         </span>
         <h1>
-            Ajouter un bien
+            <?= $isEdit ? 'Modifier le bien' : 'Ajouter un bien' ?>
         </h1>
         <p class="muted">
-            Les bonnes informations font les bonnes rencontres.
+            <?= $isEdit ? 'Mettez à jour les informations de ce bien.' : 'Les bonnes informations font les bonnes rencontres.' ?>
         </p>
     </div>
-    <span class="badge disponible">
-        Publication immédiate
-    </span>
+    <?php if (!$isEdit): ?>
+        <span class="badge disponible">
+            Publication immédiate
+        </span>
+    <?php endif; ?>
 </div>
 <?php if ($error !== ''): ?>
     <div class="alert alert-error" role="alert">
         <?= e($error) ?>
     </div>
 <?php endif; ?>
-<form method="post" action="<?= e(base_url('/agent/biens')) ?>" class="form-page">
+<form method="post" action="<?= e(base_url($formAction)) ?>" enctype="multipart/form-data" class="form-page">
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
     <section class="card form-section">
         <div class="form-section-title">
@@ -42,7 +49,7 @@
             <label class="full-width" for="titre">
                 Titre de l’annonce
                 <input id="titre" name="titre"
-                    value="<?= e(input('titre')) ?>" required
+                    value="<?= e(input('titre', $bien->titre ?? '')) ?>" required
                     placeholder="Un appartement lumineux au cœur du quartier">
             </label>
             <label for="type_bien">
@@ -51,7 +58,7 @@
                 <select id="type_bien" name="type_bien"
                     required>
                     <?php foreach ($types as $typeBien): ?>
-                        <option value="<?= e($typeBien->code) ?>" <?= input('type_bien') === $typeBien->code ? 'selected' : '' ?>>
+                        <option value="<?= e($typeBien->code) ?>" <?= input('type_bien', $bien->type_bien ?? '') === $typeBien->code ? 'selected' : '' ?>>
                             <?= e($typeBien->libelle) ?>
                         </option>
                     <?php endforeach; ?>
@@ -60,18 +67,18 @@
             <label for="quartier">
                 Quartier
                 <input id="quartier" name="quartier"
-                    value="<?= e(input('quartier')) ?>" required>
+                    value="<?= e(input('quartier', $bien->quartier ?? '')) ?>" required>
             </label>
             <label class="full-width" for="adresse">
                 Adresse
                 complète
-                <input id="adresse" name="adresse" value="<?= e(input('adresse')) ?>" required>
+                <input id="adresse" name="adresse" value="<?= e(input('adresse', $bien->adresse ?? '')) ?>" required>
             </label>
             <label
                 class="full-width" for="description">
                 Description
                 <textarea id="description" name="description" rows="5"
-                    placeholder="Disposition, luminosité, équipements, proximité…"><?= e(input('description')) ?></textarea>
+                    placeholder="Disposition, luminosité, équipements, proximité…"><?= e(input('description', $bien->description ?? '')) ?></textarea>
             </label>
         </div>
     </section>
@@ -93,55 +100,65 @@
             <label for="surface_m2">
                 Surface (m²)
                 <input id="surface_m2" name="surface_m2"
-                    type="number" min="0.01" step="0.01" value="<?= e(input('surface_m2')) ?>" required>
+                    type="number" min="0.01" step="0.01" value="<?= e(input('surface_m2', (string) ($bien->surface_m2 ?? ''))) ?>" required>
             </label>
             <label
                 for="nb_pieces">
                 Nombre de pièces
                 <input id="nb_pieces" name="nb_pieces" type="number" min="1" step="1"
-                    value="<?= e(input('nb_pieces', '1')) ?>" required>
+                    value="<?= e(input('nb_pieces', (string) ($bien->nb_pieces ?? '1'))) ?>" required>
             </label>
             <label for="loyer_mensuel">
                 Loyer mensuel
                 (Ar)
                 <input id="loyer_mensuel" name="loyer_mensuel" type="number" min="0.01" step="0.01"
-                    value="<?= e(input('loyer_mensuel')) ?>" required>
+                    value="<?= e(input('loyer_mensuel', (string) ($bien->loyer_mensuel ?? ''))) ?>" required>
             </label>
             <label for="caution">
                 Caution demandée
                 (Ar)
                 <input id="caution" name="caution" type="number" min="0" step="0.01"
-                    value="<?= e(input('caution', '0')) ?>" required>
+                    value="<?= e(input('caution', (string) ($bien->caution ?? '0'))) ?>" required>
             </label>
             <label
                 class="checkbox-label full-width">
                 <input type="checkbox" name="meuble" value="1"
-                    <?= input('meuble') === '1' ? 'checked' : '' ?>>
+                    <?= input('meuble', $meubleDefault) === '1' ? 'checked' : '' ?>>
                 Ce bien est meublé
             </label>
-            <label class="full-width"
-                for="url_photo">
-                Photo principale
-                <span class="optional">
-                    (facultatif)
-                </span>
-                <input id="url_photo"
-                    name="url_photo" type="url" value="<?= e(input('url_photo')) ?>"
-                    placeholder="https://exemple.com/photo.jpg">
+            <label class="full-width" for="photos">
+                <?= $isEdit ? 'Ajouter des photos' : 'Photos du bien' ?>
+                <span class="optional">(facultatif)</span>
+                <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
                 <small class="muted">
-                    Adresse HTTPS d’une photo. Une
-                    illustration est affichée en son absence.
+                    Photos JPG, PNG ou WEBP, 5 Mo maximum chacune.
+                    <?= $isEdit ? '10 photos maximum au total. Vous pouvez en supprimer et en ajouter pendant la même sauvegarde.' : '10 photos maximum au total.' ?>
                 </small>
             </label>
         </div>
+        <?php if ($isEdit && $photos): ?>
+            <h3>Photos actuelles</h3>
+            <p class="muted">Cochez les photos que vous souhaitez supprimer.</p>
+            <div class="photo-gallery photo-management">
+                <?php foreach ($photos as $photo): ?>
+                    <label class="photo-management-item">
+                        <img src="<?= e(photo_url($photo->url_photo)) ?>" alt="<?= e($bien->titre) ?> — photo <?= e($photo->id) ?>" loading="lazy">
+                        <span>
+                            <input type="checkbox" name="remove_photos[]" value="<?= e($photo->id) ?>" <?= in_array((string) $photo->id, $removePhotoIds, true) ? 'checked' : '' ?>>
+                            Supprimer
+                        </span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </section>
     <div class="form-actions">
-        <a class="button button-light" href="<?= e(base_url('/agent')) ?>">
+        <a class="button button-light" href="<?= e(base_url($backPath)) ?>">
             Annuler
         </a>
         <button
             class="button" type="submit">
-            Publier le bien
+            <?= $isEdit ? 'Enregistrer les modifications' : 'Publier le bien' ?>
             <span aria-hidden="true">
                 ↗
             </span>

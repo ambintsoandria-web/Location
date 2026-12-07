@@ -167,10 +167,10 @@ try {
     $bad = $bienData;
     $bad['surface_m2'] = '-1';
     check(request('/agent/biens', $agent, $bad)['status'] === 422, 'Validation création de bien');
-    check(request('/agent/biens', $agent, $bienData)['status'] === 303, 'Publication du bien avec photo');
+    check(request('/agent/biens', $agent, $bienData)['status'] === 303, 'Publication du bien sans photo téléversée');
     $bien = (new App\Model\Bien($db))->eq('titre', $bienData['titre'])->find();
     check((int) $bien->agent_id === (int) $agents['agent']->id && $bien->statut === 'DISPONIBLE', 'Propriétaire du bien imposé par la session');
-    check(count((new App\Model\BienPhoto($db))->eq('bien_id', $bien->id)->findAll()) === 1, 'Photo enregistrée');
+    check(count((new App\Model\BienPhoto($db))->eq('bien_id', $bien->id)->findAll()) === 0, 'Un lien HTTP n’est plus enregistré comme photo');
     $deleted = new App\Model\Bien($db);
     foreach (['agent_id', 'type_bien', 'quartier', 'adresse', 'surface_m2', 'nb_pieces', 'loyer_mensuel', 'caution'] as $field) {
         $deleted->$field = $bien->$field;

@@ -86,13 +86,10 @@ function status_label($value)
 
 function photo_url($path)
 {
-    if (filter_var($path, FILTER_VALIDATE_URL) && parse_url($path, PHP_URL_SCHEME) === 'https') {
-        return $path;
-    }
-    if (!$path || strpos($path, ':') !== false || strpos($path, '//') === 0 || strpos($path, '\\') !== false) {
+    if (!is_string($path) || !preg_match('/\Auploads\/biens\/[a-f0-9]{32}\.(?:jpg|png|webp)\z/', $path)) {
         return base_url('/assets/images/property.svg');
     }
-    return base_url($path);
+    return base_url('/' . $path);
 }
 
 function valid_date($value, $format = 'Y-m-d')

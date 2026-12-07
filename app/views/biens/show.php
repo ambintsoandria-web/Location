@@ -17,24 +17,44 @@
             <?= e($bien->adresse) ?>
         </p>
     </div>
-    <span class="badge disponible">
-        Disponible
-    </span>
+    <div class="detail-actions">
+        <?php if ($isOwner): ?>
+            <a class="button button-small" href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">
+                Modifier le bien
+            </a>
+        <?php endif; ?>
+        <span class="badge <?= e(strtolower($bien->statut)) ?>">
+            <?= e(status_label($bien->statut)) ?>
+        </span>
+    </div>
 </div>
 <div class="detail-layout">
     <div>
-        <div class="detail-image card">
-            <img src="<?= e(photo_url(empty($photos) ? '' : $photos[0]->url_photo)) ?>" alt="<?= e($bien->titre) ?>">
-        </div>
-        <?php if (count($photos) > 1): ?>
-            <div class="photo-gallery">
-                <?php foreach ($photos as $photo): ?>
-                    <a href="<?= e(photo_url($photo->url_photo)) ?>" target="_blank" rel="noopener noreferrer">
-                        <img src="<?= e(photo_url($photo->url_photo)) ?>" alt="<?= e($bien->titre) ?> — photo <?= e($photo->id) ?>" loading="lazy">
-                    </a>
-                <?php endforeach; ?>
+        <div class="property-carousel card" data-carousel>
+            <div class="carousel-track" data-carousel-track tabindex="0" aria-label="Photos de <?= e($bien->titre) ?>">
+                <?php if (!$photos): ?>
+                    <figure class="carousel-slide">
+                        <img src="<?= e(photo_url('')) ?>" alt="Aucune photo disponible pour <?= e($bien->titre) ?>">
+                    </figure>
+                <?php else: ?>
+                    <?php foreach ($photos as $index => $photo): ?>
+                        <figure class="carousel-slide">
+                            <img src="<?= e(photo_url($photo->url_photo)) ?>" alt="<?= e($bien->titre) ?> — photo <?= e($index + 1) ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                        </figure>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </div>
-        <?php endif; ?>
+            <?php if (count($photos) > 1): ?>
+                <button class="carousel-control carousel-previous" type="button" data-carousel-previous aria-label="Photo précédente">‹</button>
+                <button class="carousel-control carousel-next" type="button" data-carousel-next aria-label="Photo suivante">›</button>
+                <div class="carousel-indicators" role="group" aria-label="Choisir une photo">
+                    <?php foreach ($photos as $index => $photo): ?>
+                        <button type="button" data-carousel-indicator="<?= e($index) ?>" aria-label="Afficher la photo <?= e($index + 1) ?>" aria-current="<?= $index === 0 ? 'true' : 'false' ?>"></button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </div>
+        <script src="<?= e(base_url('/assets/js/carousel.js')) ?>" defer></script>
         <section class="card detail-info">
             <h2>
                 Un espace à découvrir
@@ -101,7 +121,14 @@
             </strong>
         </div>
         <hr>
-        <?php if (($_SESSION['role'] ?? '') === 'CLIENT'): ?>
+        <?php if ($bien->statut !== 'DISPONIBLE'): ?>
+            <h3>
+                Ce bien n’est plus disponible
+            </h3>
+            <p class="muted">
+                Les demandes de visite sont fermées pour ce bien.
+            </p>
+        <?php elseif (($_SESSION['role'] ?? '') === 'CLIENT'): ?>
             <h3>
                 Envie de vous projeter ?
             </h3>
