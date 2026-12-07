@@ -17,14 +17,43 @@ class AgentController
     private const MAX_BIEN_PHOTOS = 10;
     private const MAX_PHOTO_BYTES = 5242880;
 
-    public function dashboard()
+    public function biens()
     {
+        $this->dashboard('biens');
+    }
+
+    public function visites()
+    {
+        $this->dashboard('visites');
+    }
+
+    public function contrats()
+    {
+        $this->dashboard('contrats');
+    }
+
+    public function loyers()
+    {
+        $this->dashboard('loyers');
+    }
+
+    public function incidents()
+    {
+        $this->dashboard('incidents');
+    }
+
+    public function dashboard($section = 'overview')
+    {
+        $titles = ['overview' => 'Tableau de bord', 'biens' => 'Mes biens', 'visites' => 'Mes visites', 'contrats' => 'Contrats de location', 'loyers' => 'Suivi des loyers', 'incidents' => 'Incidents et interventions'];
         $db = Flight::db();
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
         $paiement->refreshRetards();
         page('agent/dashboard', [
-            'title' => 'Tableau de bord',
+            'title' => $titles[$section],
+            'sectionTitle' => $titles[$section],
+            'section' => $section,
+            'repartition' => (new Bien($db))->getRepartitionAgent($userId),
             'biens' => (new Bien($db))->getBiensAgent($userId),
             'visites' => (new Visite($db))->getByAgent($userId),
             'contrats' => (new Contrat($db))->getByAgent($userId),
@@ -39,6 +68,24 @@ class AgentController
     public function bienForm()
     {
         $this->renderBienForm(null, [], '', false);
+    }
+
+    public function deleteForm($id)
+    {
+        $bien = $this->bienForAgent($id);
+        page('agent/delete', ['title' => 'Archiver un bien', 'bien' => $bien]);
+    }
+
+    public function deleteBien($id)
+    {
+        $bien = $this->bienForAgent($id);
+        try {
+            $bien->supprimer();
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        }
+        flash('Le bien a été archivé. Son historique est conservé.');
+        redirect_to('/agent/biens');
     }
 
     public function createBien()
@@ -60,7 +107,7 @@ class AgentController
             throw $error;
         }
         flash('Le bien a été publié.');
-        redirect_to('/agent#biens');
+        redirect_to('/agent/biens');
     }
 
     public function bienEditForm($id)
@@ -117,7 +164,7 @@ class AgentController
         }
         $visite->markConfirmee();
         flash('La visite est confirmée.');
-        redirect_to('/agent#visites');
+        redirect_to('/agent/visites');
     }
 
     private function visiteForContrat($id)
@@ -172,7 +219,7 @@ class AgentController
             stop_request($error->getCode(), $error->getMessage());
         }
         flash('Le bail est créé et la première échéance a été ajoutée.');
-        redirect_to('/agent#contrats');
+        redirect_to('/agent/contrats');
     }
 
     public function resolveIncident($id)
@@ -193,7 +240,7 @@ class AgentController
         }
         $incident->markResolu(input('commentaire_resolution'));
         flash('L’incident a été résolu.');
-        redirect_to('/agent#incidents');
+        redirect_to('/agent/incidents');
     }
 
     private function renderBienForm($bien, $photos, $error, $isEdit, $status = 200, $removePhotoIds = [])

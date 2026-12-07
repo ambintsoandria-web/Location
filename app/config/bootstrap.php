@@ -57,6 +57,10 @@ $router = $app->router();
  */
 require('routes.php');
 
+$app->map('notFound', function () {
+	page('error', ['title' => 'Cette page reste à trouver', 'message' => 'Cette adresse n’existe pas. Retrouvez vos biens et vos démarches depuis la navigation.'], 404);
+});
+
 // At this point, your app should have all the instructions it needs and it'll
 // "start" processing everything. This is where the magic happens.
 $app->start();

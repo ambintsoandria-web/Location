@@ -1,69 +1,89 @@
 # Location — Gestion immobilière
 
-Application en Flight PHP, SQLite et vues PHP natives. Les modèles existants et les commentaires de configuration Flight sont conservés.
+Application Flight PHP + SQLite avec vues PHP natives. Les accès aux données et les écritures sont dans les modèles. Les fichiers de configuration et leurs commentaires Flight sont conservés.
 
 ## Démarrer
 
-PHP avec PDO SQLite et Composer sont nécessaires.
+PHP avec PDO SQLite, Fileinfo et GD est nécessaire. cURL sert aux tests et au téléchargement facultatif des photos.
 
 ```bash
 composer install
 composer start
 ```
 
-Ouvrir http://localhost:8000. Le serveur doit exposer uniquement le dossier `public`.
+Ouvrir http://localhost:8000. Seul le dossier `public` doit être exposé par le serveur. Si `app/config/config.php` manque, copier `config_sample.php` dans ce dossier et le renommer `config.php`.
 
-La base existante est `database/location.db`. Son chemin se trouve dans `app/config/config.php`. Si ce fichier manque, copier `app/config/config_sample.php` vers `app/config/config.php`. Aucun remplacement ni réinitialisation de la base n’est effectué au démarrage. Les dates utilisent le fuseau `Indian/Antananarivo`.
+La base existante est `database/location.db`. Son chemin est dans la configuration. Les dates utilisent `Indian/Antananarivo`. Aucun réamorçage de la base n’est effectué au démarrage.
 
-## Créer le premier agent
+## Comptes et démonstration
+
+| Rôle | Email principal | Mot de passe |
+| --- | --- | --- |
+| Admin | `admin@location.test` | `aaaaaaaa` |
+| Agent | `agent@location.test` | `aaaaaaaa` |
+| Client | `client@location.test` | `aaaaaaaa` |
+
+Le jeu de démonstration comprend dix comptes et dix biens. L’état de la base fournie peut avoir évolué au fil des essais. Les autres comptes sont `agent2@location.test`, `agent3@location.test`, puis `client2@location.test` à `client6@location.test`.
+
+```bash
+php tools/seed-demo.php
+php tools/seed-photos.php
+```
+
+Ces commandes conservent les données existantes et évitent les doublons. Elles ne réinitialisent ni les mots de passe ni l’état des biens déjà présents. Les photos sont livrées avec le projet : aucun accès réseau n’est nécessaire pour les afficher. `tools/download-photos.php` permet de les télécharger de nouveau si nécessaire, avec cURL et des certificats TLS configurés.
+
+Pour créer un compte agent ou administrateur supplémentaire :
 
 ```bash
 php tools/create-agent.php
 ```
 
-Le programme demande le prénom, le nom, l’email, le rôle (`AGENT` ou `ADMIN`) et le mot de passe. Les inscriptions publiques créent uniquement des comptes `CLIENT`.
+Le schéma est livré dans [database/location.sql](database/location.sql). Le jeu de données importable dans une base contenant déjà ce schéma est [database/demo.sql](database/demo.sql) : dix comptes, dix biens et trente liens de photos. Pour une ancienne base sans table des types, `php tools/migrate.php` applique la migration avec sauvegarde.
 
-Pour ajouter les données de démonstration, exécuter `php tools/seed-demo.php`. Cette commande ajoute dix comptes (un administrateur, trois agents et six clients) et dix biens disponibles, sans créer de doublons lors des exécutions suivantes. Elle conserve les comptes et biens déjà présents.
+## Navigation et parcours
 
-Comptes principaux : `admin@location.test`, `agent@location.test`, `client@location.test`. Leur mot de passe de démonstration est `aaaaaaaa`. Les autres comptes sont `agent2@location.test`, `agent3@location.test` et `client2@location.test` à `client6@location.test`.
+Toutes les rubriques sont accessibles dans la barre supérieure, avec un menu mobile. Chaque rubrique possède une adresse distincte.
 
-## Utiliser l’application
+- Public : `/biens`, recherche, filtres, tri, pagination et détail avec galerie.
+- Agent/Admin : `/agent`, `/agent/biens`, `/agent/visites`, `/agent/contrats`, `/agent/loyers`, `/agent/incidents`.
+- Client : `/client`, `/client/logement`, `/client/visites`, `/client/loyers`, `/client/incidents`.
+- Admin : `/admin/users`, recherche, rôle, état, tri, pagination et création de comptes.
+- Tous les comptes : `/profil` et `/profil/modifier`.
 
-1. L’agent se connecte sur `/login`, ajoute un bien et peut renseigner une adresse HTTPS pour sa photo principale.
-2. Le client crée un compte sur `/register`, parcourt `/biens`, filtre les annonces et demande une visite depuis le détail d’un bien.
-3. L’agent confirme la visite dans `/agent`, puis crée le bail depuis cette visite confirmée.
-4. La création du bail active le contrat, marque le bien comme loué et crée une échéance pour le mois courant. Ces opérations sont enregistrées dans une seule transaction.
-5. Le client retrouve son contrat et ses loyers dans `/client`, enregistre un règlement et peut signaler un incident.
-6. L’agent consulte les loyers en retard et résout les incidents avec un commentaire.
+L’agent crée un bien, le client demande une visite, l’agent la confirme puis crée le bail. Une transaction active le contrat, marque le bien comme loué et crée la première échéance. Le client enregistre son règlement et peut signaler un incident ; l’agent propriétaire du contrat peut le résoudre.
 
-Le bouton « Payer » enregistre le statut, la date et le mode de règlement dans SQLite. Aucun service bancaire ni encaissement Mobile Money n’est connecté. Le flow demandé crée la première échéance uniquement ; la génération automatique des mois suivants n’est pas incluse.
+La fiche d’un bien permet sa modification. Son archivage nécessite une confirmation et conserve ses données liées. Un bail actif empêche l’archivage. Les tableaux de bord présentent les indicateurs réels du compte ; le graphique représente les statuts des biens.
 
-Les tableaux de bord ne montrent que les données du compte connecté. `ADMIN` utilise le même espace que `AGENT`, avec son propre portefeuille. Les actions vérifient la session, le rôle, la propriété des données et le jeton CSRF. Les mots de passe sont hachés et les valeurs affichées passent par `htmlspecialchars` dans le helper `e()`.
+## Photos depuis l’ordinateur
 
-## Repères dans le code
+Le formulaire utilise un champ fichier multiple, avec aperçu local. Aucun lien d’image à coller.
 
-| Fichier ou dossier | Utilité |
-| --- | --- |
-| `app/config/routes.php` | Routes de l’application |
-| `app/controllers/AuthController.php` | Inscription, connexion, déconnexion |
-| `app/controllers/BienController.php` | Catalogue et détail public |
-| `app/controllers/AgentController.php` | Biens, visites, contrats, résolution d’incidents |
-| `app/controllers/ClientController.php` | Espace client, demandes, règlements, signalements |
-| `app/middlewares/` | Authentification, rôles, CSRF, en-têtes de sécurité |
-| `app/models/` | Les dix modèles Active Record existants |
-| `app/utils/helpers.php` | URL, échappement, vues et formats simples |
-| `app/views/` | Vues PHP et disposition commune |
-| `public/assets/css/style.css` | CSS commun et responsive |
+- Fichiers utilisateurs : `public/uploads/biens/`.
+- Photographies d’illustration livrées : `public/uploads/demo/`.
+- Formats acceptés : JPG, PNG, WEBP.
+- Limites applicatives : dix photos par bien, cinq Mo par photo.
+- L’édition permet d’ajouter ou retirer des photos.
+- Les contrôles serveur portent sur le MIME réel, les dimensions, le nom de stockage et la taille.
 
-Les appels aux modèles utilisent uniquement `insert`, `update`, `find`, `findAll`, `eq`, `isNull` et `orderBy`. Le filtre de loyer maximum est appliqué en PHP. La connexion et les transactions utilisent PDO.
+`composer start` configure les limites PHP nécessaires. Pour Apache/PHP-FPM, vérifier aussi les limites PHP du serveur ; `public/.user.ini` fournit celles du projet pour les modes qui le prennent en charge. Les scripts sont interdits dans le dossier uploads par la configuration Apache fournie. Le manifeste [demo-photos.json](database/demo-photos.json) conserve les sources et licences des photographies.
 
-## Vérifier le parcours
+## Vérifications et livrables
 
 ```bash
 php tests/flow.php
 ```
 
-Le test nécessite l’extension PHP cURL. Il lance son propre serveur local et utilise une base SQLite temporaire via `LOCATION_DATABASE`. Il vérifie le parcours complet, les contrôles d’accès, le CSRF, les filtres, l’échappement HTML, les doublons et le retour arrière de la transaction lors d’une erreur. Il ne modifie pas `database/location.db`.
+Les tests démarrent leur serveur et utilisent une base temporaire, sans modifier la base de travail. Ils couvrent le parcours métier, les droits, le CSRF, les images multiples, les faux fichiers, l’archivage, les filtres, le tri, la pagination et les transactions.
+
+- [Bilan du cahier des charges, droits, schéma et scénario](docs/CAHIER_DES_CHARGES.md)
+- [Note de recherche avec sources](docs/RECHERCHE.md)
+- [Captures desktop et mobile](docs/maquettes/)
+- [Schéma SQL](database/location.sql)
+- [Données SQL de démonstration](database/demo.sql)
+
+Les contrôleurs gèrent les entrées HTTP, la validation et les réponses. Les modèles contiennent les recherches simples Active Record et les requêtes SQL préparées pour les listes et agrégats. Un CSS unique définit l’identité et les composants ; le JavaScript natif s’occupe du menu, des aperçus et du carrousel.
+
+Les paiements sont des enregistrements locaux, sans passerelle bancaire. La génération récurrente des échéances, la récupération de mot de passe par email, la séparation Gestionnaire/Admin et les fonctions avancées de journal/corbeille restent ouvertes. Le bilan détaille ces écarts au cahier des charges générique.
 
 ---
 

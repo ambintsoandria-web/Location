@@ -43,10 +43,17 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/agent', function (Router $router) {
 		$router->get('', [AgentController::class, 'dashboard']);
+		$router->get('/biens', [AgentController::class, 'biens']);
+		$router->get('/visites', [AgentController::class, 'visites']);
+		$router->get('/contrats', [AgentController::class, 'contrats']);
+		$router->get('/loyers', [AgentController::class, 'loyers']);
+		$router->get('/incidents', [AgentController::class, 'incidents']);
 		$router->get('/biens/nouveau', [AgentController::class, 'bienForm']);
 		$router->post('/biens', [AgentController::class, 'createBien']);
 		$router->get('/biens/@id:[0-9]+/modifier', [AgentController::class, 'bienEditForm']);
 		$router->post('/biens/@id:[0-9]+', [AgentController::class, 'updateBien']);
+		$router->get('/biens/@id:[0-9]+/supprimer', [AgentController::class, 'deleteForm']);
+		$router->post('/biens/@id:[0-9]+/supprimer', [AgentController::class, 'deleteBien']);
 		$router->post('/visites/@id:[0-9]+/confirmer', [AgentController::class, 'confirmVisite']);
 		$router->get('/visites/@id:[0-9]+/contrat', [AgentController::class, 'contratForm']);
 		$router->post('/visites/@id:[0-9]+/contrat', [AgentController::class, 'createContrat']);
@@ -55,6 +62,10 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('/client', function (Router $router) {
 		$router->get('', [ClientController::class, 'dashboard']);
+		$router->get('/logement', [ClientController::class, 'logement']);
+		$router->get('/visites', [ClientController::class, 'visites']);
+		$router->get('/loyers', [ClientController::class, 'loyers']);
+		$router->get('/incidents', [ClientController::class, 'incidents']);
 		$router->post('/biens/@id:[0-9]+/visites', [ClientController::class, 'requestVisite']);
 		$router->post('/loyers/@id:[0-9]+/payer', [ClientController::class, 'payLoyer']);
 		$router->post('/incidents', [ClientController::class, 'createIncident']);

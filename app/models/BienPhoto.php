@@ -26,6 +26,33 @@ class BienPhoto extends ActiveRecord
         return $this->eq('bien_id', $bien_id)->orderBy('est_principale DESC', 'id ASC')->findAll();
     }
 
+    public function addDemoPhotos($bienId, $paths)
+    {
+        $existing = $this->getByBienIdList($bienId);
+        $saved = [];
+        foreach ($existing as $photo) {
+            $saved[] = $photo->url_photo;
+        }
+        foreach ($paths as $index => $path) {
+            if (!in_array($path, $saved, true)) {
+                (new self($this->db))->createPhoto($bienId, $path, !$existing && $index === 0);
+            }
+        }
+        $this->ensurePrimary($bienId);
+    }
+
+    public function ensurePrimary($bienId)
+    {
+        $photos = $this->getByBienIdList($bienId);
+        foreach ($photos as $index => $photo) {
+            $primary = $index === 0 ? 1 : 0;
+            if ((int) $photo->est_principale !== $primary) {
+                $photo->est_principale = $primary;
+                $photo->update();
+            }
+        }
+    }
+
     public function deleteForBien($bienId, $photoIds)
     {
         if (!$photoIds) {

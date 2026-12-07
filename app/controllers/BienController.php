@@ -14,12 +14,19 @@ class BienController
         $type = query_input('type_bien');
         $maximum = query_input('loyer_max');
         $model = new Bien(Flight::db());
-        $results = $model->getCatalogue($quartier, $type, $maximum);
+        $recherche = query_input('q');
+        $tri = query_input('tri') ?: 'recent';
+        $total = $model->getNombreCatalogue($quartier, $type, $maximum, $recherche);
+        $pages = max(1, (int) ceil($total / 6));
+        $pageNumber = min($pages, max(1, (int) query_input('page')));
+        $results = $model->getCatalogue($quartier, $type, $maximum, $recherche, $tri, $pageNumber);
         $quartiers = $model->getQuartiers();
         $types = (new \App\Model\TypeBien(Flight::db()))->getAll();
         page('biens/index', [
             'title' => 'Trouvez votre prochain chez-vous',
             'results' => $results,
+            'recherche' => $recherche, 'tri' => $tri, 'total' => $total,
+            'pages' => $pages, 'pageNumber' => $pageNumber,
             'types' => $types,
             'quartiers' => $quartiers,
             'quartier' => $quartier,

@@ -4,15 +4,18 @@
             ESPACE
             <?= ($_SESSION['role'] ?? '') === 'ADMIN' ? 'ADMINISTRATEUR' : 'AGENT' ?>
         </span>
-        <h1>Bonjour, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+        <?php if ($section === 'overview'): ?>
+            <h1>Bonjour, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+        <?php else: ?>
+            <h1><?= e($sectionTitle) ?></h1>
+        <?php endif; ?>
         <p class="muted">
             Une vue claire sur vos biens et vos locations.
         </p>
     </div>
-    <a class="button" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
-        + Ajouter un bien
-    </a>
+    <span class="workspace-date"><?= e(display_date(date('Y-m-d'))) ?></span>
 </div>
+<?php if ($section === 'overview'): ?>
 <div class="stats-grid">
     <div class="card stat-card">
         <span class="stat-label">
@@ -79,27 +82,12 @@
         </span>
     </div>
 </div>
-<nav class="section-tabs" aria-label="Sections du tableau de bord">
-    <a href="#biens">
-        Mes biens
-    </a>
-    <a href="#visites">
-        Visites
-        <span>
-            <?= e($pending) ?>
-        </span>
-    </a>
-    <a
-        href="#contrats">
-        Contrats
-    </a>
-    <a href="#loyers">
-        Loyers
-    </a>
-    <a href="#incidents">
-        Incidents
-    </a>
-</nav>
+
+<?php endif; ?>
+<?php if ($section === 'overview'): ?>
+<?php require __DIR__ . '/overview.php'; ?>
+<?php endif; ?>
+<?php if (in_array($section, ['biens'], true)): ?>
 <section class="card table-section" id="biens">
     <div class="section-heading">
         <div>
@@ -180,12 +168,11 @@
                                 </span>
                             </td>
                             <td>
-                                <?php if ($bien->statut === 'DISPONIBLE'): ?>
-                                    <a class="text-link"
-                                        href="<?= e(base_url('/biens/' . $bien->id)) ?>">
-                                        Voir ↗
-                                    </a>
-                                <?php endif; ?>
+                                <div class="row-actions">
+                                    <a class="text-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>">Voir ↗</a>
+                                    <a class="text-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">Modifier</a>
+                                    <a class="text-link archive-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
+                                </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -194,6 +181,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['visites'], true)): ?>
 <section class="card table-section" id="visites">
     <div class="section-heading">
         <div>
@@ -290,6 +279,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['contrats'], true)): ?>
 <section class="card table-section" id="contrats">
     <div class="section-heading">
         <div>
@@ -374,6 +365,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['loyers'], true)): ?>
 <section class="card table-section" id="loyers">
     <div class="section-heading">
         <div>
@@ -462,6 +455,8 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>
+<?php if (in_array($section, ['incidents'], true)): ?>
 <section class="card table-section" id="incidents">
     <div class="section-heading">
         <div>
@@ -570,3 +565,4 @@
         </div>
     <?php endif; ?>
 </section>
+<?php endif; ?>

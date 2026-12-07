@@ -29,7 +29,7 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
         <?= e($error) ?>
     </div>
 <?php endif; ?>
-<form method="post" action="<?= e(base_url($formAction)) ?>" enctype="multipart/form-data" class="form-page">
+<form method="post" action="<?= e(base_url($formAction)) ?>" enctype="multipart/form-data" class="form-page" data-submit>
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
     <section class="card form-section">
         <div class="form-section-title">
@@ -126,16 +126,17 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
                     <?= input('meuble', $meubleDefault) === '1' ? 'checked' : '' ?>>
                 Ce bien est meublé
             </label>
-            <label class="full-width" for="photos">
-                <?= $isEdit ? 'Ajouter des photos' : 'Photos du bien' ?>
-                <span class="optional">(facultatif)</span>
-                <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-                <small class="muted">
-                    Photos JPG, PNG ou WEBP, 5 Mo maximum chacune.
-                    <?= $isEdit ? '10 photos maximum au total. Vous pouvez en supprimer et en ajouter pendant la même sauvegarde.' : '10 photos maximum au total.' ?>
-                </small>
-            </label>
         </div>
+    </section>
+    <section class="card form-section">
+        <div class="form-section-title"><span class="step-number">03</span><div><h2>La première impression, en images</h2><p class="muted">Ajoutez plusieurs photos depuis votre ordinateur. La première photo sert de couverture.</p></div></div>
+        <label class="upload-zone" for="photos">
+            <strong><?= $isEdit ? 'Complétez la visite en images' : 'Faites découvrir votre bien' ?></strong>
+            <span>Choisissez vos photos sur cet appareil · JPG, PNG ou WEBP · 5 Mo par photo</span>
+            <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photo-input data-existing-photos="<?= e(count($photos)) ?>" aria-describedby="photo-feedback">
+        </label>
+        <p id="photo-feedback" class="photo-feedback" data-photo-feedback role="status">10 photos maximum par bien. Aucun lien externe à renseigner.</p>
+        <div class="photo-preview" data-photo-preview></div>
         <?php if ($isEdit && $photos): ?>
             <h3>Photos actuelles</h3>
             <p class="muted">Cochez les photos que vous souhaitez supprimer.</p>

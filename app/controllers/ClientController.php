@@ -11,8 +11,29 @@ use Flight;
 
 class ClientController
 {
-    public function dashboard()
+    public function logement()
     {
+        $this->dashboard('logement');
+    }
+
+    public function visites()
+    {
+        $this->dashboard('visites');
+    }
+
+    public function loyers()
+    {
+        $this->dashboard('loyers');
+    }
+
+    public function incidents()
+    {
+        $this->dashboard('incidents');
+    }
+
+    public function dashboard($section = 'overview')
+    {
+        $titles = ['overview' => 'Mon espace', 'logement' => 'Mon logement', 'visites' => 'Mes visites', 'loyers' => 'Mes loyers', 'incidents' => 'Mes incidents'];
         $db = Flight::db();
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
@@ -20,7 +41,9 @@ class ClientController
         $active = (new Contrat($db))->getActifClient($userId);
         $bien = $active->id ? (new Bien($db))->getById($active->bien_id) : null;
         page('client/dashboard', [
-            'title' => 'Mon espace',
+            'title' => $titles[$section],
+            'sectionTitle' => $titles[$section],
+            'section' => $section,
             'visites' => (new Visite($db))->getByClient($userId),
             'active' => $active,
             'activeBien' => $bien,
@@ -49,7 +72,7 @@ class ClientController
         $visite = new Visite(Flight::db());
         $visite->createVisite($bien->id, $_SESSION['user_id'], $date, input('message_client'));
         flash('Votre demande de visite a été envoyée.');
-        redirect_to('/client#visites');
+        redirect_to('/client/visites');
     }
 
     public function payLoyer($id)
@@ -71,7 +94,7 @@ class ClientController
         }
         $loyer->markPaye(input('mode_paiement'));
         flash('Le règlement de votre loyer a été enregistré.');
-        redirect_to('/client#loyers');
+        redirect_to('/client/loyers');
     }
 
     public function createIncident()
@@ -89,6 +112,6 @@ class ClientController
         $incident = new Incident(Flight::db());
         $incident->createIncident($contrat->id, input('titre'), input('description'), input('priorite'));
         flash('Votre incident a été transmis à votre agent.');
-        redirect_to('/client#incidents');
+        redirect_to('/client/incidents');
     }
 }

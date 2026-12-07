@@ -50,6 +50,47 @@ class User extends ActiveRecord
         return $statement->fetch(\PDO::FETCH_OBJ);
     }
 
+    private function getFiltresListe($recherche, $role, $etat)
+    {
+        $sql = ' WHERE 1 = 1';
+        $params = [];
+        if ($recherche !== '') {
+            $sql .= ' AND (nom LIKE ? OR prenom LIKE ? OR email LIKE ?)';
+            $params[] = '%' . $recherche . '%';
+            $params[] = '%' . $recherche . '%';
+            $params[] = '%' . $recherche . '%';
+        }
+        if ($role !== '') {
+            $sql .= ' AND role = ?';
+            $params[] = $role;
+        }
+        if ($etat === 'actif') {
+            $sql .= ' AND deleted_at IS NULL';
+        } elseif ($etat === 'inactif') {
+            $sql .= ' AND deleted_at IS NOT NULL';
+        }
+        return ['sql' => $sql, 'params' => $params];
+    }
+
+    public function getNombreUtilisateurs($recherche, $role, $etat)
+    {
+        $filters = $this->getFiltresListe($recherche, $role, $etat);
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM users' . $filters['sql']);
+        $statement->execute($filters['params']);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function getListeUtilisateurs($recherche, $role, $etat, $tri, $page)
+    {
+        $filters = $this->getFiltresListe($recherche, $role, $etat);
+        $order = $tri === 'nom' ? 'nom ASC, prenom ASC, id DESC' : 'id DESC';
+        $offset = (max(1, (int) $page) - 1) * 10;
+        $sql = 'SELECT id, nom, prenom, email, telephone, role, created_at, deleted_at FROM users';
+        $statement = $this->db->prepare($sql . $filters['sql'] . ' ORDER BY ' . $order . ' LIMIT 10 OFFSET ' . $offset);
+        $statement->execute($filters['params']);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
     public function activate()
     {
         $this->deleted_at = null;
