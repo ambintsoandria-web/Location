@@ -118,5 +118,4 @@ class Bien extends ActiveRecord
             throw $error;
         }
     }
-
 }
