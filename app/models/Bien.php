@@ -31,6 +31,31 @@ class Bien extends ActiveRecord
     {
         $this->agent_id = $agentId;
         $this->reference = 'BIEN-' . strtoupper(bin2hex(random_bytes(5)));
+        $this->setDetails($data);
+        $this->statut = 'DISPONIBLE';
+        $this->insert();
+        return $this;
+    }
+
+    public function updateDetails($data, $photoPaths = [], $removePhotoIds = [])
+    {
+        $db = $this->db;
+        $db->beginTransaction();
+        try {
+            $removedPhotoPaths = (new BienPhoto($db))->deleteForBien($this->id, $removePhotoIds);
+            $this->setDetails($data);
+            $this->update();
+            $this->insertPhotos($photoPaths);
+            $db->commit();
+            return $removedPhotoPaths;
+        } catch (\Throwable $error) {
+            $db->rollBack();
+            throw $error;
+        }
+    }
+
+    private function setDetails($data)
+    {
         $this->titre = $data['titre'];
         $this->description = $data['description'];
         $this->type_bien = $data['type_bien'];
@@ -41,9 +66,6 @@ class Bien extends ActiveRecord
         $this->meuble = $data['meuble'] === '1' ? 1 : 0;
         $this->loyer_mensuel = (float) $data['loyer_mensuel'];
         $this->caution = (float) $data['caution'];
-        $this->statut = 'DISPONIBLE';
-        $this->insert();
-        return $this;
     }
 
     public function markLoue()
@@ -102,20 +124,24 @@ class Bien extends ActiveRecord
         return $statement->fetchAll(\PDO::FETCH_COLUMN);
     }
 
-    public function publier($agentId, $data)
+    public function publier($agentId, $data, $photoPaths = [])
     {
         $db = $this->db;
         $db->beginTransaction();
         try {
             $bien = $this->createBien($agentId, $data);
-            if ($data['url_photo'] !== '') {
-                $photo = new BienPhoto($db);
-                $photo->createPhoto($bien->id, $data['url_photo']);
-            }
+            $bien->insertPhotos($photoPaths);
             $db->commit();
         } catch (\Throwable $error) {
             $db->rollBack();
             throw $error;
+        }
+    }
+
+    private function insertPhotos($photoPaths)
+    {
+        foreach ($photoPaths as $index => $path) {
+            (new BienPhoto($this->db))->createPhoto($this->id, $path, $index === 0);
         }
     }
 

@@ -31,10 +31,21 @@ class BienController
     public function show($id)
     {
         $bien = (new Bien(Flight::db()))->getDisponible($id);
+        $role = $_SESSION['role'] ?? '';
+        $canManage = !empty($_SESSION['user_id']) && in_array($role, ['AGENT', 'ADMIN'], true);
+        if (!$bien->id && $canManage) {
+            $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $id);
+        }
         if (!$bien->id) {
             stop_request(404, 'Ce bien est introuvable ou ne peut plus être réservé.');
         }
         $photos = (new BienPhoto(Flight::db()))->getByBienIdList($bien->id);
-        page('biens/show', ['title' => $bien->titre, 'bien' => $bien, 'photos' => $photos]);
+        $isOwner = $canManage && (int) $bien->agent_id === (int) $_SESSION['user_id'];
+        page('biens/show', [
+            'title' => $bien->titre,
+            'bien' => $bien,
+            'photos' => $photos,
+            'isOwner' => $isOwner,
+        ]);
     }
 }
