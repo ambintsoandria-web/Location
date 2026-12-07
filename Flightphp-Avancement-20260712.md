@@ -37,10 +37,10 @@
 
 ## Étape 1 : Organisation du binôme
 
-- [ok] Contexte et nom du projet choisis
-- [ok] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
 - [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ok] Règles de travail écrites (branches, messages de commit)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,10 +50,10 @@
 
 ## Étape 2 : Environnement
 
-- [ok] PHP installé (version : 8.5.11)
-- [ok] Composer installé (version : 2.11.3)
-- [ok] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ok] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.5.11)
+- [x] Composer installé (version : 2.11.3)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -61,9 +61,9 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ok] FlightPHP installé
-- [ok] Une première route répond dans le navigateur
-- [ok] Choix de départ : minimal / squelette (barrer la mention inutile)
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / squelette (barrer la mention inutile)
 - [ ] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
@@ -74,7 +74,7 @@ Ensuite, Le serveur renvoie la requete vers un controlleur ensuite le controller
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ok] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -111,12 +111,12 @@ Ensuite, Le serveur renvoie la requete vers un controlleur ensuite le controller
 
 ## Étape 5 : Modèle de données et base SQLite
 
-- [ok] Attributs, types, clés et contraintes définis pour chaque entité
+- [x] Attributs, types, clés et contraintes définis pour chaque entité
 - [ ] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
-- [ok] Fichier `schema.sql` écrit
-- [ok] Fichier `seed.sql` avec des données de démonstration
-- [ok] Base SQLite créée à partir des scripts
-- [ok] Connexion PDO fonctionnelle
+- [x] Fichier `schema.sql` écrit
+- [x] Fichier `seed.sql` avec des données de démonstration
+- [x] Base SQLite créée à partir des scripts
+- [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
@@ -143,12 +143,12 @@ Ensuite, Le serveur renvoie la requete vers un controlleur ensuite le controller
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ok] | 05/12/2026 | ETU 1 |
+| Liste | [x] | 05/12/2026 | ETU 1 |
 | Pagination | [ ] | … | … |
-| Détail | [ok] | 05/12/2026 | ETU 1 |
+| Détail | [x] | 05/12/2026 | ETU 1 |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ok] | 06/12/2026 | les deux |
-| Modification | [ok] | 07/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 06/12/2026 | les deux |
+| Modification | [x] | 07/12/2026 | ETU 2 |
 | Suppression avec confirmation | [] | … | … |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
@@ -161,39 +161,46 @@ on a mis les entités php dans models , les controlleurs dans Controllers, la ge
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ok] | 05/12/2026 | ETU 1 |
-| Connexion avec mot de passe haché | [ok] | 05/12/2026 | ETU 1 |
-| Déconnexion | [ok] | 05/12/2026 | ETU 2 |
-| Protection des pages selon le rôle | [ok] | 05/12/2026 | les deux |
-| Contrôle des droits sur chaque route | [ok] | 07/12/2026 | ETU 2 |
+| Inscription | [x] | 05/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 05/12/2026 | ETU 1 |
+| Déconnexion | [x] | 05/12/2026 | ETU 2 |
+| Protection des pages selon le rôle | [x] | 05/12/2026 | les deux |
+| Contrôle des droits sur chaque route | [x] | 07/12/2026 | ETU 2 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+Changement de l'identifiant dans l'adresse pour accéder à un autre compte a été testé, le système redirige vers une page d'erreur 403 (accès interdit) si l'utilisateur n'a pas les droits nécessaires pour accéder à cette ressource.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
 - [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
 - [ ] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+Couleurs : bleu et blanc pour le thème principal, rouge pour les messages d'erreur, vert pour les messages de succès.
+Polices : Roboto pour le texte principal, Arial pour les titres.
 
+composants : boutons, formulaires, tableaux, modales pour les confirmations, Filtre de recherche cartes ...
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
-
+https://github.com/ambintsoandria-web/Location/commit/fdc1a82837d5a3b8496047c0e1912a147ec4dc16
 ---
+
+## Journal de séance
+
+Une ligne par séance de travail.
 
 ## Journal de séance
 
@@ -201,25 +208,36 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
-
+| 05/12/2026 | 2h00 | Analyse des 10 besoins fondamentaux du cours et recherche d'un thème d'application métier adapté (choix final : gestion de locations immobilières, agences et baux). Définition des 4 profils utilisateurs (Visiteur, Utilisateur, Gestionnaire, Administrateur) et de la matrice des autorisations. | Concevoir le modèle de base de données et installer le squelette FlightPHP MVC. | Écarter les thèmes trop vastes (e-commerce, gestion d'école) pour éviter une application incomplète. |
+| 06/12/2026 | 2h30 | Rédaction du schéma complet de la base de données SQLite (11 tables avec contraintes, clés étrangères, suppression logique `deleted_at` et journal d'audit). Installation du squelette `flightphp/skeleton` et création du fichier `database/location.db` via `sqlite3`. | Configurer `app/config/config.php` pour relier Flight à `location.db` et coder les premiers écrans (inscription et connexion). | Erreur de redirection `<` sous PowerShell lors de l'import SQL, résolue en utilisant `.read location.sql` directement dans la console `sqlite3`. |
+| 07/12/2026 | 2h00 | Configuration de la connexion SQLite dans `app/config/config.php`, création de la vue `inscription.php` (champs typés, conservation des saisies, protection double envoi) et rédaction de la documentation technique du projet. | Coder `UserModel.php` et `AuthController.php` (inscription, connexion, gestion de session), puis développer le CRUD des biens immobiliers et le suivi des visites. | Aucun blocage majeur, base et environnement prêts pour le développement backend. |
 ---
 
 ## Répartition globale du travail
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Mise en place de l'architecture MVC et configuration de la base de données, Mise en place des pages et du design de base, architechture de base du projet , sécurisation de base , Pagination, avancement de la base de donnée |
+| Membre 2 | Perfectionnement de la base de données implementation des sécurités, mise en place de la mise en page complete et redesign |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** 
+- Mise en place de la structure MVC générale du projet et des fonctionnalités de base (insertion en base, affichage avec pagination et filtres de recherche).
+- Modélisation et création des entités relationnelles sous SQLite avec gestion des contraintes et de la suppression logique.
+- Sécurisation des routes, des formulaires et du contrôle d'accès selon les rôles utilisateurs.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** 
+- Conception de la mise en page, notamment du côté de l'interface utilisateur (UI) et de l'expérience utilisateur globale (UX).
+- Définition et articulation du flux général de l'application (workflow métier entre les différents rôles et parcours utilisateur).
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
+- Sécurisation des routes et protection des pages sensibles via la vérification des sessions et des rôles côté serveur.
+- Validation et traitement sécurisé des données envoyées par formulaires (conservation des saisies, requêtes préparées PDO et hashage des mots de passe).
+- Gestion cohérente des états et de l'intégrité des données lors des opérations CRUD en base de données.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** 
+- Validation des choix d'architecture pour la gestion des transitions d'états (passage de prospect à locataire et archivage logique des biens).
+- Bonnes pratiques d'ergonomie et d'organisation des vues pour simplifier la navigation entre les différents espaces (Client, Agent, Administrateur).
