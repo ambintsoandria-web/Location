@@ -61,6 +61,10 @@ class AuthController
             page('login', ['title' => 'Connexion', 'error' => 'Email ou mot de passe incorrect.'], 422);
             return;
         }
+        if ($user->deleted_at !== null) {
+            page('login', ['title' => 'Connexion', 'error' => 'Il n’est pas possible de se connecter à ce compte.'], 422);
+            return;
+        }
 
         session_regenerate_id(true);
         $_SESSION = [
@@ -69,6 +73,88 @@ class AuthController
             'prenom' => $user->prenom,
         ];
         redirect_to(dashboard_path());
+    }
+
+    public function profile()
+    {
+        $profile = (new User(Flight::db()))->getPublicProfile($_SESSION['user_id']);
+        if (!$profile) {
+            stop_request(404, 'Profil introuvable.');
+        }
+        page('profile', ['title' => 'Mon profil', 'profile' => $profile, 'isOwner' => true]);
+    }
+
+    public function publicProfile($id)
+    {
+        $profile = (new User(Flight::db()))->getPublicProfile($id);
+        if (!$profile) {
+            stop_request(404, 'Profil introuvable.');
+        }
+        page('profile', [
+            'title' => 'Profil de ' . $profile->prenom . ' ' . $profile->nom,
+            'profile' => $profile,
+            'isOwner' => !empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === (int) $profile->id,
+        ]);
+    }
+
+    public function profileForm()
+    {
+        $user = $this->authenticatedUser();
+        page('profile-edit', ['title' => 'Modifier mon profil', 'error' => '', 'user' => $user]);
+    }
+
+    public function updateProfile()
+    {
+        $user = $this->authenticatedUser();
+        $nom = input('nom');
+        $prenom = input('prenom');
+        $email = strtolower(input('email'));
+        $telephone = input('telephone');
+        $oldPassword = $_POST['ancien_mot_de_passe'] ?? '';
+        $newPassword = $_POST['nouveau_mot_de_passe'] ?? '';
+        $error = '';
+
+        if ($nom === '' || $prenom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Renseignez le nom, le prénom et une adresse email valide.';
+        } elseif (!is_string($oldPassword) || !is_string($newPassword)) {
+            $error = 'Les mots de passe renseignés sont invalides.';
+        } elseif ($oldPassword !== '' || $newPassword !== '') {
+            if ($oldPassword === '' || $newPassword === '') {
+                $error = 'Renseignez l’ancien et le nouveau mot de passe pour le modifier.';
+            } elseif (!password_verify($oldPassword, $user->mot_de_passe)) {
+                $error = 'L’ancien mot de passe est incorrect.';
+            } elseif (strlen($newPassword) < 8 || strlen($newPassword) > 72 || strpos($newPassword, "\0") !== false) {
+                $error = 'Le nouveau mot de passe doit contenir entre 8 et 72 caractères.';
+            }
+        }
+
+        $existing = $error === '' ? (new User(Flight::db()))->getByEmail($email) : null;
+        if ($existing && $existing->id && (int) $existing->id !== (int) $user->id) {
+            $error = 'Cette adresse email est déjà utilisée.';
+        }
+
+        if ($error !== '') {
+            page('profile-edit', ['title' => 'Modifier mon profil', 'error' => $error, 'user' => $user], 422);
+            return;
+        }
+
+        try {
+            $user->updateProfile($nom, $prenom, $email, $telephone, $newPassword !== '' ? $newPassword : null);
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '23000') {
+                throw $error;
+            }
+            page('profile-edit', [
+                'title' => 'Modifier mon profil',
+                'error' => 'Cette adresse email est déjà utilisée.',
+                'user' => $user,
+            ], 422);
+            return;
+        }
+
+        $_SESSION['prenom'] = $user->prenom;
+        flash('Votre profil a été mis à jour.');
+        redirect_to('/profil');
     }
 
     public function logout()
@@ -85,6 +171,16 @@ class AuthController
         session_destroy();
         redirect_to('/login');
     }
+
+    private function authenticatedUser()
+    {
+        $user = (new User(Flight::db()))->getUtilisateurActif($_SESSION['user_id']);
+        if (!$user->id) {
+            stop_request(404, 'Utilisateur introuvable.');
+        }
+        return $user;
+    }
+
     private function validateRegistration($nom, $prenom, $email, $password)
     {
         $error = '';

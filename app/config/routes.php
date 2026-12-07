@@ -3,6 +3,7 @@
 use app\controllers\AuthController;
 use app\controllers\BienController;
 use app\controllers\AgentController;
+use app\controllers\AdminController;
 use app\controllers\ClientController;
 use app\middlewares\SecurityHeadersMiddleware;
 use app\middlewares\AuthMiddleware;
@@ -11,8 +12,8 @@ use app\middlewares\CsrfMiddleware;
 use flight\Engine;
 use flight\net\Router;
 
-/** 
- * @var Router $router 
+/**
+ * @var Router $router
  * @var Engine $app
  */
 
@@ -27,6 +28,18 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/login', [AuthController::class, 'loginForm']);
 	$router->post('/login', [AuthController::class, 'login'])->addMiddleware(CsrfMiddleware::class);
 	$router->post('/logout', [AuthController::class, 'logout'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
+	$router->get('/users/@id:[0-9]+', [AuthController::class, 'publicProfile']);
+	$router->get('/profil', [AuthController::class, 'profile'])->addMiddleware(AuthMiddleware::class);
+	$router->get('/profil/modifier', [AuthController::class, 'profileForm'])->addMiddleware(AuthMiddleware::class);
+	$router->post('/profil/modifier', [AuthController::class, 'updateProfile'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
+
+	$router->group('/admin', function (Router $router) {
+		$router->get('/users', [AdminController::class, 'listUsers']);
+		$router->get('/users/nouveau', [AdminController::class, 'userForm']);
+		$router->post('/users', [AdminController::class, 'createUser']);
+		$router->post('/users/@id:[0-9]+/activer', [AdminController::class, 'enableUser']);
+		$router->post('/users/@id:[0-9]+/desactiver', [AdminController::class, 'disableUser']);
+	}, [AuthMiddleware::class, new RoleMiddleware(['ADMIN']), CsrfMiddleware::class]);
 
 	$router->group('/agent', function (Router $router) {
 		$router->get('', [AgentController::class, 'dashboard']);
