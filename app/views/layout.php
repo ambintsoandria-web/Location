@@ -35,13 +35,21 @@
                                 Ajouter un bien
                             </a>
                         <?php endif; ?>
+                        <?php if ($_SESSION['role'] == 'ADMIN'): ?>
+                            <a href="<?= e(base_url('/admin/users')) ?>">
+                                Les utilisateurs
+                            </a>
+                            <a href="<?= e(base_url('/admin/users/nouveau')) ?>">
+                                Ajouter un utilisateur
+                            </a>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </nav>
                 <div class="header-actions">
                     <?php if (!empty($_SESSION['user_id'])): ?>
-                        <span class="user-name">
+                        <a class="user-name" href="<?= e(base_url('/profil')) ?>">
                             <?= e($_SESSION['prenom'] ?? '') ?>
-                        </span>
+                        </a>
                         <form action="<?= e(base_url('/logout')) ?>" method="post">
                             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                             <button class="button button-light button-small" type="submit">

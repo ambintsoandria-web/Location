@@ -14,6 +14,9 @@ use App\Model\TypeBien;
 
 class AgentController
 {
+    private const MAX_BIEN_PHOTOS = 10;
+    private const MAX_PHOTO_BYTES = 5242880;
+
     public function dashboard()
     {
         $db = Flight::db();
@@ -35,33 +38,68 @@ class AgentController
 
     public function bienForm()
     {
-        page('agent/bien', ['title' => 'Ajouter un bien', 'error' => '', 'types' => (new TypeBien(Flight::db()))->getAll()]);
+        $this->renderBienForm(null, [], '', false);
     }
 
     public function createBien()
     {
-        $types = new TypeBien(Flight::db());
+        $upload = $this->inspectPhotos($_FILES['photos'] ?? null, self::MAX_BIEN_PHOTOS);
         $error = $this->validateBien();
+        if ($error === '') {
+            $error = $upload['error'];
+        }
         if ($error !== '') {
-            page('agent/bien', ['title' => 'Ajouter un bien', 'error' => $error, 'types' => $types->getAll()], 422);
+            $this->renderBienForm(null, [], $error, false, 422);
             return;
         }
-        $data = [
-            'titre' => input('titre'),
-            'description' => input('description'),
-            'type_bien' => input('type_bien'),
-            'quartier' => input('quartier'),
-            'adresse' => input('adresse'),
-            'surface_m2' => input('surface_m2'),
-            'nb_pieces' => input('nb_pieces'),
-            'meuble' => input('meuble'),
-            'loyer_mensuel' => input('loyer_mensuel'),
-            'caution' => input('caution'),
-            'url_photo' => input('url_photo'),
-        ];
-        (new Bien(Flight::db()))->publier($_SESSION['user_id'], $data);
+        $photoPaths = $this->storePhotos($upload['files']);
+        try {
+            (new Bien(Flight::db()))->publier($_SESSION['user_id'], $this->bienData(), $photoPaths);
+        } catch (\Throwable $error) {
+            $this->deleteStoredPhotos($photoPaths);
+            throw $error;
+        }
         flash('Le bien a été publié.');
         redirect_to('/agent#biens');
+    }
+
+    public function bienEditForm($id)
+    {
+        $bien = $this->bienForAgent($id);
+        $photos = (new BienPhoto(Flight::db()))->getByBienIdList($bien->id);
+        $this->renderBienForm($bien, $photos, '', true);
+    }
+
+    public function updateBien($id)
+    {
+        $bien = $this->bienForAgent($id);
+        $photos = (new BienPhoto(Flight::db()))->getByBienIdList($bien->id);
+        $removals = $this->requestedPhotoRemovals($photos);
+        if ($removals['error'] !== '') {
+            $this->renderBienForm($bien, $photos, $removals['error'], true, 422);
+            return;
+        }
+        $remainingPhotos = max(0, self::MAX_BIEN_PHOTOS - count($photos) + count($removals['ids']));
+        $upload = $this->inspectPhotos($_FILES['photos'] ?? null, $remainingPhotos);
+        $error = $this->validateBien();
+        if ($error === '') {
+            $error = $upload['error'];
+        }
+        if ($error !== '') {
+            $this->renderBienForm($bien, $photos, $error, true, 422, $removals['selected']);
+            return;
+        }
+
+        $photoPaths = $this->storePhotos($upload['files']);
+        try {
+            $removedPhotoPaths = $bien->updateDetails($this->bienData(), $photoPaths, $removals['ids']);
+        } catch (\Throwable $error) {
+            $this->deleteStoredPhotos($photoPaths);
+            throw $error;
+        }
+        $this->deleteStoredPhotos($removedPhotoPaths);
+        flash('Les informations du bien ont été mises à jour.');
+        redirect_to('/biens/' . $bien->id);
     }
 
     public function confirmVisite($id)
@@ -158,6 +196,177 @@ class AgentController
         redirect_to('/agent#incidents');
     }
 
+    private function renderBienForm($bien, $photos, $error, $isEdit, $status = 200, $removePhotoIds = [])
+    {
+        page('agent/bien', [
+            'title' => $isEdit ? 'Modifier le bien' : 'Ajouter un bien',
+            'error' => $error,
+            'types' => (new TypeBien(Flight::db()))->getAll(),
+            'bien' => $bien,
+            'photos' => $photos,
+            'isEdit' => $isEdit,
+            'removePhotoIds' => $removePhotoIds,
+        ], $status);
+    }
+
+    private function requestedPhotoRemovals($photos)
+    {
+        $requested = $_POST['remove_photos'] ?? [];
+        if (!is_array($requested)) {
+            return ['ids' => [], 'selected' => [], 'error' => 'La sélection des photos à supprimer est invalide.'];
+        }
+
+        $existingIds = [];
+        foreach ($photos as $photo) {
+            $existingIds[(string) $photo->id] = true;
+        }
+
+        $ids = [];
+        foreach ($requested as $id) {
+            if (!is_string($id) || !ctype_digit($id) || (int) $id < 1 || !isset($existingIds[(string) (int) $id])) {
+                return ['ids' => [], 'selected' => [], 'error' => 'La sélection des photos à supprimer est invalide.'];
+            }
+            $ids[(int) $id] = true;
+        }
+
+        $selected = array_map('strval', array_keys($ids));
+        return ['ids' => array_keys($ids), 'selected' => $selected, 'error' => ''];
+    }
+
+    private function bienForAgent($id)
+    {
+        $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $id);
+        if ($bien->id) {
+            return $bien;
+        }
+
+        $existing = (new Bien(Flight::db()))->getById($id);
+        if (!$existing->id || $existing->deleted_at !== null) {
+            stop_request(404, 'Bien introuvable.');
+        }
+        stop_request(403, 'Vous ne gérez pas ce bien.');
+    }
+
+    private function bienData()
+    {
+        return [
+            'titre' => input('titre'),
+            'description' => input('description'),
+            'type_bien' => input('type_bien'),
+            'quartier' => input('quartier'),
+            'adresse' => input('adresse'),
+            'surface_m2' => input('surface_m2'),
+            'nb_pieces' => input('nb_pieces'),
+            'meuble' => input('meuble'),
+            'loyer_mensuel' => input('loyer_mensuel'),
+            'caution' => input('caution'),
+        ];
+    }
+
+    private function inspectPhotos($uploads, $maximum)
+    {
+        if ($uploads === null) {
+            return ['files' => [], 'error' => ''];
+        }
+        if (!is_array($uploads)
+            || !isset($uploads['error'], $uploads['tmp_name'], $uploads['size'])
+            || !is_array($uploads['error'])
+            || !is_array($uploads['tmp_name'])
+            || !is_array($uploads['size'])) {
+            return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+        }
+
+        $allowedTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $files = [];
+
+        foreach ($uploads['error'] as $index => $uploadError) {
+            if (!is_numeric($uploadError)) {
+                return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+            }
+            $uploadError = (int) $uploadError;
+            if ($uploadError === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($uploadError !== UPLOAD_ERR_OK) {
+                $message = $uploadError === UPLOAD_ERR_INI_SIZE || $uploadError === UPLOAD_ERR_FORM_SIZE
+                    ? 'Chaque photo doit peser au maximum 5 Mo.'
+                    : 'Une photo n’a pas pu être téléversée.';
+                return ['files' => [], 'error' => $message];
+            }
+
+            $temporaryPath = $uploads['tmp_name'][$index] ?? '';
+            $size = $uploads['size'][$index] ?? 0;
+            if (!is_string($temporaryPath) || !is_numeric($size) || (int) $size < 1) {
+                return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+            }
+            if ((int) $size > self::MAX_PHOTO_BYTES) {
+                return ['files' => [], 'error' => 'Chaque photo doit peser au maximum 5 Mo.'];
+            }
+            if (!is_uploaded_file($temporaryPath)) {
+                return ['files' => [], 'error' => 'Le fichier téléversé est invalide.'];
+            }
+
+            $imageInfo = @getimagesize($temporaryPath);
+            $mimeType = $finfo->file($temporaryPath);
+            if (!$imageInfo || !isset($allowedTypes[$mimeType]) || ($imageInfo['mime'] ?? '') !== $mimeType) {
+                return ['files' => [], 'error' => 'Utilisez uniquement des images JPG, PNG ou WEBP valides.'];
+            }
+            if ($imageInfo[0] > 10000 || $imageInfo[1] > 10000 || $imageInfo[0] * $imageInfo[1] > 40000000) {
+                return ['files' => [], 'error' => 'La résolution de la photo est trop élevée.'];
+            }
+
+            $files[] = ['temporaryPath' => $temporaryPath, 'extension' => $allowedTypes[$mimeType]];
+            if (count($files) > $maximum) {
+                return ['files' => [], 'error' => 'Un bien ne peut pas avoir plus de 10 photos.'];
+            }
+        }
+
+        return ['files' => $files, 'error' => ''];
+    }
+
+    private function storePhotos($files)
+    {
+        $directory = dirname(__DIR__, 2) . '/public/uploads/biens';
+        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
+            throw new \RuntimeException('Impossible de créer le dossier de photos.');
+        }
+
+        $storedPaths = [];
+        try {
+            foreach ($files as $file) {
+                $filename = bin2hex(random_bytes(16)) . '.' . $file['extension'];
+                if (!move_uploaded_file($file['temporaryPath'], $directory . '/' . $filename)) {
+                    throw new \RuntimeException('Impossible d’enregistrer une photo téléversée.');
+                }
+                $storedPaths[] = 'uploads/biens/' . $filename;
+            }
+        } catch (\Throwable $error) {
+            $this->deleteStoredPhotos($storedPaths);
+            throw $error;
+        }
+
+        return $storedPaths;
+    }
+
+    private function deleteStoredPhotos($paths)
+    {
+        $directory = dirname(__DIR__, 2) . '/public/uploads/biens/';
+        foreach ($paths as $path) {
+            if (!preg_match('/\Auploads\/biens\/[a-f0-9]{32}\.(?:jpg|png|webp)\z/', $path)) {
+                continue;
+            }
+            $file = $directory . basename($path);
+            if (is_file($file) && !unlink($file)) {
+                error_log('Unable to remove uploaded property photo: ' . $file);
+            }
+        }
+    }
+
     private function validateBien()
     {
         $types = new TypeBien(Flight::db());
@@ -170,8 +379,6 @@ class AgentController
             $error = 'Vérifiez la surface, le loyer et la caution.';
         } elseif (!ctype_digit(input('nb_pieces')) || (int) input('nb_pieces') < 1) {
             $error = 'Le bien doit avoir au moins une pièce.';
-        } elseif (input('url_photo') !== '' && (!filter_var(input('url_photo'), FILTER_VALIDATE_URL) || parse_url(input('url_photo'), PHP_URL_SCHEME) !== 'https')) {
-            $error = 'La photo doit être une adresse HTTPS valide.';
         }
         return $error;
     }
