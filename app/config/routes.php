@@ -34,8 +34,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/profil/modifier', [AuthController::class, 'updateProfile'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
 
 	$router->group('/admin', function (Router $router) {
-		$router->get('', [AdminController::class, 'dashboard']);
-		$router->get('/biens', [AdminController::class, 'biens']);
+		$router->get('', [AgentController::class, 'dashboard']);
+		$router->get('/biens', [AgentController::class, 'biens']);
+		$router->get('/visites', [AgentController::class, 'visites']);
+		$router->get('/contrats', [AgentController::class, 'contrats']);
+		$router->get('/loyers', [AgentController::class, 'loyers']);
 		$router->get('/users', [AdminController::class, 'listUsers']);
 		$router->get('/users/nouveau', [AdminController::class, 'userForm']);
 		$router->post('/users', [AdminController::class, 'createUser']);

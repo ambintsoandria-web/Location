@@ -38,7 +38,7 @@ Pour créer un compte agent ou administrateur supplémentaire :
 php tools/create-agent.php
 ```
 
-Le schéma est livré dans [database/location.sql](database/location.sql). Le jeu de données importable dans une base contenant déjà ce schéma est [database/demo.sql](database/demo.sql) : dix comptes, dix biens et trente liens de photos. Pour une ancienne base sans table des types, `php tools/migrate.php` applique la migration avec sauvegarde.
+Le schéma est livré dans [database/schema.sql](database/schema.sql). Le jeu de données importable dans une base contenant déjà ce schéma est [database/seed.sql](database/seed.sql) : dix comptes, dix biens et trente liens de photos. Pour une ancienne base sans table des types, `php tools/migrate.php` applique la migration avec sauvegarde.
 
 ## Navigation et parcours
 
@@ -52,7 +52,7 @@ Toutes les rubriques sont accessibles dans la barre supérieure, avec un menu mo
 
 L’agent crée un bien, le client demande une visite, l’agent la confirme puis crée le bail. Une transaction active le contrat, marque le bien comme loué et crée la première échéance. Le client enregistre son règlement et peut signaler un incident ; l’agent propriétaire du contrat peut le résoudre.
 
-La fiche d’un bien permet sa modification. Son archivage nécessite une confirmation et conserve ses données liées. Un bail actif empêche l’archivage. Les tableaux de bord présentent les indicateurs réels du compte ; le graphique représente les statuts des biens.
+La fiche d’un bien permet sa modification. Son archivage nécessite une confirmation et conserve ses données liées. Un bail actif empêche l’archivage. Le tableau de bord agent présente les indicateurs de son portefeuille, la répartition des biens par statut et l’évolution mensuelle des loyers encaissés pour l’année sélectionnée.
 
 ## Photos depuis l’ordinateur
 
@@ -78,8 +78,8 @@ Les tests démarrent leur serveur et utilisent une base temporaire, sans modifie
 - [Bilan du cahier des charges, droits, schéma et scénario](docs/CAHIER_DES_CHARGES.md)
 - [Note de recherche avec sources](docs/RECHERCHE.md)
 - [Captures desktop et mobile](docs/maquettes/)
-- [Schéma SQL](database/location.sql)
-- [Données SQL de démonstration](database/demo.sql)
+- [Schéma SQL](database/schema.sql)
+- [Données SQL de démonstration](database/seed.sql)
 
 Les contrôleurs gèrent les entrées HTTP, la validation et les réponses. Les modèles contiennent les recherches simples Active Record et les requêtes SQL préparées pour les listes et agrégats. Un CSS unique définit l’identité et les composants ; le JavaScript natif s’occupe du menu, des aperçus et du carrousel.
 

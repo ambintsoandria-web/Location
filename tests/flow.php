@@ -7,12 +7,13 @@ foreach (glob(__DIR__ . '/../app/models/*.php') as $file) {
 }
 
 $root = dirname(__DIR__);
+require_once $root . '/app/utils/helpers.php';
 $directory = sys_get_temp_dir() . '/location-test-' . bin2hex(random_bytes(5));
 mkdir($directory);
 $database = $directory . '/test.db';
 $db = new PDO('sqlite:' . $database);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$db->exec(file_get_contents($root . '/database/location.sql'));
+$db->exec(file_get_contents($root . '/database/schema.sql'));
 $password = 'Test-Location-2026';
 
 function check($condition, $message)
@@ -108,6 +109,8 @@ $checksPassed = false;
 $uploadedPaths = [];
 
 try {
+    $paginationWindow = pagination_pages(10, 40);
+    check(count($paginationWindow) === 6 && $paginationWindow[0] === 8 && $paginationWindow[5] === 13, 'Pagination limitée à six numéros et centrée sur la page courante');
     $db->exec("INSERT INTO type_biens (code, libelle) VALUES ('DUPLEX', 'Duplex')");
     check((new App\Model\TypeBien($db))->isValid('DUPLEX'), 'Types de biens lus en base');
     $command = proc_open([PHP_BINARY, $root . '/tools/create-agent.php'], [
@@ -273,6 +276,8 @@ try {
     check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 409, 'Double bail refusé');
     check(strpos(request('/biens', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Bien loué retiré du catalogue');
     check(request('/client', $client)['status'] === 200 && request('/agent', $agent)['status'] === 200, 'Tableaux de bord avec contrat');
+    $emptyAgentDashboard = request('/agent', $agent);
+    check(strpos($emptyAgentDashboard['body'], 'Aucun loyer encaissé en ' . date('Y') . '.') !== false, 'État vide du graphique des paiements');
     $loyer->date_echeance = date('Y-m-d', time() - 86400);
     $loyer->update();
     request('/agent', $agent);
@@ -285,6 +290,77 @@ try {
     check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'MOBILE_MONEY'])['status'] === 303, 'Règlement du loyer');
     $paid = (new App\Model\PaiementLoyer($db))->find($loyer->id);
     check($paid->statut === 'PAYE' && $paid->date_paiement && $paid->mode_paiement === 'MOBILE_MONEY', 'Date et mode de paiement enregistrés');
+    $currentMonth = new DateTimeImmutable('first day of this month');
+    $previousMonth = $currentMonth->modify('-1 month');
+    $olderMonth = $currentMonth->modify('-2 months');
+    $lastYearMonth = $currentMonth->modify('-12 months');
+    $historyPayment = $db->prepare('INSERT INTO paiements_loyers (contrat_id, mois_concerne, montant, date_echeance, date_paiement, mode_paiement, statut) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $historyPayment->execute([
+        $contrat->id,
+        $previousMonth->format('Y-m'),
+        200000,
+        $previousMonth->setDate((int) $previousMonth->format('Y'), (int) $previousMonth->format('n'), 28)->format('Y-m-d'),
+        $previousMonth->setDate((int) $previousMonth->format('Y'), (int) $previousMonth->format('n'), 15)->format('Y-m-d') . ' 12:00:00',
+        'VIREMENT',
+        'PAYE',
+    ]);
+    $historyPayment->execute([
+        $contrat->id,
+        $olderMonth->format('Y-m'),
+        900000,
+        $olderMonth->setDate((int) $olderMonth->format('Y'), (int) $olderMonth->format('n'), 28)->format('Y-m-d'),
+        null,
+        null,
+        'EN_ATTENTE',
+    ]);
+    $historyPayment->execute([
+        $contrat->id,
+        $lastYearMonth->format('Y-m'),
+        300000,
+        $lastYearMonth->setDate((int) $lastYearMonth->format('Y'), (int) $lastYearMonth->format('n'), 28)->format('Y-m-d'),
+        $lastYearMonth->setDate((int) $lastYearMonth->format('Y'), (int) $lastYearMonth->format('n'), 15)->format('Y-m-d') . ' 12:00:00',
+        'VIREMENT',
+        'PAYE',
+    ]);
+    $monthlyPayments = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['agent']->id, (int) $currentMonth->format('Y'));
+    $monthlyTotals = [];
+    foreach ($monthlyPayments as $month) {
+        $monthlyTotals[$month->month] = $month->total;
+    }
+    check(
+        count($monthlyPayments) === 12
+            && $monthlyTotals[$currentMonth->format('Y-m')] === 650000.0
+            && $monthlyTotals[$previousMonth->format('Y-m')] === 200000.0
+            && $monthlyTotals[$olderMonth->format('Y-m')] === 0.0
+            && !isset($monthlyTotals[$lastYearMonth->format('Y-m')]),
+        'Évolution annuelle complète, paiements non réglés et hors période exclus'
+    );
+    $previousYearPayments = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['agent']->id, (int) $lastYearMonth->format('Y'));
+    $previousYearTotal = 0.0;
+    foreach ($previousYearPayments as $month) {
+        $previousYearTotal += $month->total;
+    }
+    check(count($previousYearPayments) === 12 && $previousYearTotal === 300000.0, 'Sélection d’une autre année civile');
+    $otherAgentMonths = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['autre-agent']->id, (int) $currentMonth->format('Y'));
+    $otherAgentTotal = 0.0;
+    foreach ($otherAgentMonths as $month) {
+        $otherAgentTotal += $month->total;
+    }
+    check(count($otherAgentMonths) === 12 && $otherAgentTotal === 0.0, 'Évolution des paiements limitée à l’agent connecté');
+    $agentDashboard = request('/agent', $agent);
+    check(
+        strpos($agentDashboard['body'], 'Évolution des loyers encaissés') !== false
+            && strpos($agentDashboard['body'], 'name="annee"') !== false
+            && substr_count($agentDashboard['body'], 'class="payment-chart-column"') === 12,
+        'Graphique annuel et sélecteur d’année affichés'
+    );
+    $previousYearDashboard = request('/agent?annee=' . $lastYearMonth->format('Y'), $agent);
+    check(
+        strpos($previousYearDashboard['body'], 'Montants enregistrés mois par mois en ' . $lastYearMonth->format('Y') . '.') !== false
+            && strpos($previousYearDashboard['body'], '300 000 Ar') !== false,
+        'Graphique filtré sur l’année demandée'
+    );
+    check(request('/agent?annee=' . ((int) date('Y') + 1), $agent)['status'] === 422, 'Année future refusée');
     check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'VIREMENT'])['status'] === 409, 'Double paiement refusé');
     $incidentData = ['csrf' => $clientToken, 'contrat_id' => $contrat->id, 'titre' => 'Fuite <script>test</script>', 'description' => 'Sous l’évier', 'priorite' => 'URGENTE'];
     $bad = $incidentData;
@@ -300,7 +376,37 @@ try {
     $resolved = (new App\Model\Incident($db))->find($incident->id);
     check($resolved->statut === 'RESOLU' && $resolved->resolved_at && $resolved->commentaire_resolution === 'Joint remplacé', 'Résolution datée et commentée');
     $response = login('admin@example.test', $admin);
-    check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false && request('/agent', $admin)['status'] === 200, 'Accès administrateur au dashboard agent');
+    check($response['status'] === 303 && strpos($response['headers'], 'Location: /agent') !== false && request('/agent', $admin)['status'] === 200, 'Accès administrateur au tableau de bord global');
+    $adminProperties = request('/agent/biens', $admin);
+    check(
+        $adminProperties['status'] === 200
+            && strpos($adminProperties['body'], 'Appartement &lt;script&gt;test&lt;/script&gt;') !== false
+            && strpos($adminProperties['body'], 'agent Test') !== false,
+        'Administrateur voit les biens de tous les agents'
+    );
+    $adminVisits = request('/agent/visites', $admin);
+    check(
+        $adminVisits['status'] === 200
+            && strpos($adminVisits['body'], 'Appartement &lt;script&gt;test&lt;/script&gt;') !== false
+            && strpos($adminVisits['body'], 'agent Test') !== false,
+        'Administrateur voit les visites de tous les agents'
+    );
+    $adminContracts = request('/agent/contrats', $admin);
+    check(
+        $adminContracts['status'] === 200
+            && strpos($adminContracts['body'], $contrat->numero_bail) !== false
+            && strpos($adminContracts['body'], 'agent Test') !== false,
+        'Administrateur voit les contrats de tous les agents'
+    );
+    $adminRents = request('/agent/loyers', $admin);
+    check(
+        $adminRents['status'] === 200
+            && strpos($adminRents['body'], 'Appartement &lt;script&gt;test&lt;/script&gt;') !== false
+            && strpos($adminRents['body'], 'agent Test') !== false
+            && strpos($adminRents['body'], '<select id="admin-list-month" name="mois">') !== false
+            && strpos($adminRents['body'], '<select id="admin-list-year" name="annee">') !== false,
+        'Administrateur voit les loyers de tous les agents'
+    );
     check(request('/client', $admin)['status'] === 403, 'Rôle administrateur distinct du rôle client');
     check(request('/admin/users', $agent)['status'] === 403, 'Gestion des comptes réservée à l’administrateur');
     check(request('/admin/users', $admin)['status'] === 200, 'Liste des utilisateurs');
@@ -319,6 +425,12 @@ try {
     check(request('/agent/biens/' . $archive->id . '/supprimer', $agent)['status'] === 200, 'Page de confirmation avant archivage');
     check(request('/agent/biens/' . $archive->id . '/supprimer', $agent, ['csrf' => $agentToken])['status'] === 303, 'Archivage confirmé');
     check((new App\Model\Bien($db))->find($archive->id)->deleted_at !== null, 'Suppression logique conservant les données');
+    $adminArchivedProperties = request('/agent/biens', $admin);
+    check(
+        strpos($adminArchivedProperties['body'], 'Duplex depuis la table des types') !== false
+            && strpos($adminArchivedProperties['body'], 'Archivé le') !== false,
+        'Administrateur voit aussi les biens archivés'
+    );
     check(request('/page-inconnue', $guest)['status'] === 404, 'Page introuvable personnalisée');
     for ($index = 0; $index < 8; $index++) {
         $data = $bienData;
@@ -332,6 +444,96 @@ try {
     check(substr_count($pageTwo['body'], 'class="property-card card"') === 2, 'Seconde page sans doublons');
     check(strpos($pageOne['body'], 'Pagination 0') < strpos($pageOne['body'], 'Pagination 1'), 'Tri par loyer croissant');
     check(strpos(request('/biens?q=Introuvable', $guest)['body'], 'class="property-card card"') === false, 'Recherche côté serveur');
+
+    $adminListMonth = date('m');
+    $adminListYear = date('Y');
+    for ($index = 1; $index <= 11; $index++) {
+        $number = sprintf('%02d', $index);
+        $listClient = new App\Model\User($db);
+        $listClient->nom = 'Rabe';
+        $listClient->prenom = 'Client ' . $number;
+        $listClient->email = 'admin-list-client-' . $number . '@example.test';
+        $listClient->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
+        $listClient->role = 'CLIENT';
+        $listClient->insert();
+
+        $listBien = new App\Model\Bien($db);
+        $listBien->createBien($agents['agent']->id, [
+            'titre' => 'AdminFilter ' . $number,
+            'description' => 'Bien de test pour la pagination administrateur',
+            'type_bien' => 'APPARTEMENT',
+            'quartier' => 'Analakely',
+            'adresse' => 'Rue de test ' . $number,
+            'surface_m2' => '60',
+            'nb_pieces' => '2',
+            'meuble' => '0',
+            'loyer_mensuel' => (string) (700000 + $index * 1000),
+            'caution' => '700000',
+        ]);
+        $listBien->markLoue();
+
+        $listVisite = new App\Model\Visite($db);
+        $listVisite->createVisite(
+            $listBien->id,
+            $listClient->id,
+            (new DateTimeImmutable())->modify('+' . $index . ' days')->format('Y-m-d\TH:i'),
+            'Visite de test'
+        );
+
+        $listContrat = (new App\Model\Contrat($db))->createContrat(
+            $listBien->id,
+            $listClient->id,
+            $agents['agent']->id,
+            date('Y-m-d'),
+            5,
+            700000 + $index * 1000,
+            700000
+        );
+        $listLoyer = (new App\Model\PaiementLoyer($db))->createLoyer($listContrat->id, $listContrat->loyer_fixe, 5);
+        $listLoyer->markPaye('VIREMENT');
+    }
+
+    $adminListCases = [
+        ['/agent/biens', ['q' => 'AdminFilter', 'statut' => 'LOUE', 'page' => 2]],
+        ['/agent/visites', ['q' => 'AdminFilter', 'statut' => 'EN_ATTENTE', 'page' => 2]],
+        ['/agent/contrats', ['q' => 'AdminFilter', 'statut' => 'ACTIF', 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'mois' => $adminListMonth, 'annee' => $adminListYear, 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'mois' => $adminListMonth, 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'annee' => $adminListYear, 'page' => 2]],
+    ];
+    foreach ($adminListCases as [$path, $query]) {
+        $response = request($path . '?' . http_build_query($query), $admin);
+        check(
+            $response['status'] === 200
+                && substr_count($response['body'], '<tbody>') === 1
+                && substr_count($response['body'], '<tr>') === 2
+                && strpos($response['body'], 'AdminFilter 01') !== false
+                && strpos($response['body'], '11 résultats') !== false
+                && strpos($response['body'], 'statut=') !== false,
+            'Filtres et pagination administrateur : ' . basename($path)
+        );
+    }
+    $agentListCases = [
+        ['/agent/biens', ['q' => 'AdminFilter', 'statut' => 'LOUE', 'page' => 2]],
+        ['/agent/visites', ['q' => 'AdminFilter', 'statut' => 'EN_ATTENTE', 'page' => 2]],
+        ['/agent/contrats', ['q' => 'AdminFilter', 'statut' => 'ACTIF', 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'mois' => $adminListMonth, 'annee' => $adminListYear, 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'mois' => $adminListMonth, 'page' => 2]],
+        ['/agent/loyers', ['q' => 'AdminFilter', 'statut' => 'PAYE', 'annee' => $adminListYear, 'page' => 2]],
+    ];
+    foreach ($agentListCases as [$path, $query]) {
+        $response = request($path . '?' . http_build_query($query), $agent);
+        check(
+            $response['status'] === 200
+                && substr_count($response['body'], '<tbody>') === 1
+                && substr_count($response['body'], '<tr>') === 2
+                && strpos($response['body'], 'AdminFilter 01') !== false
+                && strpos($response['body'], '11 résultats') !== false
+                && strpos($response['body'], 'statut=') !== false,
+            'Filtres et pagination agent : ' . basename($path)
+        );
+    }
+
     $checksPassed = true;
     echo PHP_EOL . 'Parcours complet validé sur une base temporaire.' . PHP_EOL;
 } finally {

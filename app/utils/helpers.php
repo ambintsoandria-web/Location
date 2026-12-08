@@ -56,6 +56,16 @@ function query_input($key)
     return is_string($value) ? trim($value) : '';
 }
 
+function pagination_pages($currentPage, $totalPages, $visiblePages = 5)
+{
+    $totalPages = max(1, (int) $totalPages);
+    $visiblePages = min($totalPages, max(1, (int) $visiblePages));
+    $currentPage = min($totalPages, max(1, (int) $currentPage));
+    $startPage = max(1, min($currentPage - (int) floor(($visiblePages - 1) / 2), $totalPages - $visiblePages + 1));
+
+    return range($startPage, $startPage + $visiblePages - 1);
+}
+
 function dashboard_path()
 {
     // return ($_SESSION['role'] ?? '') === 'CLIENT' ? '/client' : '/agent';

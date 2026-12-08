@@ -36,6 +36,15 @@ class User extends ActiveRecord
         return $statement->fetchAll(\PDO::FETCH_OBJ);
     }
 
+    public function getAgentsForFilter()
+    {
+        $statement = $this->db->query("SELECT id, nom, prenom, deleted_at
+            FROM users
+            WHERE role = 'AGENT'
+            ORDER BY nom ASC, prenom ASC, id ASC");
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
     public function getUtilisateurActif($id)
     {
         return $this->isNull('deleted_at')->find($id);
