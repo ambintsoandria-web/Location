@@ -38,8 +38,7 @@
             <div class="chart-legend">
                 <?php foreach ($repartition as $stat): ?>
                     <div>
-                        <span
-                            class="legend-dot chart-<?= e(strtolower($stat->statut)) ?>">
+                        <span class="legend-dot chart-<?= e(strtolower($stat->statut)) ?>">
                         </span>
                         <span>
                             <?= e(status_label($stat->statut)) ?>
@@ -69,8 +68,7 @@
             Vos prochaines actions
         </h2>
         <a class="priority-row" href="<?= e(base_url('/agent/visites')) ?>">
-            <span
-                class="priority-icon">
+            <span class="priority-icon">
                 ◷
             </span>
             <span>
@@ -87,8 +85,7 @@
             </span>
         </a>
         <a class="priority-row" href="<?= e(base_url('/agent/incidents')) ?>">
-            <span
-                class="priority-icon amber">
+            <span class="priority-icon amber">
                 !
             </span>
             <span>
@@ -106,8 +103,7 @@
             </span>
         </a>
         <a class="priority-row" href="<?= e(base_url('/agent/loyers')) ?>">
-            <span
-                class="priority-icon purple">
+            <span class="priority-icon purple">
                 ↗
             </span>
             <span>
@@ -136,8 +132,7 @@
             <br>
             attendait déjà votre annonce ?
         </h2>
-        <a class="button button-white"
-            href="<?= e(base_url('/agent/biens/nouveau')) ?>">
+        <a class="button button-white" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
             Publier un bien
             <span>
                 ↗

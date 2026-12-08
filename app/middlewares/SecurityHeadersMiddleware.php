@@ -5,11 +5,9 @@ namespace app\middlewares;
 
 use flight\Engine;
 use Tracy\Debugger;
-
 class SecurityHeadersMiddleware
 {
 	protected Engine $app;
-
 	public function __construct(Engine $app)
 	{
 		$this->app = $app;

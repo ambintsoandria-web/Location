@@ -11,7 +11,8 @@
         <p>
             Vos visites, votre logement et vos échanges avec votre agent. Tout est réuni dans un seul espace.
         </p>
-        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="Illustration d’une résidence moderne" width="600" height="390">
+        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="Illustration d’une résidence moderne"
+            width="600" height="390">
         <div class="story-caption">
             <span class="status-dot">
             </span>
@@ -37,11 +38,13 @@
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <label for="email">
                 Adresse email
-                <input id="email" type="email" name="email" value="<?= e(input('email')) ?>" required autocomplete="email" placeholder="vous@exemple.com">
+                <input id="email" type="email" name="email" value="<?= e(input('email')) ?>" required
+                    autocomplete="email" placeholder="vous@exemple.com">
             </label>
             <label for="mot_de_passe">
                 Mot de passe
-                <input id="mot_de_passe" type="password" name="mot_de_passe" required autocomplete="current-password" placeholder="Votre mot de passe">
+                <input id="mot_de_passe" type="password" name="mot_de_passe" required autocomplete="current-password"
+                    placeholder="Votre mot de passe">
             </label>
             <button class="button button-full" type="submit">
                 Se connecter
