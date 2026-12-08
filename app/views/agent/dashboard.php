@@ -178,6 +178,7 @@
             </div>
         <?php endif; ?>
     </section>
+    
 <?php endif; ?>
 <?php if (in_array($section, ['visites'], true)): ?>
     <section class="card table-section" id="visites">
