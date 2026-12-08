@@ -121,6 +121,49 @@
         </a>
     </section>
 </div>
+<section class="card payment-evolution-panel" aria-labelledby="payment-evolution-title">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">SUIVI DES ENCAISSEMENTS</span>
+            <h2 id="payment-evolution-title">Évolution des loyers encaissés</h2>
+            <p class="muted">Montants enregistrés mois par mois en <?= e($annee) ?>.</p>
+        </div>
+        <div class="payment-evolution-actions">
+            <form class="payment-period-filter" method="get" action="<?= e(base_url('/agent')) ?>">
+                <label for="payment-year">
+                    Année
+                    <input id="payment-year" name="annee" type="number" min="2000" max="<?= e($anneeCourante) ?>"
+                        step="1" value="<?= e($annee) ?>" required>
+                </label>
+                <button class="button button-small" type="submit">Afficher</button>
+            </form>
+            <div class="payment-evolution-total">
+                <span>Total encaissé</span>
+                <strong><?= e(money($totalPaiements)) ?></strong>
+            </div>
+        </div>
+    </div>
+    <?php if ($totalPaiements <= 0): ?>
+        <div class="empty-state compact">
+            <p>Aucun loyer encaissé en <?= e($annee) ?>.</p>
+        </div>
+    <?php else: ?>
+        <div class="payment-chart-scroll">
+            <ol class="payment-chart" aria-label="Montant des paiements enregistrés par mois en <?= e($annee) ?>">
+                <?php foreach ($evolutionPaiements as $mois): ?>
+                    <li class="payment-chart-column">
+                        <span class="payment-chart-amount"><?= e(money($mois->total)) ?></span>
+                        <span class="payment-chart-track" aria-hidden="true">
+                            <span class="payment-chart-bar" style="height: <?= e($mois->height) ?>%"></span>
+                        </span>
+                        <span class="payment-chart-label"><?= e($mois->label) ?></span>
+                    </li>
+                <?php endforeach; ?>
+            </ol>
+        </div>
+    <?php endif; ?>
+    <p class="chart-caption">Seuls les règlements marqués payés sont comptés, selon leur date d’enregistrement.</p>
+</section>
 <section class="workspace-banner">
     <div>
         <span class="eyebrow">

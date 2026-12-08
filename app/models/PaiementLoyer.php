@@ -87,4 +87,38 @@ class PaiementLoyer extends ActiveRecord
         $statement->execute([$agentId]);
         return $statement->fetchColumn();
     }
+
+    public function getMonthlyPaidAmountsForAgent($agentId, $year)
+    {
+        $start = new \DateTimeImmutable(sprintf('%04d-01-01', $year));
+        $end = $start->modify('+1 year');
+
+        $statement = $this->db->prepare("SELECT strftime('%Y-%m', p.date_paiement) AS month, SUM(p.montant) AS total
+            FROM paiements_loyers p
+            JOIN contrats c ON c.id = p.contrat_id
+            WHERE c.agent_id = ?
+                AND p.statut = 'PAYE'
+                AND p.date_paiement >= ?
+                AND p.date_paiement < ?
+            GROUP BY strftime('%Y-%m', p.date_paiement)
+            ORDER BY month");
+        $statement->execute([$agentId, $start->format('Y-m-d'), $end->format('Y-m-d')]);
+
+        $totals = [];
+        foreach ($statement->fetchAll(\PDO::FETCH_OBJ) as $row) {
+            $totals[$row->month] = (float) $row->total;
+        }
+
+        $months = [];
+        for ($offset = 0; $offset < 12; $offset++) {
+            $month = $start->modify('+' . $offset . ' months');
+            $key = $month->format('Y-m');
+            $months[] = (object) [
+                'month' => $key,
+                'total' => $totals[$key] ?? 0.0,
+            ];
+        }
+
+        return $months;
+    }
 }

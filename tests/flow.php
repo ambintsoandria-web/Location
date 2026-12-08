@@ -12,7 +12,7 @@ mkdir($directory);
 $database = $directory . '/test.db';
 $db = new PDO('sqlite:' . $database);
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$db->exec(file_get_contents($root . '/database/location.sql'));
+$db->exec(file_get_contents($root . '/database/schema.sql'));
 $password = 'Test-Location-2026';
 
 function check($condition, $message)
@@ -273,6 +273,8 @@ try {
     check(request('/agent/visites/' . $visite->id . '/contrat', $agent, $contratData)['status'] === 409, 'Double bail refusé');
     check(strpos(request('/biens', $guest)['body'], 'Appartement &lt;script&gt;') === false, 'Bien loué retiré du catalogue');
     check(request('/client', $client)['status'] === 200 && request('/agent', $agent)['status'] === 200, 'Tableaux de bord avec contrat');
+    $emptyAgentDashboard = request('/agent', $agent);
+    check(strpos($emptyAgentDashboard['body'], 'Aucun loyer encaissé en ' . date('Y') . '.') !== false, 'État vide du graphique des paiements');
     $loyer->date_echeance = date('Y-m-d', time() - 86400);
     $loyer->update();
     request('/agent', $agent);
@@ -285,6 +287,77 @@ try {
     check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'MOBILE_MONEY'])['status'] === 303, 'Règlement du loyer');
     $paid = (new App\Model\PaiementLoyer($db))->find($loyer->id);
     check($paid->statut === 'PAYE' && $paid->date_paiement && $paid->mode_paiement === 'MOBILE_MONEY', 'Date et mode de paiement enregistrés');
+    $currentMonth = new DateTimeImmutable('first day of this month');
+    $previousMonth = $currentMonth->modify('-1 month');
+    $olderMonth = $currentMonth->modify('-2 months');
+    $lastYearMonth = $currentMonth->modify('-12 months');
+    $historyPayment = $db->prepare('INSERT INTO paiements_loyers (contrat_id, mois_concerne, montant, date_echeance, date_paiement, mode_paiement, statut) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    $historyPayment->execute([
+        $contrat->id,
+        $previousMonth->format('Y-m'),
+        200000,
+        $previousMonth->setDate((int) $previousMonth->format('Y'), (int) $previousMonth->format('n'), 28)->format('Y-m-d'),
+        $previousMonth->setDate((int) $previousMonth->format('Y'), (int) $previousMonth->format('n'), 15)->format('Y-m-d') . ' 12:00:00',
+        'VIREMENT',
+        'PAYE',
+    ]);
+    $historyPayment->execute([
+        $contrat->id,
+        $olderMonth->format('Y-m'),
+        900000,
+        $olderMonth->setDate((int) $olderMonth->format('Y'), (int) $olderMonth->format('n'), 28)->format('Y-m-d'),
+        null,
+        null,
+        'EN_ATTENTE',
+    ]);
+    $historyPayment->execute([
+        $contrat->id,
+        $lastYearMonth->format('Y-m'),
+        300000,
+        $lastYearMonth->setDate((int) $lastYearMonth->format('Y'), (int) $lastYearMonth->format('n'), 28)->format('Y-m-d'),
+        $lastYearMonth->setDate((int) $lastYearMonth->format('Y'), (int) $lastYearMonth->format('n'), 15)->format('Y-m-d') . ' 12:00:00',
+        'VIREMENT',
+        'PAYE',
+    ]);
+    $monthlyPayments = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['agent']->id, (int) $currentMonth->format('Y'));
+    $monthlyTotals = [];
+    foreach ($monthlyPayments as $month) {
+        $monthlyTotals[$month->month] = $month->total;
+    }
+    check(
+        count($monthlyPayments) === 12
+            && $monthlyTotals[$currentMonth->format('Y-m')] === 650000.0
+            && $monthlyTotals[$previousMonth->format('Y-m')] === 200000.0
+            && $monthlyTotals[$olderMonth->format('Y-m')] === 0.0
+            && !isset($monthlyTotals[$lastYearMonth->format('Y-m')]),
+        'Évolution annuelle complète, paiements non réglés et hors période exclus'
+    );
+    $previousYearPayments = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['agent']->id, (int) $lastYearMonth->format('Y'));
+    $previousYearTotal = 0.0;
+    foreach ($previousYearPayments as $month) {
+        $previousYearTotal += $month->total;
+    }
+    check(count($previousYearPayments) === 12 && $previousYearTotal === 300000.0, 'Sélection d’une autre année civile');
+    $otherAgentMonths = (new App\Model\PaiementLoyer($db))->getMonthlyPaidAmountsForAgent($agents['autre-agent']->id, (int) $currentMonth->format('Y'));
+    $otherAgentTotal = 0.0;
+    foreach ($otherAgentMonths as $month) {
+        $otherAgentTotal += $month->total;
+    }
+    check(count($otherAgentMonths) === 12 && $otherAgentTotal === 0.0, 'Évolution des paiements limitée à l’agent connecté');
+    $agentDashboard = request('/agent', $agent);
+    check(
+        strpos($agentDashboard['body'], 'Évolution des loyers encaissés') !== false
+            && strpos($agentDashboard['body'], 'name="annee"') !== false
+            && substr_count($agentDashboard['body'], 'class="payment-chart-column"') === 12,
+        'Graphique annuel et sélecteur d’année affichés'
+    );
+    $previousYearDashboard = request('/agent?annee=' . $lastYearMonth->format('Y'), $agent);
+    check(
+        strpos($previousYearDashboard['body'], 'Montants enregistrés mois par mois en ' . $lastYearMonth->format('Y') . '.') !== false
+            && strpos($previousYearDashboard['body'], '300 000 Ar') !== false,
+        'Graphique filtré sur l’année demandée'
+    );
+    check(request('/agent?annee=' . ((int) date('Y') + 1), $agent)['status'] === 422, 'Année future refusée');
     check(request('/client/loyers/' . $loyer->id . '/payer', $client, ['csrf' => $clientToken, 'mode_paiement' => 'VIREMENT'])['status'] === 409, 'Double paiement refusé');
     $incidentData = ['csrf' => $clientToken, 'contrat_id' => $contrat->id, 'titre' => 'Fuite <script>test</script>', 'description' => 'Sous l’évier', 'priorite' => 'URGENTE'];
     $bad = $incidentData;

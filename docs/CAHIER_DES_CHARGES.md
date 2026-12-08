@@ -42,7 +42,7 @@ Le rôle Admin ne donne pas automatiquement la propriété des biens des autres 
 | Fiche détaillée | Données du bien et galerie de plusieurs photos locales |
 | Formulaires | Création et modification d’un bien, paramètres du compte et contrôles serveur |
 | Suppression | Page de confirmation, archivage logique, conservation des données liées ; blocage si bail actif |
-| Tableau de bord | Indicateurs réels et graphique de répartition des biens par statut |
+| Tableau de bord | Indicateurs réels, répartition des biens par statut et évolution mensuelle des loyers encaissés pour l’année sélectionnée |
 | Retours utilisateur | Messages de succès et d’erreur, états vides, aperçu des photos et état d’enregistrement |
 | Réinitialisation du mot de passe par e-mail | Non raccordée à un service d’envoi |
 | Historique avancé, corbeille, exploitation du journal d’audit | Non réalisés |
@@ -64,7 +64,7 @@ Le bouton Payer enregistre un règlement, sans encaissement bancaire. La créati
 
 ## Modèle de données
 
-Le schéma complet, avec attributs, types, clés et contraintes, est dans [location.sql](../database/location.sql). Le jeu SQL de démonstration est dans [demo.sql](../database/demo.sql). Il contient dix comptes, dix biens et trente associations de photos, et peut être réexécuté sans doublons.
+Le schéma complet, avec attributs, types, clés et contraintes, est dans [schema.sql](../database/schema.sql). Le jeu SQL de démonstration est dans [seed.sql](../database/seed.sql). Il contient dix comptes, dix biens et trente associations de photos, et peut être réexécuté sans doublons.
 
 ```mermaid
 erDiagram

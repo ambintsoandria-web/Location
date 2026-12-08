@@ -96,8 +96,8 @@ Source : [SQLite, Foreign Keys](https://www.sqlite.org/foreignkeys.html).
 ## Indicateurs et graphique
 
 Les indicateurs retenus sont le nombre de biens, les visites à confirmer, les incidents ouverts et les loyers en retard.
-Un anneau montre la répartition actuelle des biens par statut ; il ne prétend pas montrer une évolution temporelle.
-La légende, les nombres et le libellé du graphique complètent l’information colorée.
+Un anneau montre la répartition actuelle des biens par statut ; un graphique en colonnes suit les montants encaissés par mois pour l’année choisie sur le tableau de bord.
+La série mensuelle additionne uniquement les paiements marqués payés, selon leur date d’enregistrement, et affiche aussi les mois sans encaissement.
 Source d’accessibilité : [W3C WAI, structure et identification des régions](https://www.w3.org/WAI/tutorials/page-structure/).
 
 ## Profil et vérification supplémentaire

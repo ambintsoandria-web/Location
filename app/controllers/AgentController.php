@@ -49,6 +49,37 @@ class AgentController
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
         $paiement->refreshRetards();
+        $anneeCourante = (int) date('Y');
+        $annee = $anneeCourante;
+        $evolutionPaiements = [];
+        $totalPaiements = 0.0;
+        if ($section === 'overview') {
+            $anneeDemandee = $_GET['annee'] ?? null;
+            if ($anneeDemandee !== null && $anneeDemandee !== '') {
+                if (!is_string($anneeDemandee) || !preg_match('/\A\d{4}\z/', $anneeDemandee)) {
+                    stop_request(422, 'Sélectionnez une année valide.');
+                }
+                $annee = (int) $anneeDemandee;
+                if ($annee < 2000 || $annee > $anneeCourante) {
+                    stop_request(422, 'L’année doit être comprise entre 2000 et l’année en cours.');
+                }
+            }
+
+            $evolutionPaiements = $paiement->getMonthlyPaidAmountsForAgent($userId, $annee);
+            $maxPaiementMensuel = 0.0;
+            foreach ($evolutionPaiements as $mois) {
+                $maxPaiementMensuel = max($maxPaiementMensuel, $mois->total);
+                $totalPaiements += $mois->total;
+            }
+            $libellesMois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+            foreach ($evolutionPaiements as $mois) {
+                $date = \DateTimeImmutable::createFromFormat('!Y-m', $mois->month);
+                $mois->label = $libellesMois[(int) $date->format('n') - 1];
+                $mois->height = $maxPaiementMensuel > 0 && $mois->total > 0
+                    ? max(2, round($mois->total / $maxPaiementMensuel * 100, 2))
+                    : 0;
+            }
+        }
         page('agent/dashboard', [
             'title' => $titles[$section],
             'sectionTitle' => $titles[$section],
@@ -62,6 +93,10 @@ class AgentController
             'pending' => (new Visite($db))->getPendingAgent($userId),
             'open' => (new Incident($db))->getOpenAgent($userId),
             'totalRetard' => $paiement->getTotalRetardAgent($userId),
+            'evolutionPaiements' => $evolutionPaiements,
+            'totalPaiements' => $totalPaiements,
+            'annee' => $annee,
+            'anneeCourante' => $anneeCourante,
         ]);
     }
 
