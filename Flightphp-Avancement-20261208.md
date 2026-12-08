@@ -69,13 +69,13 @@ Le modèle métier remplace le produit par un bien immobilier et la catégorie p
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | … | … |
-| Création d'une commande avec plusieurs lignes | [x] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [x] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 05/12/2026 | ETU 1 |
+| Création d'une commande avec plusieurs lignes | [x] | 05/12/2026 | ETU 1 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 05/12/2026 | ETU 1 |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 08/12/2026 | les deux |
-| Liste et détail d'une commande avec le client et les lignes | [x] | 07/12/2026 | ETU 1 |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 07/12/2026 | les deux |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 07/12/2026 | ETU 2 |
 | Annulation d'une commande par le gestionnaire | [ ] | … | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
@@ -92,10 +92,10 @@ Refus HTTP 403 lorsqu’un autre agent tente de confirmer une visite ou de crée
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | — | — |
-| Filtres (statut, date, catégorie) | [ ] | 07/12/2026 | ETU 1 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 07/12/2026 | ETU 1 |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 08/12/2026 | les deux |
+| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
+| Filtres (statut, date, catégorie) | [x] | 07/12/2026 | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 08/12/2026 | les deux |
 | Message clair quand aucun résultat ne correspond | [x] | 05/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
@@ -130,7 +130,7 @@ La page lit les critères en paramètres GET (`q`, `quartier`, `type_bien`, `loy
 - [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Suppression définitive réservée à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
@@ -193,9 +193,9 @@ ORDER BY statut;
 
 - [x] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [x] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [x] Contraste du texte vérifié avec un outil (valeur mesurée : 13.08:1)
 - [x] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
 **Remarques de la personne qui a testé et corrections apportées :**
 
@@ -219,8 +219,8 @@ ORDER BY statut;
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit :** https://github.com/ambintsoandria-web/Location/commit/31967ccea68f803d1f22b707a8155534f6cb2513
 
@@ -232,7 +232,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Génération de code | Copilot | Générer le design des pages | Lecture de code et visualisation sur navigateur | Correction des incohérences |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -253,7 +253,7 @@ Une ligne par séance de travail.
 | 05/12/2026 | 2h00 | Choix du thème immobilier, clarification des rôles et premiers besoins | Finaliser le modèle de données et développer le parcours de location | Réduire le périmètre à un projet réalisable |
 | 06/12/2026 | 2h30 | Modèle SQLite, installation/configuration Flight et premières fonctions d’authentification | Poursuivre les écrans métier, les biens et les visites | Import initial de la base résolu avec SQLite |
 | 07/12/2026 | 2h00 | Développement et documentation du projet ; les entrées datées ci-dessus précisent les fonctionnalités ajoutées | Compléter les parcours métier, filtres, tests et finitions | Aucun blocage majeur consigné dans le précédent suivi |
-| 08/12/2026 | Non consignée | Analyse du dépôt, rapprochement du suivi avec l’implémentation et correction des statuts déclarés | Exécuter les tests PHP, vérifier manuellement les retours navigateur, le profil et le parcours de démonstration |  |
+| 08/12/2026 | Non consignée | Suite du développement du projet ; Analyse du dépôt, rapprochement du suivi avec l’implémentation et correction des statuts déclarés | Exécuter les tests PHP, vérifier manuellement les retours navigateur, le profil et le parcours de démonstration |  |
 
 ---
 
