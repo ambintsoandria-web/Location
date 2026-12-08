@@ -87,4 +87,14 @@ class PaiementLoyer extends ActiveRecord
         $statement->execute([$agentId]);
         return $statement->fetchColumn();
     }
+    public function getTotalRetard(): float
+    {
+        $statement = $this->db->query("
+        SELECT COALESCE(SUM(p.montant), 0)
+        FROM paiements_loyers p
+        JOIN contrats c ON c.id = p.contrat_id 
+        WHERE p.statut = 'EN_RETARD'
+    ");
+        return (float) $statement->fetchColumn();
+    }
 }
