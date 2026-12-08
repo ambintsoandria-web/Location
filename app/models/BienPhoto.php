@@ -74,7 +74,6 @@ class BienPhoto extends ActiveRecord
         $placeholders = implode(', ', array_fill(0, count($ids), '?'));
         $statement = $this->db->prepare("DELETE FROM bien_photos WHERE bien_id = ? AND id IN ($placeholders)");
         $statement->execute(array_merge([$bienId], $ids));
-
         return array_map(function ($photo) {
             return $photo->url_photo;
         }, $photos);

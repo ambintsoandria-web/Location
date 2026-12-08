@@ -33,12 +33,14 @@
             </label>
             <label for="email">
                 Adresse email
-                <input id="email" name="email" type="email" value="<?= e(input('email')) ?>" required autocomplete="email">
+                <input id="email" name="email" type="email" value="<?= e(input('email')) ?>" required
+                    autocomplete="email">
             </label>
             <label for="telephone">
                 Téléphone
                 <span class="optional">(facultatif)</span>
-                <input id="telephone" name="telephone" type="tel" value="<?= e(input('telephone')) ?>" autocomplete="tel">
+                <input id="telephone" name="telephone" type="tel" value="<?= e(input('telephone')) ?>"
+                    autocomplete="tel">
             </label>
             <label for="role">
                 Rôle
@@ -52,7 +54,8 @@
             </label>
             <label for="mot_de_passe">
                 Mot de passe
-                <input id="mot_de_passe" name="mot_de_passe" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                <input id="mot_de_passe" name="mot_de_passe" type="password" minlength="8" maxlength="72" required
+                    autocomplete="new-password">
                 <small class="muted">Entre 8 et 72 caractères.</small>
             </label>
         </div>

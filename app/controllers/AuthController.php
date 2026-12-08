@@ -195,7 +195,6 @@ class AuthController
                 $error = 'Cette adresse email est déjà utilisée.';
             }
         }
-
         return $error;
     }
 }
