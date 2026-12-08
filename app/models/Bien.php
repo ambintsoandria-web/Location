@@ -16,6 +16,10 @@ class Bien extends ActiveRecord
     {
         return $this->eq('agent_id', $agent_id)->isNull('deleted_at')->orderBy('id DESC')->findAll();
     }
+    public function getBiensAdmin()
+    {
+        return $this->findAll();
+    }
 
     public function getById($id)
     {
@@ -146,8 +150,16 @@ class Bien extends ActiveRecord
 
     public function getRepartitionAgent($agentId)
     {
-        $statement = $this->db->prepare('SELECT statut, COUNT(*) AS total FROM biens WHERE agent_id = ? AND deleted_at IS NULL GROUP BY statut ORDER BY statut');
+        $statement = $this->db->prepare('SELECT statut, COUNT(*) AS total 
+        FROM biens WHERE agent_id = ?   
+        AND deleted_at IS NULL GROUP BY statut ORDER BY statut');
         $statement->execute([$agentId]);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+    public function getChartAdmin()
+    {
+        $statement = $this->db->query("SELECT statut, COUNT(*) AS total 
+        FROM biens WHERE deleted_at IS NULL GROUP BY statut ORDER BY statut");
         return $statement->fetchAll(\PDO::FETCH_OBJ);
     }
 

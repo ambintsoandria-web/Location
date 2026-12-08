@@ -58,7 +58,16 @@ function query_input($key)
 
 function dashboard_path()
 {
-    return ($_SESSION['role'] ?? '') === 'CLIENT' ? '/client' : '/agent';
+    // return ($_SESSION['role'] ?? '') === 'CLIENT' ? '/client' : '/agent';
+    $path = "";
+    if ($_SESSION['role'] === 'CLIENT') {
+        $path = '/client';
+    } else if ($_SESSION['role'] === 'AGENT') {
+        $path = '/agent';
+    } else if ($_SESSION['role'] === 'ADMIN') {
+        $path = '/admin';
+    }
+    return $path;
 }
 
 function money($value)
@@ -74,12 +83,24 @@ function display_date($value, $withTime = false)
 function status_label($value)
 {
     $labels = [
-        'DISPONIBLE' => 'Disponible', 'LOUE' => 'Loué', 'MAINTENANCE' => 'Maintenance',
-        'EN_ATTENTE' => 'En attente', 'CONFIRMEE' => 'Confirmée', 'EFFECTUEE' => 'Effectuée',
-        'ANNULEE' => 'Annulée', 'ACTIF' => 'Actif', 'TERMINE' => 'Terminé', 'RESILIE' => 'Résilié',
-        'PAYE' => 'Payé', 'EN_RETARD' => 'En retard', 'OUVERT' => 'Ouvert',
-        'EN_COURS' => 'En cours', 'RESOLU' => 'Résolu', 'BASSE' => 'Basse',
-        'NORMALE' => 'Normale', 'URGENTE' => 'Urgente',
+        'DISPONIBLE' => 'Disponible',
+        'LOUE' => 'Loué',
+        'MAINTENANCE' => 'Maintenance',
+        'EN_ATTENTE' => 'En attente',
+        'CONFIRMEE' => 'Confirmée',
+        'EFFECTUEE' => 'Effectuée',
+        'ANNULEE' => 'Annulée',
+        'ACTIF' => 'Actif',
+        'TERMINE' => 'Terminé',
+        'RESILIE' => 'Résilié',
+        'PAYE' => 'Payé',
+        'EN_RETARD' => 'En retard',
+        'OUVERT' => 'Ouvert',
+        'EN_COURS' => 'En cours',
+        'RESOLU' => 'Résolu',
+        'BASSE' => 'Basse',
+        'NORMALE' => 'Normale',
+        'URGENTE' => 'Urgente',
     ];
     return $labels[$value] ?? ucfirst(strtolower(str_replace('_', ' ', $value)));
 }
