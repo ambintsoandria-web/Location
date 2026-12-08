@@ -77,7 +77,7 @@
                 </strong>
                 <small>
                     <?= e($pending) ?>
-                    demande(s) à confirmer
+                    demande<?= $pending > 1  ? 's' : '' ?> à confirmer
                 </small>
             </span>
             <span>
@@ -94,8 +94,7 @@
                     logements
                 </strong>
                 <small>
-                    <?= e($open) ?>
-                    incident(s) ouvert(s)
+                    <?= e($open) ?> <?= $open > 1  ? 'incidents ouverts' : 'incident ouvert' ?>
                 </small>
             </span>
             <span>

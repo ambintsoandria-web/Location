@@ -35,9 +35,6 @@
             </span>
         </div>
     </div>
-    <span class="hero-caption">
-        ANTANANARIVO & SES QUARTIERS · Photos d’illustration
-    </span>
 </section>
 <form class="search-bar card" action="<?= e(base_url('/biens')) ?>" method="get">
     <label for="recherche">
@@ -168,8 +165,7 @@
                     </span>
                     <span class="property-photo-count">
                         <?= e($bien->photo_count) ?>
-                        photo
-                        <?= $bien->photo_count > 1 ? 's' : '' ?>
+                        photo<?= $bien->photo_count > 1 ? 's' : '' ?>
                     </span>
                 </a>
                 <div class="property-body">
@@ -190,18 +186,15 @@
                         <span aria-hidden="true">
                             ⌖
                         </span>
-                        <?= e($bien->quartier) ?>
-                        , Antananarivo
+                        <?= e($bien->quartier) ?>, Antananarivo
                     </p>
                     <div class="property-features">
                         <span>
-                            <?= e($bien->surface_m2) ?>
-                            m²
+                            <?= e($bien->surface_m2) ?> m²
                         </span>
                         <span>
                             <?= e($bien->nb_pieces) ?>
-                            pièce
-                            <?= $bien->nb_pieces > 1 ? 's' : '' ?>
+                            pièce<?= $bien->nb_pieces > 1 ? 's' : '' ?>
                         </span>
                         <span>
                             <?= $bien->meuble ? 'Meublé' : 'Non meublé' ?>

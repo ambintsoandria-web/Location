@@ -160,7 +160,7 @@ class Bien extends ActiveRecord
     {
         $contrat = (new Contrat($this->db))->getActifBien($this->id);
         if ($contrat->id) {
-            throw new \DomainException('Un contrat actif est lie a ce bien.', 409);
+            throw new \DomainException('Un contrat actif est lié à ce bien.', 409);
         }
         $this->deleted_at = date('Y-m-d H:i:s');
         return $this->update();

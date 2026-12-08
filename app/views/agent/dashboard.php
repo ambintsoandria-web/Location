@@ -171,7 +171,9 @@
                                 <div class="row-actions">
                                     <a class="text-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>">Voir ↗</a>
                                     <a class="text-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">Modifier</a>
-                                    <a class="text-link archive-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
+                                    <?php if ($bien->statut != 'LOUE'): ?>
+                                        <a class="text-link archive-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                         </tr>
@@ -194,8 +196,7 @@
             </p>
         </div>
         <span class="result-count">
-            <?= e(count($visites)) ?>
-            visite(s)
+            <?= e(count($visites)) ?> visite<?= count($visites) > 1  ? 's' : '' ?>
         </span>
     </div>
     <?php if (empty($visites)): ?>
@@ -228,7 +229,7 @@
                 </thead>
                 <tbody>
                     <?php foreach ($visites as $visite): ?>
-                        
+
                         <tr>
                             <td>
                                 <strong>
@@ -325,7 +326,7 @@
                 </thead>
                 <tbody>
                     <?php foreach ($contrats as $contrat): ?>
-                        
+
                         <tr>
                             <td>
                                 <strong>
@@ -415,7 +416,7 @@
                 </thead>
                 <tbody>
                     <?php foreach ($loyers as $loyer): ?>
-                        
+
                         <tr>
                             <td>
                                 <strong>
@@ -468,8 +469,7 @@
             </p>
         </div>
         <span class="result-count">
-            <?= e($open) ?>
-            ouvert(s)
+            <?= e($open) ?> ouvert<?= $open > 1  ? 's' : '' ?>
         </span>
     </div>
     <?php if (empty($incidents)): ?>
@@ -502,7 +502,7 @@
                 </thead>
                 <tbody>
                     <?php foreach ($incidents as $incident): ?>
-                        
+
                         <tr>
                             <td class="message-cell">
                                 <strong>

@@ -65,10 +65,9 @@
     </button>
 </form>
 <p class="muted">
-    <?= e($total) ?>
-    compte(s) trouvé(s).
+    <?= e($total) ?> <?= $total <= 1 ? 'compte trouvé' : 'comptes trouvés' ?>
 </p>
-<section class="card">
+<section class="card table-section">
     <?php if (!$users): ?>
         <div class="empty-state">
             <h2>
@@ -105,7 +104,6 @@
                             Statut
                         </th>
                         <th>
-                            Action
                         </th>
                     </tr>
                 </thead>

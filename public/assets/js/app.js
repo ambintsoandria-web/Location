@@ -16,14 +16,16 @@ document.querySelectorAll('[data-photo-input]').forEach(function (input) {
         const files = Array.from(input.files);
         let message = '';
         if (files.length > available) {
-            message = 'Vous pouvez ajouter ' + available + ' photo(s) supplémentaire(s).';
+            const avec_s = available > 1 ? 's' : '';
+            message = 'Vous pouvez ajouter ' + available + ` photo${avec_s} supplémentaire${avec_s}.`;
         } else if (files.some(function (file) { return file.size > 5 * 1024 * 1024; })) {
             message = 'Chaque photo doit peser au maximum 5 Mo.';
         } else if (files.some(function (file) { return !['image/jpeg', 'image/png', 'image/webp'].includes(file.type); })) {
             message = 'Choisissez uniquement des photos JPG, PNG ou WEBP.';
         }
         input.setCustomValidity(message);
-        feedback.textContent = message || (files.length ? files.length + ' photo(s) sélectionnée(s). La première sera la couverture.' : 'Aucune photo sélectionnée.');
+        const avec_s = available > 1 ? 's' : '';
+        feedback.textContent = message || (files.length ? files.length + ` photo${avec_s} sélectionnée${avec_s}. La première sera la couverture.` : 'Aucune photo sélectionnée.');
     }
     document.querySelectorAll('input[name="remove_photos[]"]').forEach(function (checkbox) {
         checkbox.addEventListener('change', validateFiles);
