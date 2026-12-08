@@ -31,7 +31,7 @@ INSERT INTO users (nom, prenom, email, mot_de_passe, telephone, role, email_veri
 SELECT
     agents.nom,
     agents.prenom,
-    'historique-agent-' || printf('%02d', agents.value) || '@location.test',
+    'agent-' || printf('%02d', agents.value) || '@location.test',
     '$2y$12$YZWMf7FmjQf5/U754BtX3ez8Jq6UB.hAAMSTpBsMbyIEOMcUnmaLu',
     '+261 34 00 00 ' || printf('%02d', agents.value),
     'AGENT',
@@ -40,7 +40,7 @@ SELECT
 FROM agents
 WHERE NOT EXISTS (
     SELECT 1 FROM users
-    WHERE email = 'historique-agent-' || printf('%02d', agents.value) || '@location.test'
+    WHERE email = 'agent-' || printf('%02d', agents.value) || '@location.test'
 );
 
 WITH clients(value, nom, prenom) AS (
@@ -74,7 +74,7 @@ INSERT INTO users (nom, prenom, email, mot_de_passe, telephone, role, email_veri
 SELECT
     clients.nom,
     clients.prenom,
-    'historique-client-' || printf('%02d', clients.value) || '@location.test',
+    'client-' || printf('%02d', clients.value) || '@location.test',
     '$2y$12$YZWMf7FmjQf5/U754BtX3ez8Jq6UB.hAAMSTpBsMbyIEOMcUnmaLu',
     '+261 33 00 00 ' || printf('%02d', clients.value),
     'CLIENT',
@@ -83,7 +83,7 @@ SELECT
 FROM clients
 WHERE NOT EXISTS (
     SELECT 1 FROM users
-    WHERE email = 'historique-client-' || printf('%02d', clients.value) || '@location.test'
+    WHERE email = 'client-' || printf('%02d', clients.value) || '@location.test'
 );
 
 WITH RECURSIVE sequence(value) AS (
@@ -94,7 +94,7 @@ WITH RECURSIVE sequence(value) AS (
 properties AS (
     SELECT
         value,
-        'historique-agent-' || printf('%02d', ((value - 1) % 9) + 1) || '@location.test' AS agent_email,
+        'agent-' || printf('%02d', ((value - 1) % 9) + 1) || '@location.test' AS agent_email,
         CASE ((value - 1) % 5)
             WHEN 0 THEN 'APPARTEMENT'
             WHEN 1 THEN 'MAISON'
@@ -120,8 +120,8 @@ INSERT INTO biens (
 )
 SELECT
     (SELECT id FROM users WHERE email = properties.agent_email),
-    'HIST-' || printf('%03d', value),
-    'Logement historique ' || printf('%02d', value) || ' - ' || quartier,
+    'BIEN-' || printf('%03d', value),
+    'Logement ' || printf('%02d', value) || ' - ' || quartier,
     'Bien de démonstration situé à ' || quartier || ', avec des caractéristiques variées pour explorer les annonces et les locations.',
     type_bien,
     quartier,
@@ -135,13 +135,13 @@ SELECT
     printf('%04d-%02d-01 09:00:00', 2018 + ((value - 1) % 8), 1 + ((value * 2) % 12))
 FROM properties
 WHERE NOT EXISTS (
-    SELECT 1 FROM biens WHERE reference = 'HIST-' || printf('%03d', properties.value)
+    SELECT 1 FROM biens WHERE reference = 'BIEN-' || printf('%03d', properties.value)
 );
 
 INSERT INTO bien_photos (bien_id, url_photo, est_principale)
 SELECT b.id, 'uploads/demo/4689e994553cbb7522dd22826ea5270f.jpg', 1
 FROM biens b
-WHERE b.reference LIKE 'HIST-%'
+WHERE b.reference LIKE 'BIEN-%'
 AND NOT EXISTS (
     SELECT 1 FROM bien_photos p
     WHERE p.bien_id = b.id AND p.url_photo = 'uploads/demo/4689e994553cbb7522dd22826ea5270f.jpg'
@@ -150,7 +150,7 @@ AND NOT EXISTS (
 INSERT INTO bien_photos (bien_id, url_photo, est_principale)
 SELECT b.id, 'uploads/demo/691b74a4da2e4cb9006e7ad3c17f1ffb.jpg', 0
 FROM biens b
-WHERE b.reference LIKE 'HIST-%'
+WHERE b.reference LIKE 'BIEN-%'
 AND NOT EXISTS (
     SELECT 1 FROM bien_photos p
     WHERE p.bien_id = b.id AND p.url_photo = 'uploads/demo/691b74a4da2e4cb9006e7ad3c17f1ffb.jpg'
@@ -159,7 +159,7 @@ AND NOT EXISTS (
 INSERT INTO bien_photos (bien_id, url_photo, est_principale)
 SELECT b.id, 'uploads/demo/bf3f7ab7c8bcf3376a6054255c93b731.jpg', 0
 FROM biens b
-WHERE b.reference LIKE 'HIST-%'
+WHERE b.reference LIKE 'BIEN-%'
 AND NOT EXISTS (
     SELECT 1 FROM bien_photos p
     WHERE p.bien_id = b.id AND p.url_photo = 'uploads/demo/bf3f7ab7c8bcf3376a6054255c93b731.jpg'
@@ -173,9 +173,9 @@ WITH RECURSIVE sequence(value) AS (
 leases AS (
     SELECT
         value,
-        'HIST-BAIL-' || printf('%04d', value) AS numero_bail,
-        'HIST-' || printf('%03d', value) AS reference,
-        'historique-client-' || printf('%02d', value) || '@location.test' AS client_email,
+        'BIEN-BAIL-' || printf('%04d', value) AS numero_bail,
+        'BIEN-' || printf('%03d', value) AS reference,
+        'client-' || printf('%02d', value) || '@location.test' AS client_email,
         printf('%04d-%02d-01', 2019 + ((value - 1) % 8), 1 + ((value * 2) % 12)) AS date_debut
     FROM sequence
 )
@@ -209,8 +209,8 @@ WITH RECURSIVE sequence(value) AS (
 visits AS (
     SELECT
         value,
-        'HIST-' || printf('%03d', value) AS reference,
-        'historique-client-' || printf('%02d', value) || '@location.test' AS client_email,
+        'BIEN-' || printf('%03d', value) AS reference,
+        'client-' || printf('%02d', value) || '@location.test' AS client_email,
         CASE
             WHEN value <= 20 THEN date(
                 printf('%04d-%02d-01', 2019 + ((value - 1) % 8), 1 + ((value * 2) % 12)),
@@ -250,7 +250,7 @@ WITH RECURSIVE sequence(value) AS (
 sample_incidents AS (
     SELECT
         value,
-        'HIST-BAIL-' || printf('%04d', value) AS numero_bail,
+        'BIEN-BAIL-' || printf('%04d', value) AS numero_bail,
         date(c.date_debut, '+30 days') AS created_at
     FROM sequence
     JOIN contrats c ON c.numero_bail = 'BAIL-' || printf('%04d', sequence.value)
@@ -299,7 +299,7 @@ WITH RECURSIVE months(contrat_id, mois, dernier_mois, montant, jour_echeance) AS
         c.loyer_fixe,
         c.jour_echeance
     FROM contrats c
-    WHERE c.numero_bail LIKE 'HIST-BAIL-%'
+    WHERE c.numero_bail LIKE 'BIEN-BAIL-%'
 
     UNION ALL
 
@@ -376,7 +376,7 @@ SELECT
     sequence.value % 2,
     '2026-12-01 09:00:00'
 FROM sequence
-JOIN users u ON u.email = 'historique-client-' || printf('%02d', sequence.value) || '@location.test'
+JOIN users u ON u.email = 'client-' || printf('%02d', sequence.value) || '@location.test'
 WHERE NOT EXISTS (
     SELECT 1 FROM notifications n
     WHERE n.user_id = u.id AND n.titre = 'Bienvenue dans la démonstration'

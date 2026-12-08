@@ -44,7 +44,18 @@ class AgentController
 
     public function dashboard($section = 'overview')
     {
+        $isAdmin = ($_SESSION['role'] ?? '') === 'ADMIN';
         $titles = ['overview' => 'Tableau de bord', 'biens' => 'Mes biens', 'visites' => 'Mes visites', 'contrats' => 'Contrats de location', 'loyers' => 'Suivi des loyers', 'incidents' => 'Incidents et interventions'];
+        if ($isAdmin) {
+            $titles = [
+                'overview' => 'Vue d’ensemble',
+                'biens' => 'Tous les biens',
+                'visites' => 'Toutes les visites',
+                'contrats' => 'Tous les contrats',
+                'loyers' => 'Tous les loyers',
+                'incidents' => 'Incidents et interventions',
+            ];
+        }
         $db = Flight::db();
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
@@ -65,7 +76,9 @@ class AgentController
                 }
             }
 
-            $evolutionPaiements = $paiement->getMonthlyPaidAmountsForAgent($userId, $annee);
+            $evolutionPaiements = $isAdmin
+                ? $paiement->getMonthlyPaidAmountsForAllAgents($annee)
+                : $paiement->getMonthlyPaidAmountsForAgent($userId, $annee);
             $maxPaiementMensuel = 0.0;
             foreach ($evolutionPaiements as $mois) {
                 $maxPaiementMensuel = max($maxPaiementMensuel, $mois->total);
@@ -80,19 +93,151 @@ class AgentController
                     : 0;
             }
         }
-        page('agent/dashboard', [
+        $bien = new Bien($db);
+        $visite = new Visite($db);
+        $contrat = new Contrat($db);
+        $incidents = new Incident($db);
+        $isFilteredList = in_array($section, ['biens', 'visites', 'contrats', 'loyers'], true);
+        $biens = [];
+        $visites = [];
+        $contrats = [];
+        $loyers = [];
+        $agents = [];
+        $types = [];
+        $filters = [
+            'q' => query_input('q'),
+            'statut' => query_input('statut'),
+            'agent_id' => query_input('agent_id'),
+            'tri' => query_input('tri') ?: 'recent',
+            'type_bien' => query_input('type_bien'),
+            'etat' => query_input('etat'),
+            'mois' => query_input('mois'),
+            'annee' => query_input('annee'),
+        ];
+        $total = 0;
+        $pages = 1;
+        $pageNumber = 1;
+        $statusOptions = [];
+        $sortOptions = [];
+        $filterMonthOptions = [];
+        $filterYearOptions = [];
+
+        if ($isFilteredList) {
+            $agents = $isAdmin ? (new User($db))->getAgentsForFilter() : [];
+            $statusOptions = [
+                'biens' => ['DISPONIBLE' => 'Disponibles', 'LOUE' => 'Loués', 'MAINTENANCE' => 'En maintenance'],
+                'visites' => ['EN_ATTENTE' => 'En attente', 'CONFIRMEE' => 'Confirmées', 'EFFECTUEE' => 'Effectuées', 'ANNULEE' => 'Annulées'],
+                'contrats' => ['ACTIF' => 'Actifs', 'TERMINE' => 'Terminés', 'RESILIE' => 'Résiliés'],
+                'loyers' => ['EN_ATTENTE' => 'En attente', 'EN_RETARD' => 'En retard', 'PAYE' => 'Payés'],
+            ][$section];
+            $sortOptions = [
+                'biens' => ['recent' => 'Plus récents', 'loyer_asc' => 'Loyer croissant', 'loyer_desc' => 'Loyer décroissant'],
+                'visites' => ['recent' => 'Plus récentes', 'date_asc' => 'Date croissante', 'date_desc' => 'Date décroissante'],
+                'contrats' => ['recent' => 'Plus récents', 'date_asc' => 'Date de début croissante', 'date_desc' => 'Date de début décroissante'],
+                'loyers' => ['recent' => 'Plus récents', 'due_asc' => 'Échéance croissante', 'due_desc' => 'Échéance décroissante'],
+            ][$section];
+
+            if (!isset($sortOptions[$filters['tri']])) {
+                $filters['tri'] = 'recent';
+            }
+            if (!isset($statusOptions[$filters['statut']])) {
+                $filters['statut'] = '';
+            }
+            if (!$isAdmin || ($filters['agent_id'] !== '' && !ctype_digit($filters['agent_id']))) {
+                $filters['agent_id'] = '';
+            }
+            $listAgentId = $isAdmin ? null : $userId;
+            if ($section === 'biens') {
+                $types = (new TypeBien($db))->getAll();
+                $validTypes = array_map(static function ($type) {
+                    return $type->code;
+                }, $types);
+                if (!in_array($filters['type_bien'], $validTypes, true)) {
+                    $filters['type_bien'] = '';
+                }
+                if (!$isAdmin || !in_array($filters['etat'], ['actif', 'archive'], true)) {
+                    $filters['etat'] = '';
+                }
+                $total = $bien->getListCount($filters, $listAgentId);
+                $pages = max(1, (int) ceil($total / 10));
+                $pageNumber = min($pages, max(1, (int) query_input('page')));
+                $biens = $bien->getListPage($filters, $pageNumber, $listAgentId);
+            } elseif ($section === 'visites') {
+                $total = $visite->getListCount($filters, $listAgentId);
+                $pages = max(1, (int) ceil($total / 10));
+                $pageNumber = min($pages, max(1, (int) query_input('page')));
+                $visites = $visite->getListPage($filters, $pageNumber, $listAgentId);
+            } elseif ($section === 'contrats') {
+                $total = $contrat->getListCount($filters, $listAgentId);
+                $pages = max(1, (int) ceil($total / 10));
+                $pageNumber = min($pages, max(1, (int) query_input('page')));
+                $contrats = $contrat->getListPage($filters, $pageNumber, $listAgentId);
+            } else {
+                $filterMonthOptions = [
+                    ['value' => '01', 'label' => 'Janvier'],
+                    ['value' => '02', 'label' => 'Février'],
+                    ['value' => '03', 'label' => 'Mars'],
+                    ['value' => '04', 'label' => 'Avril'],
+                    ['value' => '05', 'label' => 'Mai'],
+                    ['value' => '06', 'label' => 'Juin'],
+                    ['value' => '07', 'label' => 'Juillet'],
+                    ['value' => '08', 'label' => 'Août'],
+                    ['value' => '09', 'label' => 'Septembre'],
+                    ['value' => '10', 'label' => 'Octobre'],
+                    ['value' => '11', 'label' => 'Novembre'],
+                    ['value' => '12', 'label' => 'Décembre'],
+                ];
+                foreach ($paiement->getAvailableMonths($listAgentId) as $availableMonth) {
+                    if (is_string($availableMonth) && preg_match('/\A(\d{4})-(0[1-9]|1[0-2])\z/', $availableMonth, $matches)) {
+                        $filterYearOptions[$matches[1]] = $matches[1];
+                    }
+                }
+                $filterYearOptions = array_values($filterYearOptions);
+                $validMonths = array_column($filterMonthOptions, 'value');
+                if (!in_array($filters['mois'], $validMonths, true)) {
+                    $filters['mois'] = '';
+                }
+                if (!in_array($filters['annee'], $filterYearOptions, true)) {
+                    $filters['annee'] = '';
+                }
+                $total = $paiement->getListCount($filters, $listAgentId);
+                $pages = max(1, (int) ceil($total / 10));
+                $pageNumber = min($pages, max(1, (int) query_input('page')));
+                $loyers = $paiement->getListPage($filters, $pageNumber, $listAgentId);
+            }
+        } else {
+            $biens = $isAdmin ? $bien->getAllForAdmin() : $bien->getBiensAgent($userId);
+            $visites = $isAdmin ? $visite->getAllForAdmin() : $visite->getByAgent($userId);
+            $contrats = $isAdmin ? $contrat->getAllForAdmin() : $contrat->getByAgent($userId);
+            $loyers = $isAdmin ? $paiement->getAllForAdmin() : $paiement->getByAgent($userId);
+        }
+
+        page('common-admin-agent/dashboard', [
             'title' => $titles[$section],
             'sectionTitle' => $titles[$section],
             'section' => $section,
-            'repartition' => (new Bien($db))->getRepartitionAgent($userId),
-            'biens' => (new Bien($db))->getBiensAgent($userId),
-            'visites' => (new Visite($db))->getByAgent($userId),
-            'contrats' => (new Contrat($db))->getByAgent($userId),
-            'incidents' => (new Incident($db))->getByAgent($userId),
-            'loyers' => $paiement->getByAgent($userId),
-            'pending' => (new Visite($db))->getPendingAgent($userId),
-            'open' => (new Incident($db))->getOpenAgent($userId),
-            'totalRetard' => $paiement->getTotalRetardAgent($userId),
+            'isAdmin' => $isAdmin,
+            'repartition' => $section === 'overview'
+                ? ($isAdmin ? $bien->getRepartitionForAdmin() : $bien->getRepartitionAgent($userId))
+                : [],
+            'biens' => $biens,
+            'visites' => $visites,
+            'contrats' => $contrats,
+            'incidents' => $incidents->getByAgent($userId),
+            'loyers' => $loyers,
+            'pending' => $isAdmin ? $visite->getPendingForAdmin() : $visite->getPendingAgent($userId),
+            'open' => $incidents->getOpenAgent($userId),
+            'totalRetard' => $isAdmin ? $paiement->getTotalRetardForAdmin() : $paiement->getTotalRetardAgent($userId),
+            'filters' => $filters,
+            'filterAgents' => $agents,
+            'filterTypes' => $types,
+            'total' => $total,
+            'pages' => $pages,
+            'pageNumber' => $pageNumber,
+            'statusOptions' => $statusOptions,
+            'sortOptions' => $sortOptions,
+            'filterMonthOptions' => $filterMonthOptions,
+            'filterYearOptions' => $filterYearOptions,
             'evolutionPaiements' => $evolutionPaiements,
             'totalPaiements' => $totalPaiements,
             'annee' => $annee,

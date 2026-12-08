@@ -64,6 +64,75 @@ class Contrat extends ActiveRecord
         return $statement->fetchAll(\PDO::FETCH_OBJ);
     }
 
+    public function getAllForAdmin()
+    {
+        $statement = $this->db->query('SELECT c.*, b.titre AS bien_titre, b.quartier AS bien_quartier, b.statut AS bien_statut,
+                client.nom AS client_nom, client.prenom AS client_prenom, client.email AS client_email,
+                agent.nom AS agent_nom, agent.prenom AS agent_prenom
+            FROM contrats c
+            JOIN biens b ON b.id = c.bien_id
+            JOIN users client ON client.id = c.locataire_id
+            JOIN users agent ON agent.id = c.agent_id
+            ORDER BY c.id DESC');
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    private function getListFilters($filters, $agentId)
+    {
+        $sql = ' WHERE 1 = 1';
+        $params = [];
+        if ($filters['q'] !== '') {
+            $sql .= ' AND (c.numero_bail LIKE ? OR b.titre LIKE ? OR b.reference LIKE ? OR client.nom LIKE ? OR client.prenom LIKE ? OR client.email LIKE ?)';
+            for ($index = 0; $index < 6; $index++) {
+                $params[] = '%' . $filters['q'] . '%';
+            }
+        }
+        if (in_array($filters['statut'], ['ACTIF', 'TERMINE', 'RESILIE'], true)) {
+            $sql .= ' AND c.statut = ?';
+            $params[] = $filters['statut'];
+        }
+        if ($agentId !== null) {
+            $sql .= ' AND c.agent_id = ?';
+            $params[] = $agentId;
+        } elseif ($filters['agent_id'] !== '') {
+            $sql .= ' AND c.agent_id = ?';
+            $params[] = $filters['agent_id'];
+        }
+        return ['sql' => $sql, 'params' => $params];
+    }
+
+    public function getListCount($filters, $agentId = null)
+    {
+        $where = $this->getListFilters($filters, $agentId);
+        $statement = $this->db->prepare('SELECT COUNT(*)
+            FROM contrats c
+            JOIN biens b ON b.id = c.bien_id
+            JOIN users client ON client.id = c.locataire_id' . $where['sql']);
+        $statement->execute($where['params']);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function getListPage($filters, $page, $agentId = null)
+    {
+        $orders = [
+            'recent' => 'c.id DESC',
+            'date_asc' => 'c.date_debut ASC, c.id DESC',
+            'date_desc' => 'c.date_debut DESC, c.id DESC',
+        ];
+        $order = $orders[$filters['tri']] ?? $orders['recent'];
+        $where = $this->getListFilters($filters, $agentId);
+        $offset = (max(1, (int) $page) - 1) * 10;
+        $statement = $this->db->prepare('SELECT c.*, b.titre AS bien_titre, b.quartier AS bien_quartier, b.statut AS bien_statut,
+                client.nom AS client_nom, client.prenom AS client_prenom, client.email AS client_email,
+                agent.nom AS agent_nom, agent.prenom AS agent_prenom
+            FROM contrats c
+            JOIN biens b ON b.id = c.bien_id
+            JOIN users client ON client.id = c.locataire_id
+            JOIN users agent ON agent.id = c.agent_id' . $where['sql'] . ' ORDER BY ' . $order . ' LIMIT 10 OFFSET ' . $offset);
+        $statement->execute($where['params']);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
     public function getByClient($userId)
     {
         $statement = $this->db->prepare('SELECT c.*, b.titre AS bien_titre, b.quartier AS bien_quartier, b.statut AS bien_statut, u.nom AS client_nom, u.prenom AS client_prenom, u.email AS client_email

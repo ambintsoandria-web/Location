@@ -21,6 +21,73 @@ class Bien extends ActiveRecord
         return $this->findAll();
     }
 
+    public function getAllForAdmin()
+    {
+        $statement = $this->db->query('SELECT b.*, u.nom AS agent_nom, u.prenom AS agent_prenom
+            FROM biens b
+            JOIN users u ON u.id = b.agent_id
+            ORDER BY b.id DESC');
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    private function getListFilters($filters, $agentId)
+    {
+        $sql = ' WHERE 1 = 1';
+        $params = [];
+        if ($filters['q'] !== '') {
+            $sql .= ' AND (b.titre LIKE ? OR b.reference LIKE ? OR b.quartier LIKE ? OR b.adresse LIKE ?)';
+            for ($index = 0; $index < 4; $index++) {
+                $params[] = '%' . $filters['q'] . '%';
+            }
+        }
+        if (in_array($filters['statut'], ['DISPONIBLE', 'LOUE', 'MAINTENANCE'], true)) {
+            $sql .= ' AND b.statut = ?';
+            $params[] = $filters['statut'];
+        }
+        if ($filters['type_bien'] !== '') {
+            $sql .= ' AND b.type_bien = ?';
+            $params[] = $filters['type_bien'];
+        }
+        if ($agentId !== null) {
+            $sql .= ' AND b.agent_id = ? AND b.deleted_at IS NULL';
+            $params[] = $agentId;
+        } elseif ($filters['agent_id'] !== '') {
+            $sql .= ' AND b.agent_id = ?';
+            $params[] = $filters['agent_id'];
+        }
+        if ($agentId === null && $filters['etat'] === 'actif') {
+            $sql .= ' AND b.deleted_at IS NULL';
+        } elseif ($agentId === null && $filters['etat'] === 'archive') {
+            $sql .= ' AND b.deleted_at IS NOT NULL';
+        }
+        return ['sql' => $sql, 'params' => $params];
+    }
+
+    public function getListCount($filters, $agentId = null)
+    {
+        $where = $this->getListFilters($filters, $agentId);
+        $statement = $this->db->prepare('SELECT COUNT(*) FROM biens b' . $where['sql']);
+        $statement->execute($where['params']);
+        return (int) $statement->fetchColumn();
+    }
+
+    public function getListPage($filters, $page, $agentId = null)
+    {
+        $orders = [
+            'recent' => 'b.id DESC',
+            'loyer_asc' => 'b.loyer_mensuel ASC, b.id DESC',
+            'loyer_desc' => 'b.loyer_mensuel DESC, b.id DESC',
+        ];
+        $order = $orders[$filters['tri']] ?? $orders['recent'];
+        $where = $this->getListFilters($filters, $agentId);
+        $offset = (max(1, (int) $page) - 1) * 10;
+        $statement = $this->db->prepare('SELECT b.*, u.nom AS agent_nom, u.prenom AS agent_prenom
+            FROM biens b
+            JOIN users u ON u.id = b.agent_id' . $where['sql'] . ' ORDER BY ' . $order . ' LIMIT 10 OFFSET ' . $offset);
+        $statement->execute($where['params']);
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
     public function getById($id)
     {
         return $this->find($id);
@@ -160,6 +227,15 @@ class Bien extends ActiveRecord
     {
         $statement = $this->db->query("SELECT statut, COUNT(*) AS total 
         FROM biens WHERE deleted_at IS NULL GROUP BY statut ORDER BY statut");
+        return $statement->fetchAll(\PDO::FETCH_OBJ);
+    }
+
+    public function getRepartitionForAdmin()
+    {
+        $statement = $this->db->query('SELECT statut, COUNT(*) AS total
+            FROM biens
+            GROUP BY statut
+            ORDER BY statut');
         return $statement->fetchAll(\PDO::FETCH_OBJ);
     }
 

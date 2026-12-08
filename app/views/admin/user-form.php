@@ -4,7 +4,7 @@
 <div class="section-heading">
     <div>
         <span class="eyebrow">
-            ADMINISTRATION
+            ESPACE ADMINISTRATEUR
         </span>
         <h1>
             Ajouter un utilisateur
