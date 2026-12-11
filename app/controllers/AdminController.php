@@ -16,23 +16,31 @@ class AdminController
 {
     public function journal()
     {
-        $model = new AuditLog(Flight::db());
+        $log = new AuditLog(Flight::db());
         $action = query_input('action');
         $userId = query_input('user_id');
         $date = query_input('date');
+
         if ($date !== '' && !valid_date($date)) {
             stop_request(422, 'Date invalide.');
         }
-        $total = $model->getTotal($action, $userId, $date);
-        $pages = max(1, (int) ceil($total / 10));
-        $pageNumber = min($pages, max(1, (int) query_input('page')));
+
+        $result = $log->getLogs($action, $userId, $date, query_input('page'));
+
         page('admin/journal', [
-            'title' => 'Journal des actions', 'logs' => $model->getPage($action, $userId, $date, $pageNumber),
-            'actions' => $model->getActions(), 'users' => $model->getUsers(),
-            'actionFilter' => $action, 'userFilter' => $userId, 'dateFilter' => $date,
-            'total' => $total, 'pages' => $pages, 'pageNumber' => $pageNumber,
+            'title' => 'Journal des actions',
+            'logs' => $result['logs'],
+            'total' => $result['total'],
+            'pages' => $result['pages'],
+            'pageNumber' => $result['pageNumber'],
+            'actions' => $log->getActions(),
+            'users' => $log->getUsers(),
+            'actionFilter' => $action,
+            'userFilter' => $userId,
+            'dateFilter' => $date,
         ]);
     }
+
 
     public function changeRole($id)
     {

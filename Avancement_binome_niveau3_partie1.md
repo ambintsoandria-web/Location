@@ -94,18 +94,21 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 06/12/2026 | ETU1 |
-| Connexions échouées enregistrées | [x] | 06/12/2026 | ETU1 |
-| Suppressions (logiques et définitives) enregistrées | [x] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU1|
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU1|
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU1|
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU1|
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU1|
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouée | On peut repérer ce qui tentent de se connecter trop rapidement, pour voir les spams |
+| Supression  | On supprime pour pouvoir voir l'historique du bien pour éviter de totu perdre |
+| Changementde role  | On enregistre cela dans le journal pour voir si on tente de voler un role comme un client qui passe à admin |
+
 
 ---
 
@@ -130,11 +133,11 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Message lien invalide ou expiré |
+| Jeton de réinitialisation déjà utilisé | Refusé | Message lien invalide ou expiré |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Lien invalide |
+| Plusieurs demandes rapprochées | Limite appliquée | On a une limtie qui s'applique |
+| Accès au journal avec un compte non administrateur | Refus (403) | Message d'erreur : action impossible |
 | Changement de statut non autorisé par un utilisateur | Refus | … |
 
 **Autres tests réalisés :** …
@@ -143,10 +146,10 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
@@ -158,12 +161,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Mise en page (UI) | IA générative | Aide à la rédaction des règles CSS pour structurer les formulaires, tableaux et listes | Vérification visuelle du rendu sur navigateur et responsive | Ajustement des couleurs, marges et tailles de boutons selon notre charte |
+| Développement PHP / SQL | IA générative | Rappel et correction de syntaxes (requêtes SQLite, pagination, formulaires HTML) | Exécution et tests fonctionnels sur notre serveur local | Adaptation des noms de variables et méthodes aux conventions de notre squelette |
+
+Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :
+
+- Lors d'une demande de syntaxe pour importer notre script SQLite en ligne de commande, l'IA a proposé l'opérateur de redirection <, qui génère une erreur de syntaxe sous PowerShell. Nous l'avons repéré immédiatement à l'exécution dans le terminal et remplacé par la commande interne .read directement dans sqlite3.
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
-
-…
-
+Dans la conception de la base de donnée, comme dans la génération du log de l'email qui était un simple fichier totalement faussé
 ---
 
 ## Journal de séance
@@ -172,25 +178,38 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
-
+| 05/12/2026 | 2h00 | Choix du thème (locations immobilières), définition des rôles et de la matrice des droits. | Concevoir la base SQLite et installer FlightPHP MVC. | Écarter les thèmes trop vastes (e-commerce, école). |
+| 06/12/2026 | 2h30 | Création du schéma SQLite (location.sql), initialisation de location.db et configuration de Flight. | Coder l'inscription, la connexion et la vérification d'e-mail. | Erreur de redirection < sous PowerShell, résolue avec .read dans sqlite3. |
+| 11/12/2026 | 3h00 | Implémentation de la vérification d'e-mail (mails.log, changement d'adresse) et du journal d'audit (/admin/journal). | Finaliser le suivi des baux, paiements de loyers et tableau de bord admin. | Conflits Git sur location.db, réglés en ajoutant database/*.db au .gitignore. |
 ---
 
 ## Répartition du travail pour la partie 1
-
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Schéma SQLite, configuration Flight, authentification, vérification d'e-mail et simulation via mails.log. |
+| Membre 2 (ETU 2) | Gestion des droits et blocages avant vérification, changement d'adresse e-mail, journal d'audit et pagination /admin/journal. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :**
+- Mise en place fonctionnelle de l'authentification sécurisée et du hashage des mots de passe.
+- Vérification d'e-mail complète avec simulation locale (mails.log), renvoi de lien et conservation de l'ancienne adresse avant validation.
+- Journal d'audit fonctionnel (/admin/journal) avec enregistrement des connexions échouées, suppressions et changements de rôle, accompagné de filtres et d'une pagination.
 
-**Difficultés principales :** …
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
 
-**Points à reprendre avec l'enseignant :** …
+**Difficultés principales :** 
+- Gestion des conflits Git liés au fichier de base de données local location.db lors des échanges entre membres du binôme.
+- Respect strict de l'architecture MVC en évitant de placer des requêtes SQL directement dans les contrôleurs.
+
+
+
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** 
+- Nous avons compris que cacher un bouton dans l'interface ne suffit pas à sécuriser une action. Il faut systématiquement vérifier les rôles, la propriété des données et la validité des jetons côté serveur avant d'exécuter une opération, tout en gardant une trace des actions sensibles dans un journal sans jamais y inscrire de données confidentielles comme les mots de passe ou les tokens.
+
+
+**Points à reprendre avec l'enseignant :** 
+- Validation de l'organisation de notre journal d'audit et des règles de traçabilité lors des suppressions définitives.
+

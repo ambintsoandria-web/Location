@@ -247,12 +247,11 @@ class Bien extends ActiveRecord
     public function supprimer($actorId = null)
     {
         $this->db->beginTransaction();
-        $contrat = (new Contrat($this->db))->getActifBien($this->id);
-        if ($contrat->id) {
-            throw new \DomainException('Un contrat actif est lié à ce bien.', 409);
-        }
-        $this->db->beginTransaction();
         try {
+            $contrat = (new Contrat($this->db))->getActifBien($this->id);
+            if ($contrat->id) {
+                throw new \DomainException('Un contrat actif est lié à ce bien.', 409);
+            }
             $this->deleted_at = date('Y-m-d H:i:s');
             $this->update();
             (new AuditLog($this->db))->record('ARCHIVAGE_BIEN', $actorId, $this->id);
