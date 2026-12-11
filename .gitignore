@@ -8,3 +8,4 @@ composer.lock
 .runway-creds.json
 .database/
 public/uploads/biens/
+*.db
