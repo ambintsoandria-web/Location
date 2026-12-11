@@ -117,11 +117,11 @@ Oui il faut vider la corbeille automatiquement pour une question de gestion de m
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+- Utilisation de l'onglet network : on met en offline et on voit que le réseau se coupe et le message d'erreur s'affiche
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
+Un nouvel essaie peut créer un doublon car le formulaire est renvoyé une deuxième fois, pour éviter cela on peut utiliser un token unique pour chaque envoi de formulaire et vérifier si ce token a déjà été utilisé avant de traiter la requête.
 
-…
 ---
 
 ## Étape 5 : Contrôle qualité final
