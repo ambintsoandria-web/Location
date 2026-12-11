@@ -8,11 +8,49 @@ use App\Model\Contrat;
 use App\Model\PaiementLoyer;
 use App\Model\Incident;
 use App\Model\User;
+use App\Model\AuditLog;
 use Flight;
 use App\Model\TypeBien;
 
 class AdminController
 {
+    public function journal()
+    {
+        $model = new AuditLog(Flight::db());
+        $action = query_input('action');
+        $userId = query_input('user_id');
+        $date = query_input('date');
+        if ($date !== '' && !valid_date($date)) {
+            stop_request(422, 'Date invalide.');
+        }
+        $total = $model->getTotal($action, $userId, $date);
+        $pages = max(1, (int) ceil($total / 10));
+        $pageNumber = min($pages, max(1, (int) query_input('page')));
+        page('admin/journal', [
+            'title' => 'Journal des actions', 'logs' => $model->getPage($action, $userId, $date, $pageNumber),
+            'actions' => $model->getActions(), 'users' => $model->getUsers(),
+            'actionFilter' => $action, 'userFilter' => $userId, 'dateFilter' => $date,
+            'total' => $total, 'pages' => $pages, 'pageNumber' => $pageNumber,
+        ]);
+    }
+
+    public function changeRole($id)
+    {
+        if ((int) $id === (int) $_SESSION['user_id']) {
+            stop_request(409, 'Vous ne pouvez pas modifier votre propre rôle.');
+        }
+        $user = (new User(Flight::db()))->getById($id);
+        if (!$user->id) {
+            stop_request(404, 'Utilisateur introuvable.');
+        }
+        try {
+            $user->changeRole(input('role'), $_SESSION['user_id']);
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        }
+        flash('Le rôle a été mis à jour et le changement enregistré dans le journal.');
+        redirect_to('/admin/users');
+    }
     public function dashboard($section = 'overview')
     {
         $titles = ['overview' => 'Tableau de bord', 'biens' => 'Mes biens', 'visites' => 'Mes visites', 'contrats' => 'Contrats de location', 'loyers' => 'Suivi des loyers', 'incidents' => 'Incidents et interventions'];
@@ -166,7 +204,7 @@ class AdminController
             stop_request(409, 'Cet utilisateur est déjà désactivé.');
         }
 
-        $user->deactivate();
+        $user->deactivate($_SESSION['user_id']);
         flash('L’utilisateur a été désactivé.');
         redirect_to('/admin/users');
     }

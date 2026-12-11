@@ -244,14 +244,24 @@ class Bien extends ActiveRecord
         return $this->eq('reference', $reference)->find();
     }
 
-    public function supprimer()
+    public function supprimer($actorId = null)
     {
+        $this->db->beginTransaction();
         $contrat = (new Contrat($this->db))->getActifBien($this->id);
         if ($contrat->id) {
             throw new \DomainException('Un contrat actif est lié à ce bien.', 409);
         }
-        $this->deleted_at = date('Y-m-d H:i:s');
-        return $this->update();
+        $this->db->beginTransaction();
+        try {
+            $this->deleted_at = date('Y-m-d H:i:s');
+            $this->update();
+            (new AuditLog($this->db))->record('ARCHIVAGE_BIEN', $actorId, $this->id);
+            $this->db->commit();
+            return $this;
+        } catch (\Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
     }
 
     public function supprimerDefinitivement($adminId)
@@ -264,12 +274,7 @@ class Bien extends ActiveRecord
             }
             $id = $this->id;
             $this->delete();
-            $log = new AuditLog($this->db);
-            $log->user_id = $adminId;
-            $log->action = 'SUPPRESSION_BIEN';
-            $log->table_cible = 'biens';
-            $log->enregistrement_id = $id;
-            $log->insert();
+            (new AuditLog($this->db))->record('SUPPRESSION_BIEN', $adminId, $id);
             $this->db->commit();
         } catch (\Throwable $error) {
             $this->db->rollBack();

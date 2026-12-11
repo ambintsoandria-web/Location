@@ -12,6 +12,7 @@ if ($role === 'ADMIN') {
         '/admin/contrats' => 'Tous les contrats',
         '/admin/loyers' => 'Tous les loyers',
         '/admin/users' => 'Utilisateurs',
+        '/admin/journal' => 'Journal',
     ];
 } elseif ($role === 'AGENT') {
     $links = [
