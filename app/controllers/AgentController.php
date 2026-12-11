@@ -261,7 +261,7 @@ class AgentController
     {
         $bien = $this->bienForAgent($id);
         try {
-            $bien->supprimer();
+            $bien->supprimer($_SESSION['user_id']);
         } catch (\DomainException $error) {
             stop_request($error->getCode(), $error->getMessage());
         }

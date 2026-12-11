@@ -45,6 +45,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/reinit-password-link', [AuthController::class, 'reinitPasswordLink']);
 
 	$router->group('/admin', function (Router $router) {
+		$router->get('/journal', [AdminController::class, 'journal']);
+		$router->post('/users/@id:[0-9]+/role', [AdminController::class, 'changeRole']);
 		$router->get('', [AgentController::class, 'dashboard']);
 		$router->get('/biens', [AgentController::class, 'biens']);
 		$router->post('/biens/@id:[0-9]+/delete', [AdminController::class, 'deleteBien']);

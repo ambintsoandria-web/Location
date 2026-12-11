@@ -106,10 +106,39 @@ class User extends ActiveRecord
         return $this->update();
     }
 
-    public function deactivate()
+    public function deactivate($actorId = null)
     {
-        $this->deleted_at = date('Y-m-d H:i:s');
-        return $this->update();
+        $this->db->beginTransaction();
+        try {
+            $this->deleted_at = date('Y-m-d H:i:s');
+            $this->update();
+            (new AuditLog($this->db))->record('DESACTIVATION_UTILISATEUR', $actorId, $this->id);
+            $this->db->commit();
+            return $this;
+        } catch (\Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+    }
+
+    public function changeRole($role, $actorId)
+    {
+        if (!in_array($role, ['CLIENT', 'AGENT', 'ADMIN'], true)) {
+            throw new \DomainException('Rôle invalide.', 422);
+        }
+        if ($this->role === $role) {
+            return;
+        }
+        $this->db->beginTransaction();
+        try {
+            $this->role = $role;
+            $this->update();
+            (new AuditLog($this->db))->record('CHANGEMENT_ROLE', $actorId, $this->id);
+            $this->db->commit();
+        } catch (\Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
     }
 
     public function register($nom, $prenom, $email, $telephone, $password)

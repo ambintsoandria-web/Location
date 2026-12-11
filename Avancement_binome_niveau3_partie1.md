@@ -94,8 +94,8 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 06/12/2026 | ETU1 |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 06/12/2026 | ETU1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | … | … |
 | Changements de rôle enregistrés | [ ] | … | … |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
 | Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |

@@ -298,8 +298,7 @@ class AuthController
         try {
             $auth_token = (new AuthToken(Flight::db()))->utiliserToken($token);
             page('reinit-password-link', ['title' => 'Réinitialisation de mot de passe', 'user_id' => $auth_token->user_id]);
-        }
-        catch (\DomainException $error) {
+        } catch (\DomainException $error) {
             stop_request($error->getCode(), $error->getMessage());
         }
     }
