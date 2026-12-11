@@ -94,18 +94,21 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 06/12/2026 | ETU1 |
-| Connexions échouées enregistrées | [x] | 06/12/2026 | ETU1 |
-| Suppressions (logiques et définitives) enregistrées | [x] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU1|
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU1|
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU1|
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU1|
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU1|
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Connexion échouée | On peut repérer ce qui tentent de se connecter trop rapidement, pour voir les spams |
+| Supression  | On supprime pour pouvoir voir l'historique du bien pour éviter de totu perdre |
+| Changementde role  | On enregistre cela dans le journal pour voir si on tente de voler un role comme un client qui passe à admin |
+
 
 ---
 
