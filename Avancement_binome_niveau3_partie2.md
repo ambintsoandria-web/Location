@@ -70,20 +70,20 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de commandes en retard | [x] | 11/12/2026 | ETU 2 |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 2 |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 2 |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 2 |
 
 **Définitions retenues :**
 
 - Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Critère d'une commande en retard : dans notre cas, c’est le loyer en retard. Un loyer est en retard, si sa date d’échéance (par défaut, le 5 du mois) est antérieure à aujourd’hui.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+UPDATE paiements_loyers SET statut = 'EN_RETARD' WHERE statut = 'EN_ATTENTE' AND date_echeance < datetime('now')
 ```
 
 ---
@@ -92,15 +92,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les textes traduits sont retenues dans un fichier PHP. Ainsi, l’import des textes est plus simple.
 
 ---
 
