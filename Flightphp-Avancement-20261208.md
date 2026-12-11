@@ -219,7 +219,7 @@ ORDER BY statut;
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit :** https://github.com/ambintsoandria-web/Location/commit/31967ccea68f803d1f22b707a8155534f6cb2513
