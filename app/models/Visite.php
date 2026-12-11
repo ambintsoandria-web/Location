@@ -38,16 +38,34 @@ class Visite extends ActiveRecord
         return $this;
     }
 
-    public function markConfirmee()
+    public function markConfirmee($utilisateur_id)
     {
-        $this->statut = 'CONFIRMEE';
-        $this->update();
+        (new HistoriqueStatutVisite($this->db))->saveStatutUpdate($this->id, $utilisateur_id, 'CONFIRMEE');
     }
 
-    public function markEffectuee()
+    public function markRefused($utilisateur_id)
     {
-        $this->statut = 'EFFECTUEE';
-        $this->update();
+        (new HistoriqueStatutVisite($this->db))->saveStatutUpdate($this->id, $utilisateur_id, 'ANNULEE');
+    }
+
+    public function markEffectuee($utilisateur_id)
+    {
+        (new HistoriqueStatutVisite($this->db))->saveStatutUpdate($this->id, $utilisateur_id, 'EFFECTUEE');
+    }
+
+    public function getDetailsById($id)
+    {
+        $statement = $this->db->prepare('SELECT v.*, b.titre AS bien_titre, b.quartier AS bien_quartier,
+                b.reference AS bien_reference, b.adresse AS bien_adresse, b.agent_id,
+                client.nom AS client_nom, client.prenom AS client_prenom, client.email AS client_email,
+                agent.nom AS agent_nom, agent.prenom AS agent_prenom, agent.email AS agent_email
+            FROM visites v
+            JOIN biens b ON b.id = v.bien_id
+            JOIN users client ON client.id = v.client_id
+            JOIN users agent ON agent.id = b.agent_id
+            WHERE v.id = ?');
+        $statement->execute([$id]);
+        return $statement->fetch(\PDO::FETCH_OBJ);
     }
 
     public function getByAgent($userId)

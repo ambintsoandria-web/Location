@@ -1,4 +1,5 @@
 <?php if ($section === 'visites'): ?>
+    <?php $visiteBasePath = $isAdmin ? '/admin' : '/agent'; ?>
     <section class="card table-section" id="visites">
         <div class="section-heading">
             <div>
@@ -31,7 +32,9 @@
                         <?php foreach ($visites as $visite): ?>
                             <tr>
                                 <td>
-                                    <strong><?= e($visite->bien_titre) ?></strong>
+                                    <a href="<?= e(base_url($visiteBasePath . '/visites/' . $visite->id)) ?>">
+                                        <strong><?= e($visite->bien_titre) ?></strong>
+                                    </a>
                                     <small><?= e($visite->client_prenom . ' ' . $visite->client_nom) ?></small>
                                     <small><?= e($visite->client_email) ?></small>
                                 </td>

@@ -83,6 +83,19 @@ CREATE TABLE visites (
     FOREIGN KEY (client_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+CREATE TABLE historiques_statut_visite (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    visite_id INTEGER NOT NULL,
+    ancien_statut TEXT NOT NULL
+        CHECK (ancien_statut IN ('EN_ATTENTE','CONFIRMEE','EFFECTUEE','ANNULEE')),
+    nouveau_statut TEXT NOT NULL
+        CHECK (nouveau_statut IN ('EN_ATTENTE','CONFIRMEE','EFFECTUEE','ANNULEE')),
+    utilisateur_id INTEGER,
+    date_changement TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (visite_id) REFERENCES visites(id) ON DELETE CASCADE,
+    FOREIGN KEY (utilisateur_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
 CREATE TABLE contrats (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero_bail TEXT NOT NULL UNIQUE,
