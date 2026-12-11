@@ -15,6 +15,8 @@ composer start
 
 Ouvrir http://localhost:8000. Seul le dossier `public` doit être exposé par le serveur. Si `app/config/config.php` manque, copier `config_sample.php` dans ce dossier et le renommer `config.php`.
 
+Les e-mails de vérification et de réinitialisation du mot de passe sont envoyés via Mailpit (SMTP `127.0.0.1:1025`; interface `http://localhost:8025`). Pour l’application lancée avec Docker Compose, le conteneur utilise `host.docker.internal:1025` et l’application est accessible sur `http://localhost:8080`. Ces valeurs peuvent être ajustées dans `app/config/config.php` ou via `LOCATION_MAILER_DSN` et `LOCATION_APP_URL`.
+
 La base existante est `database/location.db`. Son chemin est dans la configuration. Les dates utilisent `Indian/Antananarivo`. Aucun réamorçage de la base n’est effectué au démarrage.
 
 ## Comptes et démonstration

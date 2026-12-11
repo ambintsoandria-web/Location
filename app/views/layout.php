@@ -126,9 +126,15 @@ if ($role === 'ADMIN') {
     </header>
     <main class="container" id="main">
         <?php if (!empty($_SESSION['flash'])): ?>
-            <div class="alert alert-success" role="status">
-                <span aria-hidden="true">✓</span>
-                <?= e($_SESSION['flash']) ?>
+            <?php
+            $flash = is_array($_SESSION['flash'])
+                ? $_SESSION['flash']
+                : ['message' => $_SESSION['flash'], 'type' => 'success'];
+            $flashType = $flash['type'] === 'error' ? 'error' : 'success';
+            ?>
+            <div class="alert alert-<?= e($flashType) ?>" role="<?= $flashType === 'error' ? 'alert' : 'status' ?>">
+                <?php if ($flashType === 'success'): ?><span aria-hidden="true">✓</span><?php endif; ?>
+                <?= e($flash['message']) ?>
             </div>
             <?php unset($_SESSION['flash']); ?>
         <?php endif; ?>

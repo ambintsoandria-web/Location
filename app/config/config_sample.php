@@ -62,6 +62,14 @@ $app->set('csp_nonce', $nonce);
  *           User Configuration               *
  **********************************************/
 return [
+	'app_url' => getenv('LOCATION_APP_URL') ?: 'http://localhost:8000',
+	'mail' => [
+		'dsns' => [
+			'default' => getenv('LOCATION_MAILER_DSN') ?: 'smtp://127.0.0.1:1025',
+		],
+		'from' => 'no-reply@location.local',
+	],
+
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/

@@ -6,6 +6,11 @@ function base_url($path = '')
     return rtrim($base ?: Flight::request()->base, '/') . '/' . ltrim($path, '/');
 }
 
+function absolute_url($path = '')
+{
+    return rtrim((string) Flight::get('app.url'), '/') . base_url($path);
+}
+
 function e($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -74,9 +79,9 @@ function stop_request($status, $message)
     exit;
 }
 
-function flash($message)
+function flash($message, $type = 'success')
 {
-    $_SESSION['flash'] = $message;
+    $_SESSION['flash'] = ['message' => $message, 'type' => $type];
 }
 
 function csrf_token()
@@ -216,9 +221,18 @@ function valid_amount($value, $allowZero = false)
     return is_numeric($value) && is_finite((float) $value) && ($allowZero ? (float) $value >= 0 : (float) $value > 0);
 }
 
-function send_email($email, $content)
+function send_email($email, $subject, $html, $text)
 {
-    echo "SENT TO: " . $email;
-    echo "<br>";
-    echo $content;
+    try {
+        Flight::mail()->compose()
+            ->to($email)
+            ->subject($subject)
+            ->html($html)
+            ->text($text)
+            ->send();
+        return true;
+    } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $error) {
+        error_log(sprintf('Email delivery failed (%s): %s', get_class($error), $error->getMessage()));
+        return false;
+    }
 }

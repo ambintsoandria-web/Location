@@ -6,7 +6,6 @@ use App\Model\AuditLog;
 use App\Model\AuthToken;
 use App\Model\User;
 use App\Model\UserPreference;
-use app\utils\LocalMailbox;
 use flight\ActiveRecord;
 use Flight;
 use PDOException;
@@ -44,8 +43,11 @@ class AuthController
             page('register', ['title' => traduire('auth.register.title'), 'error' => traduire('profile.email_taken')], 422);
             return;
         }
-        $this->sendVerification($user);
-        flash(traduire('auth.register.created'));
+        if ($this->sendVerification($user)) {
+            flash(traduire('auth.register.created'));
+        } else {
+            flash(traduire('error.mail_delivery_failed'), 'error');
+        }
         redirect_to('/login');
     }
 
@@ -263,18 +265,23 @@ class AuthController
         return $error;
     }
 
-    private function sendVerification($user)
+    private function sendVerification($user): bool
     {
         $token = (new AuthToken(Flight::db()))->createVerification($user);
-        $link = base_url('/verify-email?token=' . $token);
-        (new LocalMailbox())->save($user, $link);
+        $linkPath = '/verify-email?token=' . rawurlencode($token);
+        $link = absolute_url($linkPath);
+        $email = $user->pending_email ?: $user->email;
+        $instructions = traduire('verification.instructions');
+        $action = traduire('verification.action');
+        $html = '<p>' . e($instructions) . '</p><p><a href="' . e($link) . '">' . e($action) . '</a></p>';
+        $text = $instructions . "\n\n" . $action . ': ' . $link;
+        return send_email($email, traduire('verification.email_subject'), $html, $text);
     }
 
     public function verificationMailbox()
     {
         $user = $this->authenticatedUser();
-        $mail = (new LocalMailbox())->read($user->id);
-        page('verification-email', ['title' => traduire('verification.mailbox_title'), 'user' => $user, 'mail' => $mail]);
+        page('verification-email', ['title' => traduire('verification.mailbox_title'), 'user' => $user]);
     }
 
     public function verifyEmail()
@@ -297,8 +304,11 @@ class AuthController
     {
         $user = $this->authenticatedUser();
         if (!$user->email_verifie || $user->pending_email) {
-            $this->sendVerification($user);
-            flash(traduire('verification.new_link_flash'));
+            if ($this->sendVerification($user)) {
+                flash(traduire('verification.new_link_flash'));
+            } else {
+                flash(traduire('error.mail_delivery_failed'), 'error');
+            }
         }
         redirect_to('/verification-email');
     }
@@ -315,7 +325,9 @@ class AuthController
             stop_request(422, traduire('profile.email_taken'));
         }
         $user->requestEmailChange($email);
-        $this->sendVerification($user);
+        if (!$this->sendVerification($user)) {
+            flash(traduire('error.mail_delivery_failed'), 'error');
+        }
         redirect_to('/verification-email');
     }
 
@@ -327,12 +339,30 @@ class AuthController
     public function reinitPassword()
     {
         $email = strtolower(input('email'));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            page('reinit-password', [
+                'title' => traduire('auth.reset.new_password_title'),
+                'error' => traduire('error.invalid_email'),
+            ], 422);
+            return;
+        }
         if ((new AuthToken(Flight::db()))->isThereTokenRecent($email)) {
             page('reinit-password', ['title' => traduire('auth.reset.new_password_title'), 'error' => traduire('auth.reset.recent_request')]);
             return;
         }
         $token = (new AuthToken(Flight::db()))->creerTokenPourReinitMotDePasse($email);
-        send_email($email, "http://localhost:8000/reinit-password-link?token=$token");
+        $link = absolute_url('/reinit-password-link?token=' . rawurlencode($token));
+        $instructions = traduire('auth.reset.email_instructions');
+        $action = traduire('auth.reset.email_action');
+        $html = '<p>' . e($instructions) . '</p><p><a href="' . e($link) . '">' . e($action) . '</a></p>';
+        $text = $instructions . "\n\n" . $action . ': ' . $link;
+        if (!send_email($email, traduire('auth.reset.email_subject'), $html, $text)) {
+            page('reinit-password', [
+                'title' => traduire('auth.reset.new_password_title'),
+                'error' => traduire('error.mail_delivery_failed'),
+            ], 503);
+            return;
+        }
         page('reinit-password', ['title' => traduire('auth.reset.new_password_title'), 'success' => traduire('auth.reset.sent'), 'envoye' => true]);
     }
 

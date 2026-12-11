@@ -26,6 +26,7 @@
         "flightphp/active-record": "^0.7.3",
         "flightphp/core": "^3.0",
         "flightphp/runway": "^0.2 || ^1.1",
+        "ryanstubbs/flightmail": "^1.1",
         "tracy/tracy": "^2.9"
     },
     "config": {

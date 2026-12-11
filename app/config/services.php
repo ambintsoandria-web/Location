@@ -5,6 +5,7 @@ use flight\database\PdoWrapper;
 use flight\debug\database\PdoQueryCapture;
 use flight\debug\tracy\TracyExtensionLoader;
 use Tracy\Debugger;
+use ryanstubbs\FlightMail\MailPlugin;
 
 /*********************************************
  *         FlightPHP Service Setup           *
@@ -105,6 +106,19 @@ session_start([
 	'cookie_secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
 	'cookie_path' => base_url(),
 ]);
+
+$app->set('app.url', rtrim($config['app_url'] ?? (getenv('LOCATION_APP_URL') ?: 'http://localhost:8000'), '/'));
+$mailConfig = array_replace_recursive([
+	'dsns' => [
+		'default' => getenv('LOCATION_MAILER_DSN') ?: 'smtp://127.0.0.1:1025',
+	],
+	'from' => 'no-reply@location.local',
+], $config['mail'] ?? []);
+$mailerDsn = getenv('LOCATION_MAILER_DSN');
+if ($mailerDsn !== false && $mailerDsn !== '') {
+	$mailConfig['dsns']['default'] = $mailerDsn;
+}
+MailPlugin::register($app, $mailConfig);
 
 /**********************************************
  *         Third-Party Integrations           *

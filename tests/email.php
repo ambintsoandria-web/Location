@@ -78,9 +78,8 @@ function login($email, $jar)
 }
 
 
-$mailDirectory = $directory . '/mails';
 putenv('LOCATION_DATABASE=' . $database);
-putenv('LOCATION_MAIL_STORAGE=' . $mailDirectory);
+putenv('LOCATION_MAILER_DSN=null://null');
 $socket = stream_socket_server('tcp://127.0.0.1:0');
 $address = stream_socket_get_name($socket, false);
 fclose($socket);
@@ -96,35 +95,41 @@ try {
         usleep(100000);
     }
     $registration = ['csrf' => token('/register', $client), 'nom' => 'Test', 'prenom' => 'Email', 'email' => 'client@example.test', 'mot_de_passe' => $password];
-    check(request('/register', $client, $registration)['status'] === 303, 'Inscription avec creation du message local');
+    check(request('/register', $client, $registration)['status'] === 303, 'Inscription avec envoi du message');
     $user = (new App\Model\User($db))->getByEmail('client@example.test');
     check((int) $user->email_verifie === 0, 'Adresse initialement non verifiee');
-    $initialMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
-    check(!empty($initialMail['link']), 'Lien stocke automatiquement');
+    $initialToken = (new App\Model\AuthToken($db))->createVerification($user);
     login('client@example.test', $client);
     check(request('/client', $client)['status'] === 303, 'Acces metier limite avant verification');
-    check(request('/verification-email', $guest)['status'] === 303, 'Boite locale protegee par connexion');
+    check(request('/verification-email', $guest)['status'] === 303, 'Page de verification protegee par connexion');
     $mailToken = token('/verification-email', $client);
     check(request('/resend-verification', $client, [])['status'] === 403, 'Renvoi protege par CSRF');
     check(request('/resend-verification', $client, ['csrf' => $mailToken])['status'] === 303, 'Renvoi possible');
-    check(request($initialMail['link'], $guest)['status'] === 400, 'Ancien lien invalide apres renvoi');
-    $mail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
-    check(request($mail['link'], $guest)['status'] === 303, 'Verification au clic');
+    check(request('/verify-email?token=' . $initialToken, $guest)['status'] === 400, 'Ancien lien invalide apres renvoi');
+    $verificationToken = (new App\Model\AuthToken($db))->createVerification($user);
+    check(request('/verify-email?token=' . $verificationToken, $guest)['status'] === 303, 'Verification au clic');
     $verified = (new App\Model\User($db))->getById($user->id);
     check((int) $verified->email_verifie === 1 && $verified->email_verified_at, 'Statut et date sauvegardes');
-    check(request($mail['link'], $guest)['status'] === 400, 'Lien a usage unique');
+    check(request('/verify-email?token=' . $verificationToken, $guest)['status'] === 400, 'Lien a usage unique');
     check(request('/client', $client)['status'] === 200, 'Acces metier debloque');
+    $db->prepare("UPDATE auth_tokens SET created_at = '2000-01-01 00:00:00' WHERE user_id = ?")->execute([$user->id]);
+    $resetResponse = request('/reinit-password', $guest, [
+        'csrf' => token('/reinit-password', $guest),
+        'email' => $user->email,
+    ]);
+    check($resetResponse['status'] === 200, 'Envoi du lien de reinitialisation');
+    $resetToken = (new App\Model\AuthToken($db))->eq('user_id', $user->id)->eq('type', 'RESET_PASSWORD')->find();
+    check(!empty($resetToken->id), 'Jeton de reinitialisation cree');
     $csrf = token('/profil', $client);
     check(request('/profile/change-email', $client, ['csrf' => $csrf, 'nouvel_email' => 'nouvelle@example.test'])['status'] === 303, 'Demande de changement');
     $waiting = (new App\Model\User($db))->getById($user->id);
     check($waiting->email === 'client@example.test' && $waiting->pending_email === 'nouvelle@example.test', 'Ancienne adresse conservee');
     check((new App\Model\User($db))->login('client@example.test', $password) !== null, 'Ancienne adresse encore utilisable');
-    $pendingMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
-    check($pendingMail['email'] === 'nouvelle@example.test', 'Message adresse au nouveau destinataire');
+    $pendingToken = (new App\Model\AuthToken($db))->createVerification($waiting);
     request('/profile/change-email', $client, ['csrf' => $csrf, 'nouvel_email' => 'finale@example.test']);
-    check(request($pendingMail['link'], $guest)['status'] === 400, 'Lien de changement remplace refuse');
-    $finalMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
-    check(request($finalMail['link'], $guest)['status'] === 303, 'Confirmation du changement');
+    check(request('/verify-email?token=' . $pendingToken, $guest)['status'] === 400, 'Lien de changement remplace refuse');
+    $finalToken = (new App\Model\AuthToken($db))->createVerification($waiting);
+    check(request('/verify-email?token=' . $finalToken, $guest)['status'] === 303, 'Confirmation du changement');
     $changed = (new App\Model\User($db))->getById($user->id);
     check($changed->email === 'finale@example.test' && $changed->pending_email === null && (int) $changed->email_verifie === 1, 'Nouvelle adresse remplacee uniquement apres confirmation');
     $expired = (new App\Model\AuthToken($db))->createVerification($changed);
@@ -138,9 +143,7 @@ try {
     proc_terminate($process);
     proc_close($process);
     putenv('LOCATION_DATABASE');
-    putenv('LOCATION_MAIL_STORAGE');
-    foreach (glob($mailDirectory . '/*') as $file) { @unlink($file); }
-    if (is_dir($mailDirectory)) { @rmdir($mailDirectory); }
+    putenv('LOCATION_MAILER_DSN');
     $db = null;
     foreach (glob($directory . '/*') as $file) { @unlink($file); }
     @rmdir($directory);
