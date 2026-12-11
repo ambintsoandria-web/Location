@@ -1,11 +1,45 @@
 <?php
 
 namespace app\controllers;
+use App\Model\Bien;
+use App\Model\BienPhoto;
+use App\Model\Visite;
+use App\Model\Contrat;
+use App\Model\PaiementLoyer;
+use App\Model\Incident;
 use App\Model\User;
 use Flight;
+use App\Model\TypeBien;
 
 class AdminController
 {
+    public function dashboard($section = 'overview')
+    {
+        $titles = ['overview' => 'Tableau de bord', 'biens' => 'Mes biens', 'visites' => 'Mes visites', 'contrats' => 'Contrats de location', 'loyers' => 'Suivi des loyers', 'incidents' => 'Incidents et interventions'];
+        $db = Flight::db();
+        $userId = $_SESSION['user_id'];
+        $paiement = new PaiementLoyer($db);
+        $paiement->refreshRetards();
+        page('admin/dashboard', [
+            'title' => $titles[$section],
+            'sectionTitle' => $titles[$section],
+            'section' => $section,
+            'repartition' => (new Bien($db))->getChartAdmin(),
+            'biens' => (new Bien($db))->getBiensAdmin(),
+            'visites' => (new Visite($db))->findAll(),
+            'contrats' => (new Contrat($db))->findAll(),
+            'incidents' => (new Incident($db))->findAll(),
+            'loyers' => $paiement->findAll(),
+            'pending' => (new Visite($db))->getPendingAgent($userId),
+            'open' => (new Incident($db))->getOpenAgent($userId),
+            'totalRetard' => (new PaiementLoyer($db))->getTotalRetard(),
+        ]);
+    }
+
+    public function biens()
+    {
+
+    }
     public function listUsers()
     {
         $model = new User(Flight::db());
