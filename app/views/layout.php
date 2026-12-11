@@ -36,6 +36,7 @@ if ($role === 'ADMIN') {
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($_SESSION['langue'] ?? 'fr') ?>">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -49,7 +50,8 @@ if ($role === 'ADMIN') {
     <a class="skip-link" href="#main"><?= e(traduire('common.skip_navigation')) ?></a>
     <header class="site-header">
         <div class="header-inner">
-            <a class="brand" href="<?= e(base_url($connected ? dashboard_path() : '/')) ?>"             aria-label="<?= e(traduire('brand.home')) ?>">
+            <a class="brand" href="<?= e(base_url($connected ? dashboard_path() : '/')) ?>"
+                aria-label="<?= e(traduire('brand.home')) ?>">
                 <span class="brand-symbol" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none">
                         <path d="m4 10 8-6 8 6v10H4V10Z M9 20v-7h6v7" stroke="currentColor" stroke-width="1.6"
@@ -61,13 +63,15 @@ if ($role === 'ADMIN') {
                     <small><?= e(traduire('brand.tagline')) ?></small>
                 </span>
             </a>
-            <a class="catalog-nav <?= $path === base_url('/biens') || $path === base_url() ? 'current' : '' ?>" href="<?= e(base_url('/biens')) ?>">
+            <a class="catalog-nav <?= $path === base_url('/biens') || $path === base_url() ? 'current' : '' ?>"
+                href="<?= e(base_url('/biens')) ?>">
                 <?= e(traduire('common.explore_properties')) ?> <span aria-hidden="true">↗</span>
             </a>
             <div class="header-actions">
                 <?php if ($connected): ?>
                     <?php if ($role === 'AGENT'): ?>
-                        <a class="button button-small add-property" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+ <?= e(traduire('common.add_property')) ?></a>
+                        <a class="button button-small add-property" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+
+                            <?= e(traduire('common.add_property')) ?></a>
                     <?php endif; ?>
                     <details class="account-menu">
                         <summary>
@@ -80,7 +84,8 @@ if ($role === 'ADMIN') {
                         </summary>
                         <div class="account-panel">
                             <a href="<?= e(base_url('/profil')) ?>"><?= e(traduire('common.profile')) ?></a>
-                            <a href="<?= e(base_url('/profil/modifier')) ?>"><?= e(traduire('common.account_settings')) ?></a>
+                            <a
+                                href="<?= e(base_url('/profil/modifier')) ?>"><?= e(traduire('common.account_settings')) ?></a>
                             <form action="<?= e(base_url('/logout')) ?>" method="post">
                                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                 <button type="submit"><?= e(traduire('common.logout')) ?></button>
@@ -94,7 +99,8 @@ if ($role === 'ADMIN') {
                     </a>
                 <?php endif; ?>
                 <?php if ($links): ?>
-                    <button class="menu-toggle" type="button" aria-controls="top-navigation" aria-expanded="false" aria-label="<?= e(traduire('common.open_menu')) ?>">☰</button>
+                    <button class="menu-toggle" type="button" aria-controls="top-navigation" aria-expanded="false"
+                        aria-label="<?= e(traduire('common.open_menu')) ?>">☰</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -107,7 +113,8 @@ if ($role === 'ADMIN') {
                         </a>
                     <?php endforeach; ?>
                     <?php if ($role === 'AGENT'): ?>
-                        <a class="nav-create-mobile" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+ <?= e(traduire('common.add_property')) ?></a>
+                        <a class="nav-create-mobile" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+
+                            <?= e(traduire('common.add_property')) ?></a>
                     <?php endif; ?>
                 </nav>
                 <span class="workspace-label">

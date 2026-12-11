@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [x] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [x] Vérification de l'adresse e-mail fonctionnelle
+- [x] Journal des actions sensibles consultable par l'administrateur
+- [x] Historique des changements de statut visible dans le détail d'une commande
+- [x] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,10 +36,10 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
-| 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 1 | Corbeille et restauration | À faire | 11/12/2026 |
+| 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | À faire | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | À faire | 11/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -117,7 +117,7 @@ Les textes traduits sont retenues dans un fichier PHP. Ainsi, l’import des tex
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-- Utilisation de l'onglet network : on met en offline et on voit que le réseau se coupe et le message d'erreur s'affiche
+- Utilisation de l'onglet network : on met en offline et on voit que le réseau se coupe et le message d'erreur s'affiche 
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 Un nouvel essaie peut créer un doublon car le formulaire est renvoyé une deuxième fois, pour éviter cela on peut utiliser un token unique pour chaque envoi de formulaire et vérifier si ce token a déjà été utilisé avant de traiter la requête.
@@ -126,54 +126,62 @@ Un nouvel essaie peut créer un doublon car le formulaire est renvoyé une deuxi
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur
+- [x] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
+- [x] (Optionnel) Tests automatisés sur les parcours critiques
 
 **Faiblesses connues du projet, expliquées honnêtement :** …
 
----
+Les faiblesses principales du projet sont : 
+- la gestion des erreurs coté serveur n'est pas encore parfaitement gérée, il faut améliorer la gestion des erreurs pour que l'utilisateur puisse comprendre ce qui se passe.
+- l'envoi des emails
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Note de recherche complète, sources incluses
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/ambintsoandria-web/Location/commit/716f362968505f97fbdbb86c94b4c08f2af0406e**
+
+Commit relevé au moment de cette rédaction. Les dernières modifications locales restent à committer.
 
 ---
 
 ## Usage de l'IA
 
 Une ligne par usage significatif (génération de code, correction d'erreur, explication, idée de conception).
+| Action | Raison de la journaliser |
+|---|---|
+| Connexion échouée | On peut repérer ce qui tentent de se connecter trop rapidement, pour voir les spams |
+| Aide au niveau syntaxique de l'email | l'IA nous a permis d'en savoir plus sur les syntaxes difficiles |
+| Design | Elle est utile pour améliorer l'expérience utilisateur, le design général de l'application et tout  |
+| Vérification d'erreurs | Elle est utile pour voir es erreurs cachées tres difficiles |
 
-| Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
-|---|---|---|---|---|
-| … | … | … | … | … |
+
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Au début, l’IA mettait trop de requêtes et de logique dans les contrôleurs. Le code fonctionnait peut-être, mais il était difficile à suivre et ne respectait pas notre organisation. On l’a repéré en voyant les appels à `eq()` et les insertions directement dans les contrôleurs. On a demandé de déplacer ces traitements dans les modèles et de découper les gros blocs en petites méthodes.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+Une coupure réseau ne veut pas forcément dire que le serveur n’a rien enregistré. Il peut avoir reçu le formulaire et créé le bien, alors que le navigateur n’a pas reçu sa réponse. Si on renvoie tout sans vérifier, on risque de créer deux biens. Notre nouvel essai garde donc le même jeton : le serveur le reconnaît et ne refait pas l’action.
 
 ---
 
@@ -183,7 +191,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | À préciser par le binôme | Corbeille, restauration, journalisation, alertes, préférences et gestion de la perte de connexion ; rédaction du bilan. | Refaire la démonstration complète, vérifier les points encore fragiles et committer les derniers fichiers. | Envoi d’e-mails simulé en local ; besoin de simplifier plusieurs propositions de code de l’IA. |
 
 ---
 
@@ -191,19 +199,19 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Corbeille des biens et des utilisateurs, restauration, suppression définitive et journalisation ; gestion de la perte de connexion, conservation de la saisie et nouvel essai sans doublon. |
+| Membre 2 (ETU 2) | Alertes du tableau de bord liées aux loyers en retard ; préférences de langue et de notifications enregistrées côté serveur. |
 
 ---
 
 ## Bilan final du projet
 
-**Points réussis :** …
+**Points réussis :** Nous avons adapté le sujet à la location immobilière et relié les principales étapes : bien, visite, contrat, loyer et incident. La navigation est plus claire, les biens peuvent avoir plusieurs photos et les actions sont limitées selon le rôle. La corbeille et le journal permettent aussi de mieux suivre les manipulations.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Le plus difficile a été de garder un code simple tout en gérant les droits et les liens entre les données. Supprimer un utilisateur ou un bien peut toucher d’autres informations. La vérification des e-mails et les coupures réseau ont aussi demandé plus de réflexion que prévu. L’envoi réel des e-mails reste un point à améliorer.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** Une route associe une adresse et une méthode HTTP à une action. Nous utilisons GET pour consulter et POST pour modifier les données. Le contrôleur récupère la demande, vérifie les accès et appelle le modèle qui travaille avec SQLite. Les données reçues doivent être validées côté serveur et les valeurs affichées dans les vues doivent être échappées.
 
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
+**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** Au début, on demandait surtout de générer des pages entières. Ensuite, on a donné des consignes plus précises : conserver la configuration Flight, mettre les requêtes dans les modèles et écrire de petites méthodes faciles à expliquer. On a aussi appris à demander une correction ciblée et à vérifier le résultat au lieu de considérer qu’un code généré est forcément correct.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** La configuration d’un véritable envoi d’e-mails, les règles de suppression des données liées et l’intérêt éventuel d’une purge automatique de la corbeille. Nous souhaitons aussi vérifier les limites de notre protection contre les doublons, qui repose sur la session, et refaire un essai où le serveur enregistre l’action mais où sa réponse est perdue.

@@ -1,5 +1,7 @@
 # Location — Gestion immobilière
 
+Le bilan, l’usage de l’IA, le journal de séance et la répartition du travail sont dans le [suivi du binôme, niveau 3, partie 2](Avancement_binome_niveau3_partie2.md#usage-de-lia).
+
 Application Flight PHP + SQLite avec vues PHP natives. Les accès aux données et les écritures sont dans les modèles. Les fichiers de configuration et leurs commentaires Flight sont conservés.
 
 ## Démarrer
