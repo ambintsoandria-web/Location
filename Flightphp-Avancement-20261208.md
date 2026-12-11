@@ -130,7 +130,7 @@ La page lit les critères en paramètres GET (`q`, `quartier`, `type_bien`, `loy
 - [x] Champ `deleted_at` présent sur les entités concernées
 - [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [x] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Suppression définitive réservée à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
@@ -219,8 +219,8 @@ ORDER BY statut;
 - [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
 - [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
 - [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit :** https://github.com/ambintsoandria-web/Location/commit/31967ccea68f803d1f22b707a8155534f6cb2513
 

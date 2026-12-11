@@ -26,6 +26,10 @@ class Visite extends ActiveRecord
     {
         return $this->eq('bien_id', $bien_id)->eq('client_id', $client_id)->findAll();
     }
+    public function getVisitesJour($date)
+    {
+        return $this->like('date_visite', $date . '%')->findAll();
+    }
 
     public function createVisite($bien_id, $client_id, $date_visite, $message_client)
     {

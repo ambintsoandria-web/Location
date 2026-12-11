@@ -240,6 +240,7 @@ class AgentController
             'filterYearOptions' => $filterYearOptions,
             'evolutionPaiements' => $evolutionPaiements,
             'totalPaiements' => $totalPaiements,
+            'totalVisiteJour' => count((new Visite(($db)))->getVisitesJour(date('Y-m-d H:i:s'))),
             'annee' => $annee,
             'anneeCourante' => $anneeCourante,
         ]);

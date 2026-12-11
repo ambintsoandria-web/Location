@@ -33,6 +33,7 @@ class AdminController
             'pending' => (new Visite($db))->getPendingAgent($userId),
             'open' => (new Incident($db))->getOpenAgent($userId),
             'totalRetard' => (new PaiementLoyer($db))->getTotalRetard(),
+            'totalVisiteJour' => count((new Visite(($db)))->getVisitesJour(date('Y-m-d H:i:s'))),
         ]);
     }
     public function deleteBien($id)
