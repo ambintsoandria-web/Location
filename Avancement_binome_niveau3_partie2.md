@@ -49,20 +49,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU1 |
+| Restauration d'un élément | [x] | 11/12/2026 | ETU1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU1 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-- Restaurer un user remet en place ses 
+- Restaurer un user ne remet pas à sa place les demande de visites cette action change juste ses visites du statut de : ANNULEE à en EN_ATTENTE
+
+- Restaurer un bien change juste le deleted_at à null ca restaure juste aussi visite en statut EN_ATTENTE
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
-
+Oui il faut vider la corbeille automatiquement pour une question de gestion de mémoire et de performances, pour les améliorer
 ---
 
 ## Étape 2 : Alertes du tableau de bord
@@ -121,7 +122,6 @@
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
 …
-
 ---
 
 ## Étape 5 : Contrôle qualité final
