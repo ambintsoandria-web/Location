@@ -1,10 +1,11 @@
 vendor/
 storage/mails/
+storage/*.log
+database/*.db
 database/*.bak
 .vscode/
 app/config/config.php
 composer.lock
 .vagrant/
 .runway-creds.json
-.database/
 public/uploads/biens/
