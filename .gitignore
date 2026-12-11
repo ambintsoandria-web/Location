@@ -9,3 +9,4 @@ composer.lock
 .vagrant/
 .runway-creds.json
 public/uploads/biens/
+*.db
