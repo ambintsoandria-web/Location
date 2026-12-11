@@ -52,7 +52,7 @@ class User extends ActiveRecord
 
     public function getPublicProfile($id)
     {
-        $statement = $this->db->prepare('SELECT id, nom, prenom, email, telephone, role, created_at
+        $statement = $this->db->prepare('SELECT id, nom, prenom, email, telephone, role, created_at, email_verifie, pending_email, email_verified_at
             FROM users
             WHERE id = ? AND deleted_at IS NULL');
         $statement->execute([$id]);
@@ -171,14 +171,47 @@ class User extends ActiveRecord
 
     public function updateProfile($nom, $prenom, $email, $telephone, $newPassword = null)
     {
-        $this->nom = $nom;
-        $this->prenom = $prenom;
-        $this->email = $email;
-        $this->telephone = $telephone;
-        if ($newPassword !== null) {
-            $this->mot_de_passe = password_hash($newPassword, PASSWORD_DEFAULT);
+        $this->db->beginTransaction();
+        try {
+            $this->requestEmailChange($email);
+            $this->nom = $nom;
+            $this->prenom = $prenom;
+            $this->telephone = $telephone;
+            if ($newPassword !== null) {
+                $this->mot_de_passe = password_hash($newPassword, PASSWORD_DEFAULT);
+            }
+            $this->update();
+            $this->db->commit();
+            return $this;
+        } catch (\Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
         }
-        return $this->update();
     }
 
+    public function requestEmailChange($email)
+    {
+        $target = $email === $this->email ? null : $email;
+        if ($target !== $this->pending_email) {
+            (new AuthToken($this->db))->invalidateVerification($this->id);
+            $this->pending_email = $target;
+            $this->update();
+        }
+        return $this;
+    }
+
+    public function verifyEmail()
+    {
+        if ($this->pending_email) {
+            $existing = (new self($this->db))->getByEmail($this->pending_email);
+            if ($existing->id && (int) $existing->id !== (int) $this->id) {
+                throw new \DomainException('Cette adresse email est deja utilisee.', 409);
+            }
+            $this->email = $this->pending_email;
+            $this->pending_email = null;
+        }
+        $this->email_verifie = 1;
+        $this->email_verified_at = gmdate('Y-m-d H:i:s');
+        return $this->update();
+    }
 }

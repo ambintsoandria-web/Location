@@ -3,6 +3,8 @@
 namespace app\controllers;
 
 use App\Model\User;
+use App\Model\AuthToken;
+use app\utils\LocalMailbox;
 use Flight;
 use PDOException;
 
@@ -39,6 +41,7 @@ class AuthController
             page('register', ['title' => 'Créer un compte', 'error' => 'Cette adresse email est déjà utilisée.'], 422);
             return;
         }
+        $this->sendVerification($user);
         flash('Votre compte est créé. Vous pouvez vous connecter.');
         redirect_to('/login');
     }
@@ -138,6 +141,7 @@ class AuthController
             return;
         }
 
+        $previousEmail = $user->pending_email ?: $user->email;
         try {
             $user->updateProfile($nom, $prenom, $email, $telephone, $newPassword !== '' ? $newPassword : null);
         } catch (PDOException $error) {
@@ -152,6 +156,9 @@ class AuthController
             return;
         }
 
+        if (($user->pending_email ?: $user->email) !== $previousEmail) {
+            $this->sendVerification($user);
+        }
         $_SESSION['prenom'] = $user->prenom;
         flash('Votre profil a été mis à jour.');
         redirect_to('/profil');
@@ -196,5 +203,63 @@ class AuthController
             }
         }
         return $error;
+    }
+
+
+
+    private function sendVerification($user)
+    {
+        $token = (new AuthToken(Flight::db()))->createVerification($user);
+        $link = base_url('/verify-email?token=' . $token);
+        (new LocalMailbox())->save($user, $link);
+    }
+
+    public function verificationMailbox()
+    {
+        $user = $this->authenticatedUser();
+        $mail = (new LocalMailbox())->read($user->id);
+        page('verification-email', ['title' => 'Vérification email', 'user' => $user, 'mail' => $mail]);
+    }
+
+    public function verifyEmail()
+    {
+        try {
+            $user = (new AuthToken(Flight::db()))->verifyEmail(query_input('token'));
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '23000') {
+                throw $error;
+            }
+            stop_request(409, 'Cette adresse email est déjà utilisée.');
+        }
+        flash('Votre adresse email est maintenant vérifiée.');
+        redirect_to(!empty($_SESSION['user_id']) ? '/profil' : '/login');
+    }
+
+    public function resendVerification()
+    {
+        $user = $this->authenticatedUser();
+        if (!$user->email_verifie || $user->pending_email) {
+            $this->sendVerification($user);
+            flash('Un nouveau lien est disponible dans votre boîte locale.');
+        }
+        redirect_to('/verification-email');
+    }
+
+    public function requestEmailChange()
+    {
+        $user = $this->authenticatedUser();
+        $email = strtolower(input('nouvel_email'));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            stop_request(422, 'Adresse email invalide.');
+        }
+        $existing = (new User(Flight::db()))->getByEmail($email);
+        if ($existing->id && (int) $existing->id !== (int) $user->id) {
+            stop_request(422, 'Cette adresse email est déjà utilisée.');
+        }
+        $user->requestEmailChange($email);
+        $this->sendVerification($user);
+        redirect_to('/verification-email');
     }
 }

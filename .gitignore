@@ -1,4 +1,5 @@
 vendor/
+storage/mails/
 database/*.bak
 .vscode/
 app/config/config.php

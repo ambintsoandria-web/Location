@@ -55,6 +55,11 @@ class ClientController
 
     public function requestVisite($id)
     {
+        if (empty($_SESSION['user']['email_verified_at'])) {
+            flash('Veuillez vérifier votre adresse e-mail avant de demander une visite.', 'error');
+            redirect_to('/profil');
+            return;
+        }
         $bien = (new Bien(Flight::db()))->getDisponible($id);
         if (!$bien->id) {
             stop_request(404, 'Ce bien n’est plus disponible.');

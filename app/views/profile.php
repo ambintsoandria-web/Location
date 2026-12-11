@@ -26,6 +26,20 @@
         </a>
     <?php endif; ?>
 </div>
+<?php if ($isOwner): ?>
+    <section class="card form-section">
+        <h2>Vérification de l’adresse email</h2>
+        <p><span class="badge <?= $profile->email_verifie ? 'actif' : 'en_attente' ?>"><?= $profile->email_verifie ? 'Adresse vérifiée' : 'Adresse non vérifiée' ?></span></p>
+        <?php if ($profile->pending_email): ?><p>Nouvelle adresse en attente : <strong><?= e($profile->pending_email) ?></strong>. Votre ancienne adresse reste active jusqu’à la confirmation.</p><?php endif; ?>
+        <?php if (!$profile->email_verifie || $profile->pending_email): ?>
+            <a class="button" href="<?= e(base_url('/verification-email')) ?>">Ouvrir ma boîte email locale</a>
+            <form method="post" action="<?= e(base_url('/resend-verification')) ?>">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <button class="button button-light" type="submit">Renvoyer le lien</button>
+            </form>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
 <section class="card form-section">
     <h2>Coordonnées</h2>
     <div class="form-grid">

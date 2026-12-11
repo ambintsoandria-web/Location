@@ -84,6 +84,7 @@ foreach (['agent', 'autre-agent', 'admin', 'autre-client'] as $name) {
     $user->prenom = $name;
     $user->email = $name . '@example.test';
     $user->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
+    $user->email_verifie = 1;
     $user->role = $name === 'admin' ? 'ADMIN' : ($name === 'autre-client' ? 'CLIENT' : 'AGENT');
     $user->insert();
     $agents[$name] = $user;
@@ -94,6 +95,8 @@ $address = stream_socket_get_name($socket, false);
 fclose($socket);
 $base = 'http://' . $address;
 putenv('LOCATION_DATABASE=' . $database);
+$mailDirectory = $directory . '/mails';
+putenv('LOCATION_MAIL_STORAGE=' . $mailDirectory);
 $process = proc_open([PHP_BINARY, '-S', $address, '-t', $root . '/public'], [
     0 => ['pipe', 'r'],
     1 => ['file', $directory . '/server.log', 'a'],
@@ -154,6 +157,18 @@ try {
     check(request('/login', $client, ['csrf' => token('/login', $client), 'email' => $user->email, 'mot_de_passe' => 'incorrect'])['status'] === 422, 'Mot de passe incorrect refusé');
     $response = login($user->email, $client);
     check($response['status'] === 303 && strpos($response['headers'], 'Location: /client') !== false, 'Connexion et redirection client');
+    $initialMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
+    check(request('/client', $client)['status'] === 303, 'Acces limite avant verification');
+    check(request('/verification-email', $client)['status'] === 200, 'Boite locale personnelle accessible');
+    check(request('/resend-verification', $client, [])['status'] === 403, 'Renvoi protege par CSRF');
+    $mailToken = token('/verification-email', $client);
+    check(request('/resend-verification', $client, ['csrf' => $mailToken])['status'] === 303, 'Renvoi du lien de verification');
+    check(request($initialMail['link'], $guest)['status'] === 400, 'Ancien lien invalide apres renvoi');
+    $mail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
+    check(request($mail['link'], $guest)['status'] === 303, 'Verification par clic sur le lien stocke');
+    $verifiedUser = (new App\Model\User($db))->getById($user->id);
+    check((int) $verifiedUser->email_verifie === 1 && $verifiedUser->email_verified_at, 'Statut et date de verification enregistres');
+    check(request($mail['link'], $guest)['status'] === 400, 'Lien utilisable une seule fois');
     $response = request('/client', $client);
     check($response['status'] === 200 && strpos($response['body'], '&lt;script&gt;test&lt;/script&gt;') !== false, 'Dashboard client et échappement HTML');
     check(request('/agent', $client)['status'] === 403, 'Rôle client limité');
@@ -534,6 +549,25 @@ try {
         );
     }
 
+    login('client@example.test', $client);
+    $changeToken = token('/profil', $client);
+    check(request('/profile/change-email', $client, ['csrf' => $changeToken, 'nouvel_email' => 'nouvelle@example.test'])['status'] === 303, 'Nouvelle adresse mise en attente');
+    $waitingUser = (new App\Model\User($db))->getById($user->id);
+    check($waitingUser->email === 'client@example.test' && $waitingUser->pending_email === 'nouvelle@example.test', 'Ancienne adresse conservee avant confirmation');
+    check((new App\Model\User($db))->login('client@example.test', $password) !== null, 'Ancienne adresse utilisable pour se connecter');
+    $pendingMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
+    check($pendingMail['email'] === 'nouvelle@example.test', 'Message destine a la nouvelle adresse');
+    request('/profile/change-email', $client, ['csrf' => $changeToken, 'nouvel_email' => 'finale@example.test']);
+    check(request($pendingMail['link'], $guest)['status'] === 400, 'Lien de changement remplace refuse');
+    $finalMail = json_decode(file_get_contents($mailDirectory . '/' . $user->id . '.json'), true);
+    check(request($finalMail['link'], $guest)['status'] === 303, 'Confirmation de la nouvelle adresse');
+    $changedUser = (new App\Model\User($db))->getById($user->id);
+    check($changedUser->email === 'finale@example.test' && $changedUser->pending_email === null && (int) $changedUser->email_verifie === 1, 'Remplacement uniquement apres confirmation');
+    $expiredToken = (new App\Model\AuthToken($db))->createVerification($changedUser);
+    $record = (new App\Model\AuthToken($db))->eq('token_hash', hash('sha256', $expiredToken))->find();
+    $record->expires_at = '2000-01-01 00:00:00';
+    $record->update();
+    check(request('/verify-email?token=' . $expiredToken, $guest)['status'] === 400, 'Lien expire refuse');
     $checksPassed = true;
     echo PHP_EOL . 'Parcours complet validé sur une base temporaire.' . PHP_EOL;
 } finally {
@@ -549,6 +583,9 @@ try {
         }
     }
     putenv('LOCATION_DATABASE');
+    putenv('LOCATION_MAIL_STORAGE');
+    foreach (glob($mailDirectory . '/*') as $mailFile) { unlink($mailFile); }
+    if (is_dir($mailDirectory)) { rmdir($mailDirectory); }
     foreach (glob($directory . '/*') as $file) {
         @unlink($file);
     }

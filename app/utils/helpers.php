@@ -18,6 +18,25 @@ function page($view, $data = [], $status = 200)
     Flight::render('layout', $data);
 }
 
+function simulerEnvoiEmail(string $destinataire, string $sujet, string $message): void
+{
+    $dossier = __DIR__ . '/../../storage';
+    if (!is_dir($dossier)) {
+        mkdir($dossier, 0777, true);
+    }
+
+    $ligne = sprintf(
+        "[%s] DESTINATAIRE: %s | OBJET: %s\n%s\n%s\n",
+        date('Y-m-d H:i:s'),
+        $destinataire,
+        $sujet,
+        $message,
+        str_repeat('=', 60)
+    );
+
+    file_put_contents($dossier . '/mails.log', $ligne, FILE_APPEND);
+}
+
 function redirect_to($path)
 {
     Flight::response()->clearBody()->status(303)->header('Location', base_url($path))->send();
