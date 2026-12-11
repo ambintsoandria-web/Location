@@ -36,6 +36,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('/admin', function (Router $router) {
 		$router->get('', [AgentController::class, 'dashboard']);
 		$router->get('/biens', [AgentController::class, 'biens']);
+		$router->post('/biens/@id:[0-9]+/delete', [AdminController::class, 'deleteBien']);
 		$router->get('/visites', [AgentController::class, 'visites']);
 		$router->get('/contrats', [AgentController::class, 'contrats']);
 		$router->get('/loyers', [AgentController::class, 'loyers']);

@@ -254,6 +254,29 @@ class Bien extends ActiveRecord
         return $this->update();
     }
 
+    public function supprimerDefinitivement($adminId)
+    {
+        $this->db->beginTransaction();
+        try {
+            $contrat = (new Contrat($this->db))->eq('bien_id', $this->id)->find();
+            if ($this->statut === 'LOUE' || $contrat->id) {
+                throw new \DomainException('Ce bien est loué ou possède des contrats. Vous pouvez seulement l’archiver.', 409);
+            }
+            $id = $this->id;
+            $this->delete();
+            $log = new AuditLog($this->db);
+            $log->user_id = $adminId;
+            $log->action = 'SUPPRESSION_BIEN';
+            $log->table_cible = 'biens';
+            $log->enregistrement_id = $id;
+            $log->insert();
+            $this->db->commit();
+        } catch (\Throwable $error) {
+            $this->db->rollBack();
+            throw $error;
+        }
+    }
+
     public function getQuartiers()
     {
         $statement = $this->db->query("SELECT DISTINCT quartier

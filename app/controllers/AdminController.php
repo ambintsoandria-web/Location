@@ -35,11 +35,24 @@ class AdminController
             'totalRetard' => (new PaiementLoyer($db))->getTotalRetard(),
         ]);
     }
-
-    public function biens()
+    public function deleteBien($id)
     {
-
+        if (($_SESSION['role'] ?? '') !== 'ADMIN') {
+            stop_request(403, 'Accès non autorisé.');
+        }
+        $bien = (new Bien(Flight::db()))->getById($id);
+        if (!$bien->id) {
+            stop_request(404, 'Bien introuvable.');
+        }
+        try {
+            $bien->supprimerDefinitivement($_SESSION['user_id']);
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        }
+        flash('Le bien a été supprimé définitivement.');
+        redirect_to('/admin/biens');
     }
+
     public function listUsers()
     {
         $model = new User(Flight::db());

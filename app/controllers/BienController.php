@@ -25,8 +25,11 @@ class BienController
         page('biens/index', [
             'title' => 'Trouvez votre prochain chez-vous',
             'results' => $results,
-            'recherche' => $recherche, 'tri' => $tri, 'total' => $total,
-            'pages' => $pages, 'pageNumber' => $pageNumber,
+            'recherche' => $recherche,
+            'tri' => $tri,
+            'total' => $total,
+            'pages' => $pages,
+            'pageNumber' => $pageNumber,
             'types' => $types,
             'quartiers' => $quartiers,
             'quartier' => $quartier,
@@ -48,11 +51,13 @@ class BienController
         }
         $photos = (new BienPhoto(Flight::db()))->getByBienIdList($bien->id);
         $isOwner = $canManage && (int) $bien->agent_id === (int) $_SESSION['user_id'];
+        $isAdmin = $_SESSION['role'] === 'ADMIN';
         page('biens/show', [
             'title' => $bien->titre,
             'bien' => $bien,
             'photos' => $photos,
             'isOwner' => $isOwner,
+            'isAdmin' => $isAdmin,
         ]);
     }
 }
