@@ -7,6 +7,19 @@
             <span class="stat-icon" aria-hidden="true">⌂</span>
         </div>
         <div class="card stat-card">
+            <span class="stat-label">
+                <?= 'Visites du jour' ?>
+            </span>
+            <strong>
+                <?= $totalVisiteJour ?>
+            </strong>
+            <small>
+                <?= 'Toutes les visites du jour' ?>
+            </small>
+            <span class="stat-icon" aria-hidden="true">⌂</span>
+        </div>
+
+        <div class="card stat-card">
             <span class="stat-label">Visites à confirmer</span>
             <strong><?= e($pending) ?></strong>
             <small>De nouvelles rencontres</small>
