@@ -5,7 +5,6 @@ namespace app\controllers;
 use App\Model\AuditLog;
 use App\Model\AuthToken;
 use App\Model\User;
-use App\Model\AuthToken;
 use app\utils\LocalMailbox;
 use flight\ActiveRecord;
 use Flight;
@@ -284,11 +283,11 @@ class AuthController
     public function reinitPassword()
     {
         $email = strtolower(input('email'));
-        if (new AuthToken(Flight::db())->isThereTokenRecent($email)) {
+        if ((new AuthToken(Flight::db()))->isThereTokenRecent($email)) {
             page('reinit-password', ['title' => 'Réinitialisation de mot de passe', 'error' => 'Vous avez déjà demandé un lien récemment, patientez une minute.']);
             return;
         }
-        $token = new AuthToken(Flight::db())->creerTokenPourReinitMotDePasse($email);
+        $token = (new AuthToken(Flight::db()))->creerTokenPourReinitMotDePasse($email);
         send_email($email, "http://localhost:8000/reinit-password-link?token=$token");
         page('reinit-password', ['title' => 'Réinitialisation de mot de passe', 'success' => 'Lien envoyé, consultez votre boîte email.', 'envoye' => true]);
     }
@@ -297,7 +296,7 @@ class AuthController
     {
         $token = query_input('token');
         try {
-            $auth_token = new AuthToken(Flight::db())->utiliserToken($token);
+            $auth_token = (new AuthToken(Flight::db()))->utiliserToken($token);
             page('reinit-password-link', ['title' => 'Réinitialisation de mot de passe', 'user_id' => $auth_token->user_id]);
         }
         catch (\DomainException $error) {

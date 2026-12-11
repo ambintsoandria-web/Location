@@ -76,7 +76,7 @@ class AuthToken extends ActiveRecord
         $token = bin2hex(random_bytes(32)); // envoyé par email
         $token_hash = hash('sha256', $token); // enregistré dans la base de données
 
-        $user = new User($this->db)->getByEmail($email);
+        $user = (new User($this->db))->getByEmail($email);
         if (!empty($user->data)) {
             $this->user_id = $user->id;
             $this->token_hash = $token_hash;
@@ -105,7 +105,7 @@ class AuthToken extends ActiveRecord
     public function isThereTokenRecent($email)
     {
         $date_recent = date('Y-m-d H:i:s', time() - 60); // il y a 1 minute
-        $user = new User($this->db)->getByEmail($email);
+        $user = (new User($this->db))->getByEmail($email);
         if (!empty($user->data)) {
             return !empty($this->gt("created_at", $date_recent)->eq("user_id", $user->id)->find()->data);
         }
