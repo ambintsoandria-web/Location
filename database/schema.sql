@@ -173,6 +173,16 @@ CREATE TABLE audit_logs (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
+CREATE TABLE user_preference (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER UNIQUE,
+    langue TEXT NOT NULL DEFAULT 'fr'
+        CHECK (langue IN ('fr','mg','en')),
+    notification INTEGER NOT NULL DEFAULT 1
+        CHECK (notification IN (0,1)),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 CREATE INDEX idx_biens_recherche     ON biens(statut, quartier, type_bien);
 CREATE INDEX idx_visites_bien        ON visites(bien_id, statut);
 CREATE INDEX idx_contrats_locataire  ON contrats(locataire_id, statut);

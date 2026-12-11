@@ -150,7 +150,7 @@ class User extends ActiveRecord
         $this->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
         $this->role = 'CLIENT';
         $this->email_verifie = 0;
-        return $this->insert();
+        return $this->insertWithDefaultPreference();
     }
 
     public function createUser($nom, $prenom, $email, $telephone, $password, $role)
@@ -162,7 +162,30 @@ class User extends ActiveRecord
         $this->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
         $this->role = $role;
         $this->email_verifie = 0;
-        return $this->insert();
+        return $this->insertWithDefaultPreference();
+    }
+
+    private function insertWithDefaultPreference()
+    {
+        $ownsTransaction = !$this->db->inTransaction();
+        if ($ownsTransaction) {
+            $this->db->beginTransaction();
+        }
+
+        try {
+            $this->insert();
+            (new UserPreference($this->db))->createDefaultForUser($this->id);
+
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
+            return $this;
+        } catch (\Throwable $error) {
+            if ($ownsTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function login($email, $password)
@@ -189,7 +212,7 @@ class User extends ActiveRecord
         $this->role = $role;
         $this->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
         $this->email_verifie = 0;
-        return $this->insert();
+        return $this->insertWithDefaultPreference();
     }
 
     public function changePassword($password)

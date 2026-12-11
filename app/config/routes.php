@@ -32,6 +32,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/profil', [AuthController::class, 'profile'])->addMiddleware(AuthMiddleware::class);
 	$router->get('/profil/modifier', [AuthController::class, 'profileForm'])->addMiddleware(AuthMiddleware::class);
 	$router->post('/profil/modifier', [AuthController::class, 'updateProfile'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
+	$router->post('/profil/preferences', [AuthController::class, 'updatePreferences'])->addMiddleware([AuthMiddleware::class, CsrfMiddleware::class]);
 
 	// Email
 	$router->get('/verify-email', [AuthController::class, 'verifyEmail']);

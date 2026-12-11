@@ -68,3 +68,45 @@
         </button>
     </div>
 </form>
+
+<form method="post" action="<?= e(base_url('/profil/preferences')) ?>" class="form-page">
+    <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+    <section class="card form-section">
+        <h2>Préférences</h2>
+        <p class="muted">
+            Choisissez la langue de l’application et gérez la réception des notifications.
+        </p>
+        <?php if (!empty($preferencesError)): ?>
+            <div class="alert alert-error" role="alert">
+                <?= e($preferencesError) ?>
+            </div>
+        <?php endif; ?>
+        <div class="form-grid">
+            <label for="langue">
+                Langue
+                <?php $selectedLangue = input('langue', $preferences->langue); ?>
+                <select id="langue" name="langue" required>
+                    <option value="fr" <?= $selectedLangue === 'fr' ? 'selected' : '' ?>>Français</option>
+                    <option value="mg" <?= $selectedLangue === 'mg' ? 'selected' : '' ?>>Malagasy</option>
+                    <option value="en" <?= $selectedLangue === 'en' ? 'selected' : '' ?>>English</option>
+                </select>
+            </label>
+            <div></div>
+            <div>
+                <input type="hidden" name="notification" value="0">
+                <label class="checkbox-label" for="notification">
+                    <input id="notification" type="checkbox" name="notification" value="1"
+                        <?= input('notification', (string) $preferences->notification) === '1' ? 'checked' : '' ?>>
+                    Activer les notifications
+                </label>
+            </div>
+        </div>
+    </section>
+    <div class="form-actions">
+        <a class="button button-light" href="<?= e(base_url('/profil')) ?>">Annuler</a>
+        <button class="button" type="submit">
+            Enregistrer les préférences
+            <span aria-hidden="true">↗</span>
+        </button>
+    </div>
+</form>

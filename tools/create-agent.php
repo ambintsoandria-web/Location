@@ -9,6 +9,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/models/User.php';
+require __DIR__ . '/../app/models/UserPreference.php';
 
 $ds = DIRECTORY_SEPARATOR;
 $app = Flight::app();
@@ -44,13 +45,6 @@ if ($existing->id) {
     exit("Cette adresse email est déjà utilisée.\n");
 }
 
-$user = new User($db);
-$user->prenom = $prenom;
-$user->nom = $nom;
-$user->email = $email;
-$user->mot_de_passe = password_hash($password, PASSWORD_DEFAULT);
-$user->role = $role;
-$user->email_verifie = 0;
-$user->insert();
+(new User($db))->createUser($nom, $prenom, $email, '', $password, $role);
 
 echo "Compte créé. Connectez-vous avec cet email sur /login.\n";

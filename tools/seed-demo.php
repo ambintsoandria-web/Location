@@ -10,6 +10,7 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../app/models/User.php';
+require __DIR__ . '/../app/models/UserPreference.php';
 require __DIR__ . '/../app/models/Bien.php';
 
 $ds = DIRECTORY_SEPARATOR;

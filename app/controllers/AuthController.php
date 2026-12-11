@@ -5,6 +5,7 @@ namespace app\controllers;
 use App\Model\AuditLog;
 use App\Model\AuthToken;
 use App\Model\User;
+use App\Model\UserPreference;
 use app\utils\LocalMailbox;
 use flight\ActiveRecord;
 use Flight;
@@ -108,12 +109,47 @@ class AuthController
     public function profileForm()
     {
         $user = $this->authenticatedUser();
-        page('profile-edit', ['title' => 'Modifier mon profil', 'error' => '', 'user' => $user]);
+        page('profile-edit', [
+            'title' => 'Modifier mon profil',
+            'error' => '',
+            'preferencesError' => '',
+            'user' => $user,
+            'preferences' => $this->preferencesForUser($user->id),
+        ]);
+    }
+
+    public function updatePreferences()
+    {
+        $user = $this->authenticatedUser();
+        $langue = input('langue');
+        $notification = input('notification');
+        $preferences = $this->preferencesForUser($user->id);
+
+        if (!in_array($langue, ['fr', 'mg', 'en'], true) || !in_array($notification, ['0', '1'], true)) {
+            page('profile-edit', [
+                'title' => 'Modifier mon profil',
+                'error' => '',
+                'preferencesError' => 'Choisissez une langue et une préférence de notification valides.',
+                'user' => $user,
+                'preferences' => $preferences,
+            ], 422);
+            return;
+        }
+
+        (new UserPreference(Flight::db()))->savePreferences(
+            $user->id,
+            $langue,
+            $notification === '1'
+        );
+
+        flash('Vos préférences ont été mises à jour.');
+        redirect_to('/profil/modifier');
     }
 
     public function updateProfile()
     {
         $user = $this->authenticatedUser();
+        $preferences = $this->preferencesForUser($user->id);
         $nom = input('nom');
         $prenom = input('prenom');
         $email = strtolower(input('email'));
@@ -142,7 +178,13 @@ class AuthController
         }
 
         if ($error !== '') {
-            page('profile-edit', ['title' => 'Modifier mon profil', 'error' => $error, 'user' => $user], 422);
+            page('profile-edit', [
+                'title' => 'Modifier mon profil',
+                'error' => $error,
+                'preferencesError' => '',
+                'user' => $user,
+                'preferences' => $preferences,
+            ], 422);
             return;
         }
 
@@ -156,7 +198,9 @@ class AuthController
             page('profile-edit', [
                 'title' => 'Modifier mon profil',
                 'error' => 'Cette adresse email est déjà utilisée.',
+                'preferencesError' => '',
                 'user' => $user,
+                'preferences' => $preferences,
             ], 422);
             return;
         }
@@ -191,6 +235,15 @@ class AuthController
             stop_request(404, 'Utilisateur introuvable.');
         }
         return $user;
+    }
+
+    private function preferencesForUser($userId)
+    {
+        $preferences = (new UserPreference(Flight::db()))->getByUserId($userId);
+        if (!$preferences || !$preferences->id) {
+            return (object) ['langue' => 'fr', 'notification' => 1];
+        }
+        return $preferences;
     }
 
     private function validateRegistration($nom, $prenom, $email, $password)
