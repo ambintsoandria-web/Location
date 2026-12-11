@@ -166,7 +166,7 @@ class Contrat extends ActiveRecord
             $loyer = new PaiementLoyer($db);
             $loyer->createLoyer($contrat->id, $contrat->loyer_fixe, $contrat->jour_echeance);
 
-            $visite->markEffectuee();
+            $visite->markEffectuee($agentId);
             $db->commit();
         } catch (\Throwable $error) {
             if ($db->inTransaction()) {

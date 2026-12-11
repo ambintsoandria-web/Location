@@ -51,6 +51,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/biens', [AgentController::class, 'biens']);
 		$router->post('/biens/@id:[0-9]+/delete', [AdminController::class, 'deleteBien']);
 		$router->get('/visites', [AgentController::class, 'visites']);
+		$router->get('/visites/@id:[0-9]+', [AgentController::class, 'visiteDetails']);
 		$router->get('/contrats', [AgentController::class, 'contrats']);
 		$router->get('/loyers', [AgentController::class, 'loyers']);
 		$router->get('/users', [AdminController::class, 'listUsers']);
@@ -64,6 +65,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('', [AgentController::class, 'dashboard']);
 		$router->get('/biens', [AgentController::class, 'biens']);
 		$router->get('/visites', [AgentController::class, 'visites']);
+		$router->get('/visites/@id:[0-9]+', [AgentController::class, 'visiteDetails']);
 		$router->get('/contrats', [AgentController::class, 'contrats']);
 		$router->get('/loyers', [AgentController::class, 'loyers']);
 		$router->get('/incidents', [AgentController::class, 'incidents']);
@@ -84,6 +86,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('', [ClientController::class, 'dashboard']);
 		$router->get('/logement', [ClientController::class, 'logement']);
 		$router->get('/visites', [ClientController::class, 'visites']);
+		$router->get('/visites/@id:[0-9]+', [ClientController::class, 'visiteDetails']);
 		$router->get('/loyers', [ClientController::class, 'loyers']);
 		$router->get('/incidents', [ClientController::class, 'incidents']);
 		$router->post('/biens/@id:[0-9]+/visites', [ClientController::class, 'requestVisite']);

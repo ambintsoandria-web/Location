@@ -186,9 +186,9 @@
                         
                         <tr>
                             <td>
-                                <strong>
-                                    <?= e($visite->bien_titre) ?>
-                                </strong>
+                                <a href="<?= e(base_url('/client/visites/' . $visite->id)) ?>">
+                                    <strong><?= e($visite->bien_titre) ?></strong>
+                                </a>
                                 <small>
                                     <?= e($visite->bien_quartier) ?>
                                 </small>

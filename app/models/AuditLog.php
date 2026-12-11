@@ -66,24 +66,56 @@ class AuditLog extends ActiveRecord
         return (int) $statement->fetchColumn();
     }
 
-    public function getPage($action, $userId, $date, $page)
+    public function getLogs($action, $userId, $date, $page)
     {
-        $filters = $this->filters($action, $userId, $date);
-        $offset = (max(1, (int) $page) - 1) * 10;
-        $sql = 'SELECT a.id, a.action, a.user_id, a.table_cible, a.enregistrement_id, a.created_at,
-            u.prenom, u.nom FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id';
-        $statement = $this->db->prepare($sql . $filters['sql'] . ' ORDER BY a.id DESC LIMIT 10 OFFSET ' . $offset);
-        $statement->execute($filters['params']);
-        return $statement->fetchAll(\PDO::FETCH_OBJ);
+        $where = " WHERE 1=1";
+        $params = [];
+
+        if ($action !== '') {
+            $where .= " AND a.action = ?";
+            $params[] = $action;
+        }
+        if ($userId !== '') {
+            $where .= " AND a.user_id = ?";
+            $params[] = $userId;
+        }
+        if ($date !== '') {
+            $where .= " AND DATE(a.created_at) = ?";
+            $params[] = $date;
+        }
+
+        $stmtTotal = $this->db->prepare("SELECT COUNT(*) FROM audit_logs a" . $where);
+        $stmtTotal->execute($params);
+        $total = (int) $stmtTotal->fetchColumn();
+
+        $pages = max(1, (int) ceil($total / 10));
+        $pageNumber = min($pages, max(1, (int) $page));
+        $offset = ($pageNumber - 1) * 10;
+
+        $sql = "SELECT a.*, u.prenom, u.nom 
+            FROM audit_logs a 
+            LEFT JOIN users u ON u.id = a.user_id 
+            $where 
+            ORDER BY a.id DESC LIMIT 10 OFFSET $offset";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return [
+            'logs' => $stmt->fetchAll(\PDO::FETCH_OBJ),
+            'total' => $total,
+            'pages' => $pages,
+            'pageNumber' => $pageNumber,
+        ];
     }
 
     public function getActions()
     {
-        return $this->db->query('SELECT DISTINCT action FROM audit_logs ORDER BY action')->fetchAll(\PDO::FETCH_COLUMN);
+        return $this->db->query("SELECT DISTINCT action FROM audit_logs ORDER BY action")->fetchAll(\PDO::FETCH_COLUMN);
     }
 
     public function getUsers()
     {
-        return $this->db->query('SELECT DISTINCT u.id, u.prenom, u.nom FROM users u JOIN audit_logs a ON a.user_id = u.id ORDER BY u.nom, u.prenom')->fetchAll(\PDO::FETCH_OBJ);
+        return $this->db->query("SELECT id, prenom, nom FROM users ORDER BY nom")->fetchAll(\PDO::FETCH_OBJ);
     }
 }

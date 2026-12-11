@@ -7,6 +7,7 @@ use App\Model\Visite;
 use App\Model\Contrat;
 use App\Model\PaiementLoyer;
 use App\Model\Incident;
+use App\Model\HistoriqueStatutVisite;
 use Flight;
 
 class ClientController
@@ -19,6 +20,23 @@ class ClientController
     public function visites()
     {
         $this->dashboard('visites');
+    }
+
+    public function visiteDetails($id)
+    {
+        $db = Flight::db();
+        $visite = (new Visite($db))->getDetailsById($id);
+        if (!$visite || (int) $visite->client_id !== (int) $_SESSION['user_id']) {
+            stop_request(404, 'Visite introuvable.');
+        }
+
+        page('visites/detail', [
+            'title' => 'Détail de la visite',
+            'visite' => $visite,
+            'historique' => (new HistoriqueStatutVisite($db))->getByVisiteId($id),
+            'isClient' => true,
+            'backUrl' => '/client/visites',
+        ]);
     }
 
     public function loyers()
