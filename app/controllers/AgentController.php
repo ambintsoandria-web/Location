@@ -346,6 +346,23 @@ class AgentController
         flash('La visite est confirmée.');
         redirect_to('/agent/visites');
     }
+    public function refuserVisite($id)
+    {
+        $visite = (new Visite(Flight::db()))->getById($id);
+        if (!$visite->id) {
+            stop_request(404, 'Visite introuvable.');
+        }
+        $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $visite->bien_id);
+        if (!$bien->id) {
+            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+        }
+        if ($visite->statut !== 'EN_ATTENTE' || $bien->statut !== 'DISPONIBLE') {
+            stop_request(409, 'Cette visite ne peut plus être confirmée.');
+        }
+        $visite->markRefused();
+        flash('La visite est confirmée.');
+        redirect_to('/agent/visites');
+    }
 
     private function visiteForContrat($id)
     {
@@ -495,11 +512,13 @@ class AgentController
         if ($uploads === null) {
             return ['files' => [], 'error' => ''];
         }
-        if (!is_array($uploads)
+        if (
+            !is_array($uploads)
             || !isset($uploads['error'], $uploads['tmp_name'], $uploads['size'])
             || !is_array($uploads['error'])
             || !is_array($uploads['tmp_name'])
-            || !is_array($uploads['size'])) {
+            || !is_array($uploads['size'])
+        ) {
             return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
         }
 
