@@ -46,11 +46,6 @@ class Visite extends ActiveRecord
     {
         (new HistoriqueStatutVisite($this->db))->saveStatutUpdate($this->id, $utilisateur_id, 'CONFIRMEE');
     }
-    public function markRefused()
-    {
-        $this->statut = 'ANNULEE';
-        $this->update();
-    }
 
     public function markRefused($utilisateur_id)
     {
