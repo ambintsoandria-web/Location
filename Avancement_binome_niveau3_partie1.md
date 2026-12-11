@@ -116,16 +116,18 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 2 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU 2 |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU 2 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+|  | EN_ATTENTE | client |
+| EN_ATTENTE | CONFIRMEE, ANNULEE | agent |
+| CONFIRMEE | EFFECTUEE | agent |
 
 ---
 

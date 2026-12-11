@@ -8,6 +8,7 @@ use App\Model\Visite;
 use App\Model\Contrat;
 use App\Model\PaiementLoyer;
 use App\Model\Incident;
+use App\Model\HistoriqueStatutVisite;
 use App\Model\User;
 use Flight;
 use App\Model\TypeBien;
@@ -25,6 +26,29 @@ class AgentController
     public function visites()
     {
         $this->dashboard('visites');
+    }
+
+    public function visiteDetails($id)
+    {
+        $db = Flight::db();
+        $visite = (new Visite($db))->getDetailsById($id);
+        if (!$visite) {
+            stop_request(404, 'Visite introuvable.');
+        }
+
+        $isAdmin = ($_SESSION['role'] ?? '') === 'ADMIN';
+        if (!$isAdmin && (int) $visite->agent_id !== (int) $_SESSION['user_id']) {
+            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+        }
+
+        $basePath = $isAdmin ? '/admin' : '/agent';
+        page('visites/detail', [
+            'title' => 'Détail de la visite',
+            'visite' => $visite,
+            'historique' => (new HistoriqueStatutVisite($db))->getByVisiteId($id),
+            'isClient' => false,
+            'backUrl' => $basePath . '/visites',
+        ]);
     }
 
     public function contrats()
@@ -343,7 +367,25 @@ class AgentController
         if ($visite->statut !== 'EN_ATTENTE' || $bien->statut !== 'DISPONIBLE') {
             stop_request(409, 'Cette visite ne peut plus être confirmée.');
         }
-        $visite->markConfirmee();
+        $visite->markConfirmee($_SESSION['user_id']);
+        flash('La visite est confirmée.');
+        redirect_to('/agent/visites');
+    }
+
+    public function refuserVisite($id)
+    {
+        $visite = (new Visite(Flight::db()))->getById($id);
+        if (!$visite->id) {
+            stop_request(404, 'Visite introuvable.');
+        }
+        $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $visite->bien_id);
+        if (!$bien->id) {
+            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+        }
+        if ($visite->statut !== 'EN_ATTENTE' || $bien->statut !== 'DISPONIBLE') {
+            stop_request(409, 'Cette visite ne peut plus être confirmée.');
+        }
+        $visite->markRefused($_SESSION['user_id']);
         flash('La visite est confirmée.');
         redirect_to('/agent/visites');
     }
