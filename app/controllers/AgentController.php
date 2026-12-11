@@ -499,7 +499,8 @@ class AgentController
             || !isset($uploads['error'], $uploads['tmp_name'], $uploads['size'])
             || !is_array($uploads['error'])
             || !is_array($uploads['tmp_name'])
-            || !is_array($uploads['size'])) {
+            || !is_array($uploads['size'])
+) {
             return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
         }
 

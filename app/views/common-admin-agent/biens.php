@@ -28,7 +28,8 @@
                             <th>Type / surface</th>
                             <th>Loyer mensuel</th>
                             <th>Statut</th>
-                            <?php if ($isAdmin): ?><th>Agent responsable</th><?php endif; ?>
+                            <?php if ($isAdmin): ?>
+                                <th>Agent responsable</th><?php endif; ?>
                             <th><?= $isAdmin ? 'Détail' : 'Actions' ?></th>
                         </tr>
                     </thead>
@@ -45,7 +46,8 @@
                                 </td>
                                 <td class="nowrap"><?= e(money($bien->loyer_mensuel)) ?></td>
                                 <td>
-                                    <span class="badge <?= e(strtolower($bien->statut)) ?>"><?= e(status_label($bien->statut)) ?></span>
+                                    <span
+                                        class="badge <?= e(strtolower($bien->statut)) ?>"><?= e(status_label($bien->statut)) ?></span>
                                     <?php if ($isAdmin && $bien->deleted_at !== null): ?>
                                         <small class="muted">Archivé le <?= e(display_date($bien->deleted_at)) ?></small>
                                     <?php endif; ?>
@@ -63,9 +65,11 @@
                                     <td>
                                         <div class="row-actions">
                                             <a class="text-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>">Voir ↗</a>
-                                            <a class="text-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">Modifier</a>
+                                            <a class="text-link"
+                                                href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">Modifier</a>
                                             <?php if ($bien->statut !== 'LOUE'): ?>
-                                                <a class="text-link archive-link" href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
+                                                <a class="text-link archive-link"
+                                                    href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
                                             <?php endif; ?>
                                         </div>
                                     </td>
