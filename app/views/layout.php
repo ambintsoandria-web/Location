@@ -13,6 +13,7 @@ if ($role === 'ADMIN') {
         '/admin/loyers' => 'nav.all_rents',
         '/admin/users' => 'nav.users',
         '/admin/journal' => 'nav.journal',
+        '/admin/corbeille' => 'nav.trash',
     ];
 } elseif ($role === 'AGENT') {
     $links = [
@@ -43,6 +44,7 @@ if ($role === 'ADMIN') {
     <link rel="stylesheet" href="<?= e(base_url('/assets/css/style.css')) ?>">
     <script src="<?= e(base_url('/assets/js/app.js')) ?>" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
 </head>
+
 <body class="<?= $connected ? 'is-connected' : 'is-public' ?>">
     <a class="skip-link" href="#main"><?= e(traduire('common.skip_navigation')) ?></a>
     <header class="site-header">
@@ -50,7 +52,8 @@ if ($role === 'ADMIN') {
             <a class="brand" href="<?= e(base_url($connected ? dashboard_path() : '/')) ?>"             aria-label="<?= e(traduire('brand.home')) ?>">
                 <span class="brand-symbol" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none">
-                        <path d="m4 10 8-6 8 6v10H4V10Z M9 20v-7h6v7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="m4 10 8-6 8 6v10H4V10Z M9 20v-7h6v7" stroke="currentColor" stroke-width="1.6"
+                            stroke-linejoin="round" />
                     </svg>
                 </span>
                 <span>
@@ -136,4 +139,5 @@ if ($role === 'ADMIN') {
         </div>
     </footer>
 </body>
+
 </html>

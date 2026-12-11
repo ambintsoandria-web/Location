@@ -60,6 +60,9 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/users', [AdminController::class, 'createUser']);
 		$router->post('/users/@id:[0-9]+/activer', [AdminController::class, 'enableUser']);
 		$router->post('/users/@id:[0-9]+/desactiver', [AdminController::class, 'disableUser']);
+		$router->get('/corbeille', [AdminController::class, 'corbeille']);
+		$router->post('/corbeille/@type:[a-z]+/@id:[0-9]+/restore', [AdminController::class, 'restore']);
+		$router->post('/corbeille/@type:[a-z]+/@id:[0-9]+/force-delete', [AdminController::class, 'forceDelete']);
 	}, [AuthMiddleware::class, new RoleMiddleware(['ADMIN']), CsrfMiddleware::class]);
 
 	$router->group('/agent', function (Router $router) {
