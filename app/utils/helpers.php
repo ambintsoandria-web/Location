@@ -39,6 +39,10 @@ function simulerEnvoiEmail(string $destinataire, string $sujet, string $message)
 
 function redirect_to($path)
 {
+    $key = Flight::get('request_once_key');
+    if ($key) {
+        $_SESSION['requests'][$key] = $path;
+    }
     Flight::response()->clearBody()->status(303)->header('Location', base_url($path))->send();
     exit;
 }
