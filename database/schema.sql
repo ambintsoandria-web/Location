@@ -10,6 +10,8 @@ CREATE TABLE users (
     role TEXT NOT NULL DEFAULT 'CLIENT'
         CHECK (role IN ('CLIENT','AGENT','ADMIN')),
     email_verifie INTEGER NOT NULL DEFAULT 0,
+    pending_email TEXT,
+    email_verified_at TEXT,
     tentatives_connexion INTEGER NOT NULL DEFAULT 0,
     bloque_jusqua TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -20,6 +22,7 @@ CREATE TABLE auth_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     token_hash TEXT NOT NULL UNIQUE,
+    email_cible TEXT,
     type TEXT NOT NULL
         CHECK (type IN ('EMAIL_VERIFICATION','RESET_PASSWORD')),
     expires_at TEXT NOT NULL,

@@ -18,5 +18,11 @@ class AuthMiddleware
             session_regenerate_id(true);
             redirect_to('/login');
         }
+        $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $allowed = ['/verification-email', '/resend-verification', '/profile/change-email', '/profil', '/profil/modifier', '/logout'];
+        $allowed = array_map('base_url', $allowed);
+        if (!(int) $user->email_verifie && !in_array($path, $allowed, true)) {
+            redirect_to('/verification-email');
+        }
     }
 }

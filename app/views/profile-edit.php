@@ -33,7 +33,8 @@
             </label>
             <label for="email">
                 Adresse email
-                <input id="email" name="email" type="email" value="<?= e(input('email', $user->email)) ?>" required autocomplete="email">
+                <input id="email" name="email" type="email" value="<?= e(input('email', $user->pending_email ?: $user->email)) ?>" required autocomplete="email">
+                <small class="muted">Une nouvelle adresse doit être confirmée depuis la boîte locale. L’ancienne reste active jusque-là.</small>
             </label>
             <label for="telephone">
                 Téléphone
