@@ -4,23 +4,23 @@ $formAction = $isEdit ? '/agent/biens/' . $bien->id : '/agent/biens';
 $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bien->meuble) ? '1' : '';
 ?>
 <a class="back-link" href="<?= e(base_url($backPath)) ?>">
-    <?= $isEdit ? '← Retour au bien' : '← Retour au tableau de bord' ?>
+    <?= e(traduire($isEdit ? 'property_form.back_property' : 'property_form.back_dashboard')) ?>
 </a>
 <div class="section-heading">
     <div>
         <span class="eyebrow">
-            VOTRE PORTEFEUILLE
+            <?= e(traduire('property_form.portfolio')) ?>
         </span>
         <h1>
-            <?= $isEdit ? 'Modifier le bien' : 'Ajouter un bien' ?>
+            <?= e(traduire($isEdit ? 'property_form.edit_title' : 'property_form.add_title')) ?>
         </h1>
         <p class="muted">
-            <?= $isEdit ? 'Mettez à jour les informations de ce bien.' : 'Les bonnes informations font les bonnes rencontres.' ?>
+            <?= e(traduire($isEdit ? 'property_form.edit_copy' : 'property_form.add_copy')) ?>
         </p>
     </div>
     <?php if (!$isEdit): ?>
         <span class="badge disponible">
-            Publication immédiate
+            <?= e(traduire('property_form.publish_now')) ?>
         </span>
     <?php endif; ?>
 </div>
@@ -38,47 +38,45 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
             </span>
             <div>
                 <h2>
-                    Le bien en quelques mots
+                    <?= e(traduire('property_form.intro_title')) ?>
                 </h2>
                 <p class="muted">
-                    Présentez ce qui le rend unique.
+                    <?= e(traduire('property_form.intro_copy')) ?>
                 </p>
             </div>
         </div>
         <div class="form-grid">
             <label class="full-width" for="titre">
-                Titre de l’annonce
+                <?= e(traduire('property_form.ad_title')) ?>
                 <input id="titre" name="titre"
                     value="<?= e(input('titre', $bien->titre ?? '')) ?>" required
-                    placeholder="Un appartement lumineux au cœur du quartier">
+                    placeholder="<?= e(traduire('property_form.ad_placeholder')) ?>">
             </label>
             <label for="type_bien">
-                Type de
-                bien
+                <?= e(traduire('property_form.type')) ?>
                 <select id="type_bien" name="type_bien"
                     required>
                     <?php foreach ($types as $typeBien): ?>
                         <option value="<?= e($typeBien->code) ?>" <?= input('type_bien', $bien->type_bien ?? '') === $typeBien->code ? 'selected' : '' ?>>
-                            <?= e($typeBien->libelle) ?>
+                            <?= e(status_label($typeBien->code)) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
             </label>
             <label for="quartier">
-                Quartier
+                <?= e(traduire('property_form.district')) ?>
                 <input id="quartier" name="quartier"
                     value="<?= e(input('quartier', $bien->quartier ?? '')) ?>" required>
             </label>
             <label class="full-width" for="adresse">
-                Adresse
-                complète
+                <?= e(traduire('property_form.address')) ?>
                 <input id="adresse" name="adresse" value="<?= e(input('adresse', $bien->adresse ?? '')) ?>" required>
             </label>
             <label
                 class="full-width" for="description">
-                Description
+                <?= e(traduire('property_form.description')) ?>
                 <textarea id="description" name="description" rows="5"
-                    placeholder="Disposition, luminosité, équipements, proximité…"><?= e(input('description', $bien->description ?? '')) ?></textarea>
+                    placeholder="<?= e(traduire('property_form.description_placeholder')) ?>"><?= e(input('description', $bien->description ?? '')) ?></textarea>
             </label>
         </div>
     </section>
@@ -89,34 +87,32 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
             </span>
             <div>
                 <h2>
-                    Caractéristiques et loyer
+                    <?= e(traduire('property_form.features_title')) ?>
                 </h2>
                 <p class="muted">
-                    Les détails pratiques pour vos futurs locataires.
+                    <?= e(traduire('property_form.features_copy')) ?>
                 </p>
             </div>
         </div>
         <div class="form-grid">
             <label for="surface_m2">
-                Surface (m²)
+                <?= e(traduire('property_form.area')) ?>
                 <input id="surface_m2" name="surface_m2"
                     type="number" min="0.01" step="0.01" value="<?= e(input('surface_m2', (string) ($bien->surface_m2 ?? ''))) ?>" required>
             </label>
             <label
                 for="nb_pieces">
-                Nombre de pièces
+                <?= e(traduire('property_form.rooms')) ?>
                 <input id="nb_pieces" name="nb_pieces" type="number" min="1" step="1"
                     value="<?= e(input('nb_pieces', (string) ($bien->nb_pieces ?? '1'))) ?>" required>
             </label>
             <label for="loyer_mensuel">
-                Loyer mensuel
-                (Ar)
+                <?= e(traduire('property_form.monthly_rent')) ?>
                 <input id="loyer_mensuel" name="loyer_mensuel" type="number" min="0.01" step="0.01"
                     value="<?= e(input('loyer_mensuel', (string) ($bien->loyer_mensuel ?? ''))) ?>" required>
             </label>
             <label for="caution">
-                Caution demandée
-                (Ar)
+                <?= e(traduire('property_form.deposit')) ?>
                 <input id="caution" name="caution" type="number" min="0" step="0.01"
                     value="<?= e(input('caution', (string) ($bien->caution ?? '0'))) ?>" required>
             </label>
@@ -124,29 +120,29 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
                 class="checkbox-label full-width">
                 <input type="checkbox" name="meuble" value="1"
                     <?= input('meuble', $meubleDefault) === '1' ? 'checked' : '' ?>>
-                Ce bien est meublé
+                <?= e(traduire('property_form.furnished')) ?>
             </label>
         </div>
     </section>
     <section class="card form-section">
-        <div class="form-section-title"><span class="step-number">03</span><div><h2>La première impression, en images</h2><p class="muted">Ajoutez plusieurs photos depuis votre ordinateur. La première photo sert de couverture.</p></div></div>
+        <div class="form-section-title"><span class="step-number">03</span><div><h2><?= e(traduire('property_form.photos_title')) ?></h2><p class="muted"><?= e(traduire('property_form.photos_copy')) ?></p></div></div>
         <label class="upload-zone" for="photos">
-            <strong><?= $isEdit ? 'Complétez la visite en images' : 'Faites découvrir votre bien' ?></strong>
-            <span>Choisissez vos photos sur cet appareil · JPG, PNG ou WEBP · 5 Mo par photo</span>
+            <strong><?= e(traduire($isEdit ? 'property_form.photos_edit' : 'property_form.photos_add')) ?></strong>
+            <span><?= e(traduire('property_form.photos_help')) ?></span>
             <input id="photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple data-photo-input data-existing-photos="<?= e(count($photos)) ?>" aria-describedby="photo-feedback">
         </label>
-        <p id="photo-feedback" class="photo-feedback" data-photo-feedback role="status">10 photos maximum par bien. Aucun lien externe à renseigner.</p>
+        <p id="photo-feedback" class="photo-feedback" data-photo-feedback role="status"><?= e(traduire('property_form.photo_limit')) ?></p>
         <div class="photo-preview" data-photo-preview></div>
         <?php if ($isEdit && $photos): ?>
-            <h3>Photos actuelles</h3>
-            <p class="muted">Cochez les photos que vous souhaitez supprimer.</p>
+            <h3><?= e(traduire('property_form.current_photos')) ?></h3>
+            <p class="muted"><?= e(traduire('property_form.remove_photos_help')) ?></p>
             <div class="photo-gallery photo-management">
                 <?php foreach ($photos as $photo): ?>
                     <label class="photo-management-item">
                         <img src="<?= e(photo_url($photo->url_photo)) ?>" alt="<?= e($bien->titre) ?> — photo <?= e($photo->id) ?>" loading="lazy">
                         <span>
                             <input type="checkbox" name="remove_photos[]" value="<?= e($photo->id) ?>" <?= in_array((string) $photo->id, $removePhotoIds, true) ? 'checked' : '' ?>>
-                            Supprimer
+                            <?= e(traduire('property_form.remove')) ?>
                         </span>
                     </label>
                 <?php endforeach; ?>
@@ -155,11 +151,11 @@ $meubleDefault = $isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST' && !empty($bie
     </section>
     <div class="form-actions">
         <a class="button button-light" href="<?= e(base_url($backPath)) ?>">
-            Annuler
+            <?= e(traduire('common.cancel')) ?>
         </a>
         <button
             class="button" type="submit">
-            <?= $isEdit ? 'Enregistrer les modifications' : 'Publier le bien' ?>
+            <?= e(traduire($isEdit ? 'common.save_changes' : 'property_form.publish')) ?>
             <span aria-hidden="true">
                 ↗
             </span>

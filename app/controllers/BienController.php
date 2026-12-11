@@ -23,7 +23,7 @@ class BienController
         $quartiers = $model->getQuartiers();
         $types = (new \App\Model\TypeBien(Flight::db()))->getAll();
         page('biens/index', [
-            'title' => 'Trouvez votre prochain chez-vous',
+            'title' => traduire('catalog.title'),
             'results' => $results,
             'recherche' => $recherche,
             'tri' => $tri,
@@ -47,7 +47,7 @@ class BienController
             $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $id);
         }
         if (!$bien->id) {
-            stop_request(404, 'Ce bien est introuvable ou ne peut plus être réservé.');
+            stop_request(404, traduire('error.property_unavailable'));
         }
         $photos = (new BienPhoto(Flight::db()))->getByBienIdList($bien->id);
         $isOwner = $canManage && (int) $bien->agent_id === (int) $_SESSION['user_id'];

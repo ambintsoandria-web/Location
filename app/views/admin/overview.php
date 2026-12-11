@@ -3,19 +3,19 @@
         <div class="section-heading">
             <div>
                 <span class="eyebrow">
-                    VOTRE PORTEFEUILLE, EN UN REGARD
+                    <?= e(traduire('dashboard.your_portfolio')) ?>
                 </span>
                 <h2>
-                    Chaque bien a son histoire.
+                    <?= e(traduire('dashboard.each_property')) ?>
                 </h2>
             </div>
             <a class="text-link" href="<?= e(base_url('/agent/biens')) ?>">
-                Voir les biens ↗
+                <?= e(traduire('dashboard.see_properties')) ?>
             </a>
         </div>
         <div class="portfolio-content">
             <div class="donut-chart">
-                <svg viewBox="0 0 180 180" role="img" aria-label="Répartition de vos biens par statut">
+                <svg viewBox="0 0 180 180" role="img" aria-label="<?= e(traduire('dashboard.my_properties_chart')) ?>">
                     <circle class="donut-track" cx="90" cy="90" r="66" pathLength="100" />
                     <?php $offset = 0; ?>
                     <?php foreach ($repartition as $stat): ?>
@@ -31,7 +31,7 @@
                         <?= e(count($biens)) ?>
                     </strong>
                     <span>
-                        biens en gestion
+                        <?= e(traduire('dashboard.managed_properties')) ?>
                     </span>
                 </div>
             </div>
@@ -50,22 +50,21 @@
                 <?php endforeach; ?>
                 <?php if (!$biens): ?>
                     <p class="muted">
-                        Votre premier bien donnera vie à ce graphique.
+                        <?= e(traduire('dashboard.first_property')) ?>
                     </p>
                 <?php endif; ?>
                 <p class="chart-caption">
-                    Des disponibilités aux locations actives, gardez une vue claire sur votre
-                    activité.
+                    <?= e(traduire('dashboard.activity_chart')) ?>
                 </p>
             </div>
         </div>
     </section>
     <section class="card priorities-panel">
         <span class="eyebrow">
-            LE BON GESTE, AU BON MOMENT
+            <?= e(traduire('dashboard.right_action')) ?>
         </span>
         <h2>
-            Vos prochaines actions
+            <?= e(traduire('dashboard.next_actions')) ?>
         </h2>
         <a class="priority-row" href="<?= e(base_url('/agent/visites')) ?>">
             <span class="priority-icon">
@@ -73,11 +72,10 @@
             </span>
             <span>
                 <strong>
-                    Organiser les visites
+                    <?= e(traduire('dashboard.organize_visits')) ?>
                 </strong>
                 <small>
-                    <?= e($pending) ?>
-                    demande<?= $pending > 1 ? 's' : '' ?> à confirmer
+                    <?= e(traduire('dashboard.requests_to_confirm', ['count' => $pending])) ?>
                 </small>
             </span>
             <span>
@@ -90,11 +88,10 @@
             </span>
             <span>
                 <strong>
-                    Prendre soin des
-                    logements
+                    <?= e(traduire('dashboard.take_care_homes')) ?>
                 </strong>
                 <small>
-                    <?= e($open) ?> <?= $open > 1 ? 'incidents ouverts' : 'incident ouvert' ?>
+                    <?= e(traduire('dashboard.incidents_open', ['count' => $open])) ?>
                 </small>
             </span>
             <span>
@@ -107,12 +104,10 @@
             </span>
             <span>
                 <strong>
-                    Suivre les
-                    règlements
+                    <?= e(traduire('dashboard.track_payments')) ?>
                 </strong>
                 <small>
-                    <?= e(money($totalRetard)) ?>
-                    en retard
+                    <?= e(traduire('dashboard.amount_overdue', ['amount' => money($totalRetard)])) ?>
                 </small>
             </span>
             <span>
@@ -124,20 +119,18 @@
 <section class="workspace-banner">
     <div>
         <span class="eyebrow">
-            UNE NOUVELLE ADRESSE, UNE NOUVELLE RENCONTRE
+            <?= e(traduire('dashboard.new_address')) ?>
         </span>
         <h2>
-            Et si votre prochain locataire
-            <br>
-            attendait déjà votre annonce ?
+            <?= e(traduire('dashboard.next_tenant')) ?>
         </h2>
         <a class="button button-white" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
-            Publier un bien
+            <?= e(traduire('dashboard.publish_property')) ?>
             <span>
                 ↗
             </span>
         </a>
     </div>
-    <div class="banner-image" role="img" aria-label="Intérieur lumineux d’un logement">
+    <div class="banner-image" role="img" aria-label="<?= e(traduire('dashboard.next_tenant')) ?>">
     </div>
 </section>

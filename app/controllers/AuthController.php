@@ -18,7 +18,7 @@ class AuthController
         if (!empty($_SESSION['user_id'])) {
             redirect_to(dashboard_path());
         }
-        page('register', ['title' => 'Créer un compte', 'error' => '']);
+        page('register', ['title' => traduire('auth.register.title'), 'error' => '']);
     }
 
     public function register()
@@ -30,7 +30,7 @@ class AuthController
         $error = $this->validateRegistration($nom, $prenom, $email, $password);
 
         if ($error !== '') {
-            page('register', ['title' => 'Créer un compte', 'error' => $error], 422);
+            page('register', ['title' => traduire('auth.register.title'), 'error' => $error], 422);
             return;
         }
 
@@ -41,11 +41,11 @@ class AuthController
             if ($error->getCode() !== '23000') {
                 throw $error;
             }
-            page('register', ['title' => 'Créer un compte', 'error' => 'Cette adresse email est déjà utilisée.'], 422);
+            page('register', ['title' => traduire('auth.register.title'), 'error' => traduire('profile.email_taken')], 422);
             return;
         }
         $this->sendVerification($user);
-        flash('Votre compte est créé. Vous pouvez vous connecter.');
+        flash(traduire('auth.register.created'));
         redirect_to('/login');
     }
 
@@ -54,7 +54,7 @@ class AuthController
         if (!empty($_SESSION['user_id'])) {
             redirect_to(dashboard_path());
         }
-        page('login', ['title' => 'Connexion', 'error' => '']);
+        page('login', ['title' => traduire('auth.login.title'), 'error' => '']);
     }
 
     public function login()
@@ -65,13 +65,13 @@ class AuthController
         $user = (new User(Flight::db()))->login($email, $password);
 
         if (!$user) {
-            page('login', ['title' => 'Connexion', 'error' => 'Email ou mot de passe incorrect.'], 422);
+            page('login', ['title' => traduire('auth.login.title'), 'error' => traduire('auth.login.invalid_credentials')], 422);
             (new AuditLog($db))->failedLogin($email);
             return;
         }
         if ($user->deleted_at !== null) {
             (new AuditLog($db))->failedLogin($email);
-            page('login', ['title' => 'Connexion', 'error' => 'Il n’est pas possible de se connecter à ce compte.'], 422);
+            page('login', ['title' => traduire('auth.login.title'), 'error' => traduire('auth.login.account_unavailable')], 422);
             return;
         }
 
@@ -88,19 +88,19 @@ class AuthController
     {
         $profile = (new User(Flight::db()))->getPublicProfile($_SESSION['user_id']);
         if (!$profile) {
-            stop_request(404, 'Profil introuvable.');
+            stop_request(404, traduire('error.profile_not_found'));
         }
-        page('profile', ['title' => 'Mon profil', 'profile' => $profile, 'isOwner' => true]);
+        page('profile', [        'title' => traduire('profile.title'), 'profile' => $profile, 'isOwner' => true]);
     }
 
     public function publicProfile($id)
     {
         $profile = (new User(Flight::db()))->getPublicProfile($id);
         if (!$profile) {
-            stop_request(404, 'Profil introuvable.');
+            stop_request(404, traduire('error.profile_not_found'));
         }
         page('profile', [
-            'title' => 'Profil de ' . $profile->prenom . ' ' . $profile->nom,
+            'title' => traduire('profile.public_title', ['name' => $profile->prenom . ' ' . $profile->nom]),
             'profile' => $profile,
             'isOwner' => !empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === (int) $profile->id,
         ]);
@@ -110,7 +110,7 @@ class AuthController
     {
         $user = $this->authenticatedUser();
         page('profile-edit', [
-            'title' => 'Modifier mon profil',
+            'title' => traduire('profile.edit_title'),
             'error' => '',
             'preferencesError' => '',
             'user' => $user,
@@ -127,9 +127,9 @@ class AuthController
 
         if (!in_array($langue, ['fr', 'mg', 'en'], true) || !in_array($notification, ['0', '1'], true)) {
             page('profile-edit', [
-                'title' => 'Modifier mon profil',
+                'title' => traduire('profile.edit_title'),
                 'error' => '',
-                'preferencesError' => 'Choisissez une langue et une préférence de notification valides.',
+                'preferencesError' => traduire('profile.preferences_error'),
                 'user' => $user,
                 'preferences' => $preferences,
             ], 422);
@@ -142,7 +142,7 @@ class AuthController
             $notification === '1'
         );
 
-        flash('Vos préférences ont été mises à jour.');
+        flash(traduire('profile.preferences_updated'));
         redirect_to('/profil/modifier');
     }
 
@@ -159,27 +159,27 @@ class AuthController
         $error = '';
 
         if ($nom === '' || $prenom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = 'Renseignez le nom, le prénom et une adresse email valide.';
+            $error = traduire('profile.invalid_details');
         } elseif (!is_string($oldPassword) || !is_string($newPassword)) {
-            $error = 'Les mots de passe renseignés sont invalides.';
+            $error = traduire('profile.invalid_passwords');
         } elseif ($oldPassword !== '' || $newPassword !== '') {
             if ($oldPassword === '' || $newPassword === '') {
-                $error = 'Renseignez l’ancien et le nouveau mot de passe pour le modifier.';
+                $error = traduire('profile.password_fields_required');
             } elseif (!password_verify($oldPassword, $user->mot_de_passe)) {
-                $error = 'L’ancien mot de passe est incorrect.';
+                $error = traduire('profile.old_password_wrong');
             } elseif (strlen($newPassword) < 8 || strlen($newPassword) > 72 || strpos($newPassword, "\0") !== false) {
-                $error = 'Le nouveau mot de passe doit contenir entre 8 et 72 caractères.';
+                $error = traduire('profile.new_password_invalid');
             }
         }
 
         $existing = $error === '' ? (new User(Flight::db()))->getByEmail($email) : null;
         if ($existing && $existing->id && (int) $existing->id !== (int) $user->id) {
-            $error = 'Cette adresse email est déjà utilisée.';
+            $error = traduire('profile.email_taken');
         }
 
         if ($error !== '') {
             page('profile-edit', [
-                'title' => 'Modifier mon profil',
+                'title' => traduire('profile.edit_title'),
                 'error' => $error,
                 'preferencesError' => '',
                 'user' => $user,
@@ -196,8 +196,8 @@ class AuthController
                 throw $error;
             }
             page('profile-edit', [
-                'title' => 'Modifier mon profil',
-                'error' => 'Cette adresse email est déjà utilisée.',
+                'title' => traduire('profile.edit_title'),
+                'error' => traduire('profile.email_taken'),
                 'preferencesError' => '',
                 'user' => $user,
                 'preferences' => $preferences,
@@ -209,7 +209,7 @@ class AuthController
             $this->sendVerification($user);
         }
         $_SESSION['prenom'] = $user->prenom;
-        flash('Votre profil a été mis à jour.');
+        flash(traduire('profile.profile_updated'));
         redirect_to('/profil');
     }
 
@@ -232,7 +232,7 @@ class AuthController
     {
         $user = (new User(Flight::db()))->getUtilisateurActif($_SESSION['user_id']);
         if (!$user->id) {
-            stop_request(404, 'Utilisateur introuvable.');
+            stop_request(404, traduire('error.user_not_found'));
         }
         return $user;
     }
@@ -251,13 +251,13 @@ class AuthController
         $error = '';
 
         if ($nom === '' || $prenom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = 'Renseignez votre nom, votre prénom et une adresse email valide.';
+            $error = traduire('auth.register.invalid_details');
         } elseif (!is_string($password) || strlen($password) < 8 || strlen($password) > 72 || strpos($password, "\0") !== false) {
-            $error = 'Le mot de passe doit contenir entre 8 et 72 caractères.';
+            $error = traduire('auth.register.invalid_password');
         } else {
             $existing = (new User(Flight::db()))->getByEmail($email);
             if ($existing->id) {
-                $error = 'Cette adresse email est déjà utilisée.';
+                $error = traduire('profile.email_taken');
             }
         }
         return $error;
@@ -274,7 +274,7 @@ class AuthController
     {
         $user = $this->authenticatedUser();
         $mail = (new LocalMailbox())->read($user->id);
-        page('verification-email', ['title' => 'Vérification email', 'user' => $user, 'mail' => $mail]);
+        page('verification-email', ['title' => traduire('verification.mailbox_title'), 'user' => $user, 'mail' => $mail]);
     }
 
     public function verifyEmail()
@@ -287,9 +287,9 @@ class AuthController
             if ($error->getCode() !== '23000') {
                 throw $error;
             }
-            stop_request(409, 'Cette adresse email est déjà utilisée.');
+            stop_request(409, traduire('profile.email_taken'));
         }
-        flash('Votre adresse email est maintenant vérifiée.');
+        flash(traduire('verification.verified_flash'));
         redirect_to(!empty($_SESSION['user_id']) ? '/profil' : '/login');
     }
 
@@ -298,7 +298,7 @@ class AuthController
         $user = $this->authenticatedUser();
         if (!$user->email_verifie || $user->pending_email) {
             $this->sendVerification($user);
-            flash('Un nouveau lien est disponible dans votre boîte locale.');
+            flash(traduire('verification.new_link_flash'));
         }
         redirect_to('/verification-email');
     }
@@ -308,11 +308,11 @@ class AuthController
         $user = $this->authenticatedUser();
         $email = strtolower(input('nouvel_email'));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            stop_request(422, 'Adresse email invalide.');
+            stop_request(422, traduire('error.invalid_email'));
         }
         $existing = (new User(Flight::db()))->getByEmail($email);
         if ($existing->id && (int) $existing->id !== (int) $user->id) {
-            stop_request(422, 'Cette adresse email est déjà utilisée.');
+            stop_request(422, traduire('profile.email_taken'));
         }
         $user->requestEmailChange($email);
         $this->sendVerification($user);
@@ -321,19 +321,19 @@ class AuthController
 
     public function reinitPasswordForm()
     {
-        page('reinit-password', ['title' => 'Réinitialisation de mot de passe']);
+        page('reinit-password', ['title' => traduire('auth.reset.new_password_title')]);
     }
 
     public function reinitPassword()
     {
         $email = strtolower(input('email'));
         if ((new AuthToken(Flight::db()))->isThereTokenRecent($email)) {
-            page('reinit-password', ['title' => 'Réinitialisation de mot de passe', 'error' => 'Vous avez déjà demandé un lien récemment, patientez une minute.']);
+            page('reinit-password', ['title' => traduire('auth.reset.new_password_title'), 'error' => traduire('auth.reset.recent_request')]);
             return;
         }
         $token = (new AuthToken(Flight::db()))->creerTokenPourReinitMotDePasse($email);
         send_email($email, "http://localhost:8000/reinit-password-link?token=$token");
-        page('reinit-password', ['title' => 'Réinitialisation de mot de passe', 'success' => 'Lien envoyé, consultez votre boîte email.', 'envoye' => true]);
+        page('reinit-password', ['title' => traduire('auth.reset.new_password_title'), 'success' => traduire('auth.reset.sent'), 'envoye' => true]);
     }
 
     public function reinitPasswordLinkForm()
@@ -341,7 +341,7 @@ class AuthController
         $token = query_input('token');
         try {
             $auth_token = (new AuthToken(Flight::db()))->utiliserToken($token);
-            page('reinit-password-link', ['title' => 'Réinitialisation de mot de passe', 'user_id' => $auth_token->user_id]);
+            page('reinit-password-link', ['title' => traduire('auth.reset.new_password_title'), 'user_id' => $auth_token->user_id]);
         } catch (\DomainException $error) {
             stop_request($error->getCode(), $error->getMessage());
         }
@@ -354,7 +354,7 @@ class AuthController
 
         $user = (new User(Flight::db()))->find($user_id);
         $user->changePassword($password);
-        flash('Votre mot de passe a été réinitialisé.');
+        flash(traduire('auth.reset.complete'));
         redirect_to('/login');
     }
 }

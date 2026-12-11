@@ -45,7 +45,27 @@ function redirect_to($path)
 
 function stop_request($status, $message)
 {
-    page('error', ['title' => 'Action impossible', 'message' => $message], $status);
+    $knownMessages = [
+        'Lien invalide, expiré ou déjà utilisé.' => 'error.token_invalid',
+        'Ce compte est indisponible.' => 'error.account_unavailable',
+        'Ce lien ne correspond plus à votre adresse.' => 'error.email_link_mismatch',
+        'Ce lien a déjà été utilisé.' => 'error.token_used',
+        'Ce lien est invalide ou a expiré' => 'error.token_expired',
+        'Visite introuvable.' => 'error.visit_not_found',
+        'Ce bien ne vous appartient pas.' => 'error.not_owner',
+        'Ce client est indisponible.' => 'error.client_unavailable',
+        'Cette transition de statut n’est pas autorisée.' => 'error.status_transition_invalid',
+        'Le bien ou le client possède déjà un contrat actif.' => 'error.active_contract_exists',
+        'Cette visite ne permet plus de créer un bail.' => 'error.lease_not_allowed',
+        'Un contrat actif est lié à ce bien.' => 'error.active_contract_property',
+        'Ce bien est loué ou possède des contrats. Vous pouvez seulement l’archiver.' => 'error.property_only_archive',
+        'Rôle invalide.' => 'error.invalid_role',
+        'Cette adresse email est deja utilisee.' => 'profile.email_taken',
+    ];
+    if (isset($knownMessages[$message])) {
+        $message = traduire($knownMessages[$message]);
+    }
+    page('error', ['title' => traduire('common.action_impossible'), 'message' => $message], $status);
     Flight::response()->send();
     exit;
 }
@@ -106,32 +126,68 @@ function money($value)
 
 function display_date($value, $withTime = false)
 {
-    return $value ? date($withTime ? 'd/m/Y à H:i' : 'd/m/Y', strtotime($value)) : '—';
+    if (!$value) {
+        return '—';
+    }
+
+    $langue = $_SESSION['langue'] ?? 'fr';
+    $format = $langue === 'en'
+        ? ($withTime ? 'm/d/Y g:i A' : 'm/d/Y')
+        : ($withTime ? ($langue === 'mg' ? 'd/m/Y amin’ny H:i' : 'd/m/Y à H:i') : 'd/m/Y');
+    return date($format, strtotime($value));
+}
+
+function display_month($value)
+{
+    if (!is_string($value) || !preg_match('/\A(\d{4})-(0[1-9]|1[0-2])\z/', $value, $matches)) {
+        return (string) $value;
+    }
+
+    return traduire('month.' . $matches[2]) . ' ' . $matches[1];
 }
 
 function status_label($value)
 {
     $labels = [
-        'DISPONIBLE' => 'Disponible',
-        'LOUE' => 'Loué',
-        'MAINTENANCE' => 'Maintenance',
-        'EN_ATTENTE' => 'En attente',
-        'CONFIRMEE' => 'Confirmée',
-        'EFFECTUEE' => 'Effectuée',
-        'ANNULEE' => 'Annulée',
-        'ACTIF' => 'Actif',
-        'TERMINE' => 'Terminé',
-        'RESILIE' => 'Résilié',
-        'PAYE' => 'Payé',
-        'EN_RETARD' => 'En retard',
-        'OUVERT' => 'Ouvert',
-        'EN_COURS' => 'En cours',
-        'RESOLU' => 'Résolu',
-        'BASSE' => 'Basse',
-        'NORMALE' => 'Normale',
-        'URGENTE' => 'Urgente',
+        'CLIENT' => 'role.CLIENT',
+        'APPARTEMENT' => 'status.APPARTEMENT',
+        'MAISON' => 'status.MAISON',
+        'STUDIO' => 'status.STUDIO',
+        'VILLA' => 'status.VILLA',
+        'BUREAU' => 'status.BUREAU',
+        'MOBILE_MONEY' => 'status.MOBILE_MONEY',
+        'VIREMENT' => 'status.VIREMENT',
+        'ESPECES' => 'status.ESPECES',
+        'CHEQUE' => 'status.CHEQUE',
+        'AGENT' => 'role.AGENT',
+        'ADMIN' => 'role.ADMIN',
+        'DISPONIBLE' => 'status.DISPONIBLE',
+        'LOUE' => 'status.LOUE',
+        'MAINTENANCE' => 'status.MAINTENANCE',
+        'EN_ATTENTE' => 'status.EN_ATTENTE',
+        'CONFIRMEE' => 'status.CONFIRMEE',
+        'EFFECTUEE' => 'status.EFFECTUEE',
+        'ANNULEE' => 'status.ANNULEE',
+        'ACTIF' => 'status.ACTIF',
+        'TERMINE' => 'status.TERMINE',
+        'RESILIE' => 'status.RESILIE',
+        'PAYE' => 'status.PAYE',
+        'EN_RETARD' => 'status.EN_RETARD',
+        'OUVERT' => 'status.OUVERT',
+        'EN_COURS' => 'status.EN_COURS',
+        'RESOLU' => 'status.RESOLU',
+        'BASSE' => 'status.BASSE',
+        'NORMALE' => 'status.NORMALE',
+        'URGENTE' => 'status.URGENTE',
+        'CONNEXION_ECHOUEE' => 'action.CONNEXION_ECHOUEE',
+        'ARCHIVAGE_BIEN' => 'action.ARCHIVAGE_BIEN',
+        'SUPPRESSION_BIEN' => 'action.SUPPRESSION_BIEN',
+        'DESACTIVATION_UTILISATEUR' => 'action.DESACTIVATION_UTILISATEUR',
+        'CHANGEMENT_ROLE' => 'action.CHANGEMENT_ROLE',
     ];
-    return $labels[$value] ?? ucfirst(strtolower(str_replace('_', ' ', $value)));
+    return isset($labels[$value])
+        ? traduire($labels[$value])
+        : ucfirst(strtolower(str_replace('_', ' ', $value)));
 }
 
 function photo_url($path)

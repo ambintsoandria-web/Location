@@ -3,19 +3,19 @@
         <div class="section-heading">
             <div>
                 <span class="eyebrow">
-                    <?= $isAdmin ? 'VUE GLOBALE DU PARC IMMOBILIER' : 'VOTRE PORTEFEUILLE, EN UN REGARD' ?>
+                    <?= e(traduire($isAdmin ? 'dashboard.global_portfolio' : 'dashboard.your_portfolio')) ?>
                 </span>
                 <h2>
-                    <?= $isAdmin ? 'Tous les biens, tous les statuts.' : 'Chaque bien a son histoire.' ?>
+                    <?= e(traduire($isAdmin ? 'dashboard.all_statuses' : 'dashboard.each_property')) ?>
                 </h2>
             </div>
             <a class="text-link" href="<?= e(base_url($dashboardBase . '/biens')) ?>">
-                <?= $isAdmin ? 'Voir tous les biens ↗' : 'Voir les biens ↗' ?>
+                <?= e(traduire($isAdmin ? 'dashboard.see_all_properties' : 'dashboard.see_properties')) ?>
             </a>
         </div>
         <div class="portfolio-content">
             <div class="donut-chart">
-                <svg viewBox="0 0 180 180" role="img" aria-label="<?= $isAdmin ? 'Répartition de tous les biens par statut' : 'Répartition de vos biens par statut' ?>">
+                <svg viewBox="0 0 180 180" role="img" aria-label="<?= e(traduire($isAdmin ? 'dashboard.all_properties_chart' : 'dashboard.my_properties_chart')) ?>">
                     <circle class="donut-track" cx="90" cy="90" r="66" pathLength="100" />
                     <?php $offset = 0; ?>
                     <?php foreach ($repartition as $stat): ?>
@@ -30,7 +30,7 @@
                     <strong>
                         <?= e(count($biens)) ?>
                     </strong>
-                    <span><?= $isAdmin ? 'biens au total' : 'biens en gestion' ?></span>
+                    <span><?= e(traduire($isAdmin ? 'dashboard.total_properties' : 'dashboard.managed_properties')) ?></span>
                 </div>
             </div>
             <div class="chart-legend">
@@ -48,49 +48,49 @@
                 <?php endforeach; ?>
                 <?php if (!$biens): ?>
                     <p class="muted">
-                        <?= $isAdmin ? 'Aucun bien à afficher.' : 'Votre premier bien donnera vie à ce graphique.' ?>
+                        <?= e(traduire($isAdmin ? 'dashboard.no_properties' : 'dashboard.first_property')) ?>
                     </p>
                 <?php endif; ?>
                 <p class="chart-caption">
-                    <?= $isAdmin ? 'Biens de tous les agents, archivés ou non.' : 'Des disponibilités aux locations actives, gardez une vue claire sur votre activité.' ?>
+                    <?= e(traduire($isAdmin ? 'dashboard.all_agents_properties' : 'dashboard.activity_chart')) ?>
                 </p>
             </div>
         </div>
     </section>
     <section class="card priorities-panel">
         <?php if ($isAdmin): ?>
-            <span class="eyebrow">INDICATEURS GLOBAUX</span>
-            <h2>Vue d’ensemble</h2>
+            <span class="eyebrow"><?= e(traduire('dashboard.global_indicators')) ?></span>
+            <h2><?= e(traduire('dashboard.overview')) ?></h2>
             <a class="priority-row" href="<?= e(base_url($dashboardBase . '/visites')) ?>">
                 <span class="priority-icon">◷</span>
                 <span>
-                    <strong>Visites à confirmer</strong>
-                    <small><?= e($pending) ?> demande<?= $pending > 1 ? 's' : '' ?> en attente</small>
+                    <strong><?= e(traduire('dashboard.visits_to_confirm')) ?></strong>
+                    <small><?= e(traduire('dashboard.pending_requests', ['count' => $pending])) ?></small>
                 </span>
                 <span>↗</span>
             </a>
             <a class="priority-row" href="<?= e(base_url($dashboardBase . '/contrats')) ?>">
                 <span class="priority-icon purple">▤</span>
                 <span>
-                    <strong>Contrats</strong>
-                    <small><?= e(count($contrats)) ?> bail<?= count($contrats) > 1 ? 's' : '' ?> tous agents confondus</small>
+                    <strong><?= e(traduire('dashboard.contracts')) ?></strong>
+                    <small><?= e(traduire('dashboard.contracts_all_agents', ['count' => count($contrats)])) ?></small>
                 </span>
                 <span>↗</span>
             </a>
             <a class="priority-row" href="<?= e(base_url($dashboardBase . '/loyers')) ?>">
                 <span class="priority-icon purple">↗</span>
                 <span>
-                    <strong>Loyers en retard</strong>
-                    <small><?= e(money($totalRetard)) ?> à régulariser</small>
+                    <strong><?= e(traduire('dashboard.overdue_rent')) ?></strong>
+                    <small><?= e(traduire('dashboard.to_regularize', ['amount' => money($totalRetard)])) ?></small>
                 </span>
                 <span>↗</span>
             </a>
         <?php else: ?>
             <span class="eyebrow">
-                LE BON GESTE, AU BON MOMENT
+                <?= e(traduire('dashboard.right_action')) ?>
             </span>
             <h2>
-                Vos prochaines actions
+                <?= e(traduire('dashboard.next_actions')) ?>
             </h2>
             <a class="priority-row" href="<?= e(base_url($dashboardBase . '/visites')) ?>">
                 <span class="priority-icon">
@@ -98,11 +98,10 @@
                 </span>
                 <span>
                     <strong>
-                        Organiser les visites
+                        <?= e(traduire('dashboard.organize_visits')) ?>
                     </strong>
                     <small>
-                        <?= e($pending) ?>
-                        demande<?= $pending > 1 ? 's' : '' ?> à confirmer
+                        <?= e(traduire('dashboard.requests_to_confirm', ['count' => $pending])) ?>
                     </small>
                 </span>
                 <span>
@@ -115,11 +114,10 @@
                 </span>
                 <span>
                     <strong>
-                        Prendre soin des
-                        logements
+                        <?= e(traduire('dashboard.take_care_homes')) ?>
                     </strong>
                     <small>
-                        <?= e($open) ?> <?= $open > 1 ? 'incidents ouverts' : 'incident ouvert' ?>
+                        <?= e(traduire('dashboard.incidents_open', ['count' => $open])) ?>
                     </small>
                 </span>
                 <span>
@@ -132,12 +130,10 @@
                 </span>
                 <span>
                     <strong>
-                        Suivre les
-                        règlements
+                        <?= e(traduire('dashboard.track_payments')) ?>
                     </strong>
                     <small>
-                        <?= e(money($totalRetard)) ?>
-                        en retard
+                        <?= e(traduire('dashboard.amount_overdue', ['amount' => money($totalRetard)])) ?>
                     </small>
                 </span>
                 <span>
@@ -150,32 +146,32 @@
 <section class="card payment-evolution-panel" aria-labelledby="payment-evolution-title">
     <div class="section-heading">
         <div>
-            <span class="eyebrow"><?= $isAdmin ? 'SUIVI GLOBAL DES ENCAISSEMENTS' : 'SUIVI DES ENCAISSEMENTS' ?></span>
-            <h2 id="payment-evolution-title"><?= $isAdmin ? 'Évolution des loyers encaissés par tous les agents' : 'Évolution des loyers encaissés' ?></h2>
-            <p class="muted">Montants enregistrés mois par mois en <?= e($annee) ?><?= $isAdmin ? ', tous portefeuilles confondus.' : '.' ?></p>
+            <span class="eyebrow"><?= e(traduire($isAdmin ? 'dashboard.global_collections' : 'dashboard.collections')) ?></span>
+            <h2 id="payment-evolution-title"><?= e(traduire($isAdmin ? 'dashboard.rent_evolution_all' : 'dashboard.rent_evolution')) ?></h2>
+            <p class="muted"><?= e(traduire('dashboard.monthly_amounts', ['year' => $annee])) ?><?= $isAdmin ? ', ' . e(traduire('dashboard.all_portfolios')) . '.' : '.' ?></p>
         </div>
         <div class="payment-evolution-actions">
             <form class="payment-period-filter" method="get" action="<?= e(base_url($dashboardBase)) ?>">
                 <label for="payment-year">
-                    Année
+                    <?= e(traduire('dashboard.year')) ?>
                     <input id="payment-year" name="annee" type="number" min="2000" max="<?= e($anneeCourante) ?>"
                         step="1" value="<?= e($annee) ?>" required>
                 </label>
-                <button class="button button-small" type="submit">Afficher</button>
+                <button class="button button-small" type="submit"><?= e(traduire('dashboard.show')) ?></button>
             </form>
             <div class="payment-evolution-total">
-                <span>Total encaissé</span>
+                <span><?= e(traduire('dashboard.total_collected')) ?></span>
                 <strong><?= e(money($totalPaiements)) ?></strong>
             </div>
         </div>
     </div>
     <?php if ($totalPaiements <= 0): ?>
         <div class="empty-state compact">
-            <p>Aucun loyer encaissé en <?= e($annee) ?>.</p>
+            <p><?= e(traduire('dashboard.no_rent_collected', ['year' => $annee])) ?></p>
         </div>
     <?php else: ?>
         <div class="payment-chart-scroll">
-            <ol class="payment-chart" aria-label="Montant des paiements enregistrés par mois en <?= e($annee) ?>">
+            <ol class="payment-chart" aria-label="<?= e(traduire('dashboard.payments_by_month', ['year' => $annee])) ?>">
                 <?php foreach ($evolutionPaiements as $mois): ?>
                     <li class="payment-chart-column">
                         <span class="payment-chart-amount"><?= e(money($mois->total)) ?></span>
@@ -188,27 +184,25 @@
             </ol>
         </div>
     <?php endif; ?>
-    <p class="chart-caption"><?= $isAdmin ? 'Tous les portefeuilles sont agrégés. ' : '' ?>Seuls les règlements marqués payés sont comptés, selon leur date d’enregistrement.</p>
+    <p class="chart-caption"><?= $isAdmin ? e(traduire('dashboard.all_portfolios')) . '. ' : '' ?><?= e(traduire('dashboard.paid_payments_note')) ?></p>
 </section>
 <?php if (!$isAdmin): ?>
     <section class="workspace-banner">
         <div>
             <span class="eyebrow">
-                UNE NOUVELLE ADRESSE, UNE NOUVELLE RENCONTRE
+                <?= e(traduire('dashboard.new_address')) ?>
             </span>
             <h2>
-                Et si votre prochain locataire
-                <br>
-                attendait déjà votre annonce ?
+                <?= e(traduire('dashboard.next_tenant')) ?>
             </h2>
             <a class="button button-white" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
-                Publier un bien
+                <?= e(traduire('dashboard.publish_property')) ?>
                 <span>
                     ↗
                 </span>
             </a>
         </div>
-        <div class="banner-image" role="img" aria-label="Intérieur lumineux d’un logement">
+        <div class="banner-image" role="img" aria-label="<?= e(traduire('dashboard.next_tenant')) ?>">
         </div>
     </section>
 <?php endif; ?>

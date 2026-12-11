@@ -111,6 +111,10 @@ class Visite extends ActiveRecord
             $sql .= ' AND v.statut = ?';
             $params[] = $filters['statut'];
         }
+        if ($filters['date'] !== '') {
+            $sql .= ' AND v.date_visite LIKE ?';
+            $params[] = $filters['date'] . '%';
+        }
         if ($agentId !== null) {
             $sql .= ' AND b.agent_id = ? AND b.deleted_at IS NULL';
             $params[] = $agentId;

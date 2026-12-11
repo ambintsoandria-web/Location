@@ -24,6 +24,7 @@ $app = Flight::app();
 $config = require('config.php');
 
 require_once __DIR__ . '/../utils/helpers.php';
+require_once __DIR__ . '/../utils/langues.php';
 foreach (glob(__DIR__ . '/../models/*.php') as $modelFile) {
 	require_once $modelFile;
 }
@@ -58,7 +59,10 @@ $router = $app->router();
 require('routes.php');
 
 $app->map('notFound', function () {
-	page('error', ['title' => 'Cette page reste à trouver', 'message' => 'Cette adresse n’existe pas. Retrouvez vos biens et vos démarches depuis la navigation.'], 404);
+	page('error', [
+		'title' => traduire('error.page_not_found_title'),
+		'message' => traduire('error.page_not_found_message'),
+	], 404);
 });
 
 // At this point, your app should have all the instructions it needs and it'll

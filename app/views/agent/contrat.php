@@ -1,26 +1,26 @@
 <a class="back-link" href="<?= e(base_url('/agent/visites')) ?>">
-    ← Retour aux visites
+    <?= e(traduire('lease.back')) ?>
 </a>
 <div class="section-heading">
     <div>
         <span class="eyebrow">
-            UNE NOUVELLE LOCATION
+            <?= e(traduire('lease.eyebrow')) ?>
         </span>
         <h1>
-            Créer le bail
+            <?= e(traduire('lease.title')) ?>
         </h1>
         <p class="muted">
-            Finalisez les conditions du contrat de location.
+            <?= e(traduire('lease.copy')) ?>
         </p>
     </div>
     <span class="badge confirmee">
-        Visite confirmée
+        <?= e(traduire('lease.visit_confirmed')) ?>
     </span>
 </div>
 <div class="contract-context card">
     <div>
         <span class="eyebrow">
-            LE BIEN
+            <?= e(traduire('lease.property')) ?>
         </span>
         <h3>
             <?= e($bien->titre) ?>
@@ -33,7 +33,7 @@
     </div>
     <div>
         <span class="eyebrow">
-            LE LOCATAIRE
+            <?= e(traduire('lease.tenant')) ?>
         </span>
         <h3>
             <?= e($client->prenom . ' ' . $client->nom) ?>
@@ -44,7 +44,7 @@
     </div>
     <div>
         <span class="eyebrow">
-            LA VISITE
+            <?= e(traduire('lease.visit')) ?>
         </span>
         <h3>
             <?= e(display_date($visite->date_visite, true)) ?>
@@ -60,52 +60,48 @@
     <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
     <section class="card form-section">
         <h2>
-            Conditions du bail
+            <?= e(traduire('lease.terms')) ?>
         </h2>
         <div class="form-grid">
             <label for="date_debut">
-                Date de début
+                <?= e(traduire('lease.start_date')) ?>
                 <input id="date_debut" name="date_debut" type="date"
                     value="<?= e(input('date_debut', date('Y-m-d'))) ?>" required>
             </label>
             <label
                 for="jour_echeance">
-                Jour d’échéance mensuelle
+                <?= e(traduire('lease.due_day')) ?>
                 <input id="jour_echeance" name="jour_echeance"
                     type="number" min="1" max="28" value="<?= e(input('jour_echeance', '5')) ?>" required>
                 <small
                     class="muted">
-                    Entre le 1 et le 28 de chaque mois.
+                    <?= e(traduire('lease.due_day_range')) ?>
                 </small>
             </label>
             <label for="loyer_fixe">
-                Loyer fixé
-                (Ar)
+                <?= e(traduire('lease.fixed_rent')) ?>
                 <input id="loyer_fixe" name="loyer_fixe" type="number" min="0.01" step="0.01"
                     value="<?= e(input('loyer_fixe', (string) $bien->loyer_mensuel)) ?>" required>
             </label>
             <label
                 for="caution_versee">
-                Caution versée (Ar)
+                <?= e(traduire('lease.deposit_paid')) ?>
                 <input id="caution_versee" name="caution_versee" type="number"
                     min="0" step="0.01" value="<?= e(input('caution_versee', (string) $bien->caution)) ?>"
                     required>
             </label>
         </div>
         <div class="info-box">
-            Le numéro de bail sera généré automatiquement. Le bien passera en « Loué » et une première
-            échéance sera créée pour
-            <?= e(date('m/Y')) ?>
-            .
+            <?= e(traduire('lease.auto_created', ['month' => date('m/Y')])) ?>
         </div>
     </section>
     <div class="form-actions">
         <a class="button button-light" href="<?= e(base_url('/agent')) ?>">
-            Annuler
+            <?= e(traduire('common.cancel')) ?>
         </a>
         <button
             type="submit" class="button">
-            Créer le contrat →
+            <?= e(traduire('lease.create_contract')) ?>
         </button>
     </div>
 </form>

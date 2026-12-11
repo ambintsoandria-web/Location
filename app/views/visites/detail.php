@@ -1,9 +1,9 @@
 <a class="back-link" href="<?= e(base_url($backUrl)) ?>">
-    ← Retour aux visites
+    <?= e(traduire('visit_detail.back')) ?>
 </a>
 <div class="section-heading">
     <div>
-        <span class="eyebrow">SUIVI DE LA DEMANDE</span>
+        <span class="eyebrow"><?= e(traduire('visit_detail.eyebrow')) ?></span>
         <h1><?= e($visite->bien_titre) ?></h1>
         <p class="muted"><?= e($visite->bien_quartier) ?> · <?= e($visite->bien_reference) ?></p>
     </div>
@@ -14,11 +14,11 @@
 
 <section class="contract-context card">
     <div>
-        <span class="eyebrow">CRÉNEAU</span>
+        <span class="eyebrow"><?= e(traduire('visit_detail.slot')) ?></span>
         <h3><?= e(display_date($visite->date_visite, true)) ?></h3>
     </div>
     <div>
-        <span class="eyebrow"><?= $isClient ? 'VOTRE AGENT' : 'CLIENT' ?></span>
+        <span class="eyebrow"><?= e(traduire($isClient ? 'visit_detail.agent' : 'visit_detail.client')) ?></span>
         <h3>
             <?= e($isClient
                 ? $visite->agent_prenom . ' ' . $visite->agent_nom
@@ -29,31 +29,31 @@
         </p>
     </div>
     <div>
-        <span class="eyebrow">MESSAGE</span>
-        <p><?= e($visite->message_client ?: 'Aucun message.') ?></p>
+        <span class="eyebrow"><?= e(traduire('visit_detail.message')) ?></span>
+        <p><?= e($visite->message_client ?: traduire('visit_detail.no_message')) ?></p>
     </div>
 </section>
 
 <section class="card table-section">
     <div class="section-heading">
         <div>
-            <h2>Historique des statuts</h2>
-            <p class="muted">Les changements de statut enregistrés pour cette visite.</p>
+            <h2><?= e(traduire('visit_detail.history')) ?></h2>
+            <p class="muted"><?= e(traduire('visit_detail.history_copy')) ?></p>
         </div>
     </div>
     <?php if (empty($historique)): ?>
         <div class="empty-state compact">
-            <p>Aucun changement de statut enregistré.</p>
+            <p><?= e(traduire('visit_detail.no_history')) ?></p>
         </div>
     <?php else: ?>
         <div class="table-scroll">
             <table>
                 <thead>
                     <tr>
-                        <th>Date</th>
-                        <th>Ancien statut</th>
-                        <th>Nouveau statut</th>
-                        <th>Utilisateur</th>
+                        <th><?= e(traduire('common.date')) ?></th>
+                        <th><?= e(traduire('visit_detail.old_status')) ?></th>
+                        <th><?= e(traduire('visit_detail.new_status')) ?></th>
+                        <th><?= e(traduire('common.user')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -72,7 +72,7 @@
                             </td>
                             <td>
                                 <?= e($changement->utilisateur_id === null
-                                    ? 'Utilisateur supprimé'
+                                    ? traduire('visit_detail.deleted_user')
                                     : trim($changement->utilisateur_prenom . ' ' . $changement->utilisateur_nom)) ?>
                             </td>
                         </tr>

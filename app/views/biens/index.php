@@ -3,35 +3,29 @@
         <span class="eyebrow hero-kicker">
             <span class="status-dot">
             </span>
-            L’IMMOBILIER, À VOTRE RYTHME
+            <?= e(traduire('catalog.hero_kicker')) ?>
         </span>
         <h1>
-            Des lieux à vivre.
-            <br>
-            <em>
-                Des projets à construire.
-            </em>
+            <?= e(traduire('catalog.hero_title')) ?>
         </h1>
         <p>
-            Un appartement lumineux, une maison pour se retrouver.
-            <br>
-            Trouvez votre place, nous vous accompagnons pour la suite.
+            <?= e(traduire('catalog.hero_copy')) ?>
         </p>
         <a class="button button-white" href="#catalogue">
-            Découvrir les biens
+            <?= e(traduire('catalog.discover')) ?>
             <span aria-hidden="true">
                 ↗
             </span>
         </a>
         <div class="hero-note">
             <span>
-                01. Explorez
+                <?= e(traduire('catalog.explore')) ?>
             </span>
             <span>
-                02. Visitez
+                <?= e(traduire('catalog.visit')) ?>
             </span>
             <span>
-                03. Installez-vous
+                <?= e(traduire('catalog.move_in')) ?>
             </span>
         </div>
     </div>
@@ -39,17 +33,17 @@
 <form class="search-bar card" action="<?= e(base_url('/biens')) ?>" method="get">
     <label for="recherche">
         <span>
-            VOTRE RECHERCHE
+            <?= e(traduire('catalog.search')) ?>
         </span>
-        <input id="recherche" name="q" type="search" value="<?= e($recherche) ?>" placeholder="Un quartier, un bien…">
+        <input id="recherche" name="q" type="search" value="<?= e($recherche) ?>" placeholder="<?= e(traduire('catalog.search_placeholder')) ?>">
     </label>
     <label for="quartier">
         <span>
-            LE QUARTIER
+            <?= e(traduire('catalog.district')) ?>
         </span>
         <select name="quartier" id="quartier">
             <option value="">
-                Tous les quartiers
+                <?= e(traduire('catalog.all_districts')) ?>
             </option>
             <?php foreach ($quartiers as $item): ?>
                 <option value="<?= e($item) ?>" <?= $quartier === $item ? 'selected' : '' ?>>
@@ -60,27 +54,27 @@
     </label>
     <label for="type_bien">
         <span>
-            LE TYPE DE BIEN
+            <?= e(traduire('catalog.property_type')) ?>
         </span>
         <select name="type_bien" id="type_bien">
             <option value="">
-                Tous les types
+                <?= e(traduire('catalog.all_types')) ?>
             </option>
             <?php foreach ($types as $typeBien): ?>
                 <option value="<?= e($typeBien->code) ?>" <?= $type === $typeBien->code ? 'selected' : '' ?>>
-                    <?= e($typeBien->libelle) ?>
+                    <?= e(status_label($typeBien->code)) ?>
                 </option>
             <?php endforeach; ?>
         </select>
     </label>
     <label for="loyer_max">
         <span>
-            VOTRE BUDGET / MOIS
+            <?= e(traduire('catalog.budget')) ?>
         </span>
-        <input id="loyer_max" name="loyer_max" type="number" min="0" step="any" value="<?= e($maximum) ?>" placeholder="Maximum en Ar">
+        <input id="loyer_max" name="loyer_max" type="number" min="0" step="any" value="<?= e($maximum) ?>" placeholder="<?= e(traduire('catalog.max_budget')) ?>">
     </label>
     <button type="submit" class="button">
-        Rechercher
+        <?= e(traduire('catalog.search_button')) ?>
         <span aria-hidden="true">
             →
         </span>
@@ -89,21 +83,16 @@
 <div class="section-heading catalog-heading" id="catalogue">
     <div>
         <span class="eyebrow">
-            UNE ADRESSE QUI VOUS RESSEMBLE
+            <?= e(traduire('catalog.tagline')) ?>
         </span>
         <h2>
-            À vous de trouver votre place
+            <?= e(traduire('catalog.title')) ?>
             <span class="heading-dot">
                 .
             </span>
         </h2>
         <p class="muted">
-            <?= e($total) ?>
-            bien
-            <?= $total > 1 ? 's' : '' ?>
-            disponible
-            <?= $total > 1 ? 's' : '' ?>
-            pour votre recherche.
+            <?= e(traduire('catalog.available_count', ['count' => $total])) ?>
         </p>
     </div>
     <form class="sort-form" method="get" action="<?= e(base_url('/biens')) ?>">
@@ -111,31 +100,31 @@
             <input type="hidden" name="<?= e($key) ?>" value="<?= e($value) ?>">
         <?php endforeach; ?>
         <label for="tri" class="sr-only">
-            Trier les biens
+            <?= e(traduire('catalog.sort_label')) ?>
         </label>
         <select name="tri" id="tri">
             <option value="recent" <?= $tri === 'recent' ? 'selected' : '' ?>>
-                Les plus récents
+                <?= e(traduire('catalog.sort_recent')) ?>
             </option>
             <option value="loyer_asc" <?= $tri === 'loyer_asc' ? 'selected' : '' ?>>
-                Loyer croissant
+                <?= e(traduire('catalog.sort_rent_asc')) ?>
             </option>
             <option value="loyer_desc" <?= $tri === 'loyer_desc' ? 'selected' : '' ?>>
-                Loyer décroissant
+                <?= e(traduire('catalog.sort_rent_desc')) ?>
             </option>
             <option value="surface" <?= $tri === 'surface' ? 'selected' : '' ?>>
-                Les plus spacieux
+                <?= e(traduire('catalog.sort_area')) ?>
             </option>
         </select>
         <button class="button button-light button-small" type="submit">
-            Trier
+            <?= e(traduire('catalog.sort_button')) ?>
         </button>
     </form>
 </div>
 <?php if ($quartier !== '' || $type !== '' || $maximum !== '' || $recherche !== ''): ?>
     <p class="filter-reset">
         <a href="<?= e(base_url('/biens')) ?>">
-            Réinitialiser les filtres ×
+            <?= e(traduire('catalog.reset_filters')) ?>
         </a>
     </p>
 <?php endif; ?>
@@ -145,13 +134,13 @@
             ⌂
         </span>
         <h3>
-            Le bon bien se fait encore attendre
+            <?= e(traduire('catalog.empty_title')) ?>
         </h3>
         <p>
-            Essayez un autre quartier ou élargissez votre budget pour découvrir plus d’adresses.
+            <?= e(traduire('catalog.empty_copy')) ?>
         </p>
         <a class="button button-light" href="<?= e(base_url('/biens')) ?>">
-            Voir tous les biens
+            <?= e(traduire('catalog.all_properties')) ?>
         </a>
     </section>
 <?php else: ?>
@@ -161,11 +150,10 @@
                 <a class="property-image" href="<?= e(base_url('/biens/' . $bien->id)) ?>">
                     <img src="<?= e(photo_url($bien->photo)) ?>" alt="<?= e($bien->titre) ?>" loading="lazy">
                     <span class="badge disponible">
-                        Disponible
+                        <?= e(traduire('catalog.available')) ?>
                     </span>
                     <span class="property-photo-count">
-                        <?= e($bien->photo_count) ?>
-                        photo<?= $bien->photo_count > 1 ? 's' : '' ?>
+                        <?= e(traduire('catalog.photo_count', ['count' => $bien->photo_count])) ?>
                     </span>
                 </a>
                 <div class="property-body">
@@ -186,18 +174,17 @@
                         <span aria-hidden="true">
                             ⌖
                         </span>
-                        <?= e($bien->quartier) ?>, Antananarivo
+                        <?= e($bien->quartier) ?>, <?= e(traduire('catalog.location')) ?>
                     </p>
                     <div class="property-features">
                         <span>
                             <?= e($bien->surface_m2) ?> m²
                         </span>
                         <span>
-                            <?= e($bien->nb_pieces) ?>
-                            pièce<?= $bien->nb_pieces > 1 ? 's' : '' ?>
+                            <?= e($bien->nb_pieces) ?> <?= e(traduire('property_form.rooms')) ?>
                         </span>
                         <span>
-                            <?= $bien->meuble ? 'Meublé' : 'Non meublé' ?>
+                            <?= e(traduire($bien->meuble ? 'catalog.furnished' : 'catalog.unfurnished')) ?>
                         </span>
                     </div>
                     <div class="property-bottom">
@@ -206,10 +193,10 @@
                                 <?= e(money($bien->loyer_mensuel)) ?>
                             </strong>
                             <small>
-                                / mois
+                                <?= e(traduire('catalog.per_month')) ?>
                             </small>
                         </div>
-                        <a class="arrow-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>" aria-label="<?= e('Découvrir ' . $bien->titre) ?>">
+                        <a class="arrow-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>" aria-label="<?= e(traduire('catalog.explore_property', ['title' => $bien->titre])) ?>">
                             ↗
                         </a>
                     </div>
@@ -220,9 +207,9 @@
 <?php endif; ?>
 <?php if ($pages > 1): ?>
     <?php $visiblePages = pagination_pages($pageNumber, $pages); ?>
-    <nav class="pagination" aria-label="Pages du catalogue">
+    <nav class="pagination" aria-label="<?= e(traduire('catalog.pagination')) ?>">
         <?php if ($pageNumber > 1): ?>
-            <a class="pagination-step" href="<?= e(base_url('/biens?' . http_build_query(['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum, 'tri' => $tri, 'page' => $pageNumber - 1]))) ?>" aria-label="Page précédente">‹ Précédent</a>
+            <a class="pagination-step" href="<?= e(base_url('/biens?' . http_build_query(['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum, 'tri' => $tri, 'page' => $pageNumber - 1]))) ?>" aria-label="<?= e(traduire('list.previous_page')) ?>"><?= e(traduire('list.previous')) ?></a>
         <?php endif; ?>
         <?php if ($visiblePages[0] > 1): ?>
             <span class="pagination-gap" aria-hidden="true">…</span>
@@ -236,42 +223,42 @@
             <span class="pagination-gap" aria-hidden="true">…</span>
         <?php endif; ?>
         <?php if ($pageNumber < $pages): ?>
-            <a class="pagination-step" href="<?= e(base_url('/biens?' . http_build_query(['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum, 'tri' => $tri, 'page' => $pageNumber + 1]))) ?>" aria-label="Page suivante">Suivant ›</a>
+            <a class="pagination-step" href="<?= e(base_url('/biens?' . http_build_query(['q' => $recherche, 'quartier' => $quartier, 'type_bien' => $type, 'loyer_max' => $maximum, 'tri' => $tri, 'page' => $pageNumber + 1]))) ?>" aria-label="<?= e(traduire('list.next_page')) ?>"><?= e(traduire('list.next')) ?></a>
         <?php endif; ?>
     </nav>
 <?php endif; ?>
 <section class="benefits">
     <div>
         <span class="benefit-number">
-            01 — EXPLORER
+            <?= e(traduire('catalog.benefit_explore')) ?>
         </span>
         <h3>
-            Tout commence par une envie.
+            <?= e(traduire('catalog.benefit_explore_title')) ?>
         </h3>
         <p>
-            Des filtres simples pour trouver une adresse qui correspond à votre quotidien.
+            <?= e(traduire('catalog.benefit_explore_copy')) ?>
         </p>
     </div>
     <div>
         <span class="benefit-number">
-            02 — RENCONTRER
+            <?= e(traduire('catalog.benefit_meet')) ?>
         </span>
         <h3>
-            Projetez-vous, pour de vrai.
+            <?= e(traduire('catalog.benefit_meet_title')) ?>
         </h3>
         <p>
-            Choisissez votre créneau et rencontrez votre agent lors d’une visite.
+            <?= e(traduire('catalog.benefit_meet_copy')) ?>
         </p>
     </div>
     <div>
         <span class="benefit-number">
-            03 — HABITER
+            <?= e(traduire('catalog.benefit_live')) ?>
         </span>
         <h3>
-            Un seul espace. L’esprit léger.
+            <?= e(traduire('catalog.benefit_live_title')) ?>
         </h3>
         <p>
-            Votre bail, vos loyers et vos échanges sont réunis au même endroit.
+            <?= e(traduire('catalog.benefit_live_copy')) ?>
         </p>
     </div>
 </section>

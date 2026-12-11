@@ -1,16 +1,16 @@
 <div class="dashboard-heading">
     <div>
         <span class="eyebrow">
-            ESPACE
-            <?= ($_SESSION['role'] ?? '') === 'ADMIN' ? 'ADMINISTRATEUR' : 'AGENT' ?>
+            <?= e(traduire('dashboard.space')) ?>
+            <?= e(traduire('dashboard.administrator')) ?>
         </span>
         <?php if ($section === 'overview'): ?>
-            <h1>Bonjour, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+            <h1><?= e(traduire('dashboard.greeting', ['name' => $_SESSION['prenom'] ?? ''])) ?><span class="heading-dot">.</span></h1>
         <?php else: ?>
             <h1><?= e($sectionTitle) ?></h1>
         <?php endif; ?>
         <p class="muted">
-            Une vue claire sur vos biens et vos locations.
+            <?= e(traduire('dashboard.agent_copy')) ?>
         </p>
     </div>
     <span class="workspace-date"><?= e(display_date(date('Y-m-d'))) ?></span>
@@ -19,14 +19,13 @@
     <div class="stats-grid">
         <div class="card stat-card">
             <span class="stat-label">
-                Biens en
-                gestion
+                <?= e(traduire('dashboard.managed_properties')) ?>
             </span>
             <strong>
                 <?= e(count($biens)) ?>
             </strong>
             <small>
-                Votre portefeuille immobilier
+                <?= e(traduire('dashboard.portfolio')) ?>
             </small>
             <span class="stat-icon" aria-hidden="true">
                 ⌂
@@ -34,14 +33,13 @@
         </div>
         <div class="card stat-card">
             <span class="stat-label">
-                Visites à
-                confirmer
+                <?= e(traduire('dashboard.visits_to_confirm')) ?>
             </span>
             <strong>
                 <?= e(count($visites)) ?>
             </strong>
             <small>
-                De nouvelles rencontres
+                <?= e(traduire('dashboard.new_meetings')) ?>
             </small>
             <span class="stat-icon amber" aria-hidden="true">
                 ◷
@@ -49,14 +47,13 @@
         </div>
         <div class="card stat-card">
             <span class="stat-label">
-                Incidents
-                ouverts
+                <?= e(traduire('dashboard.open_incidents')) ?>
             </span>
             <strong>
                 <?= e(count($incidents)) ?>
             </strong>
             <small>
-                Votre attention est attendue
+                <?= e(traduire('dashboard.attention_required')) ?>
             </small>
             <span class="stat-icon purple" aria-hidden="true">
                 !
@@ -64,13 +61,13 @@
         </div>
         <div class="card stat-card">
             <span class="stat-label">
-                Loyers en retard
+                <?= e(traduire('dashboard.overdue_rent')) ?>
             </span>
             <strong class="stat-money">
                 <?= e(money($totalRetard)) ?>
             </strong>
             <small>
-                Montant restant à régulariser
+                <?= e(traduire('dashboard.amount_to_regularize')) ?>
             </small>
             <span class="stat-icon red" aria-hidden="true">
                 ↗
@@ -87,26 +84,26 @@
         <div class="section-heading">
             <div>
                 <h2>
-                    Mes biens
+                    <?= e(traduire('properties.mine')) ?>
                 </h2>
                 <p class="muted">
-                    Chaque bien, son statut, ses prochaines opportunités.
+                    <?= e(traduire('properties.agent_copy')) ?>
                 </p>
             </div>
             <a class="text-link" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
-                Ajouter un bien +
+                <?= e(traduire('properties.add')) ?>
             </a>
         </div>
         <?php if (empty($biens)): ?>
             <div class="empty-state">
                 <h3>
-                    Votre portefeuille commence ici
+                    <?= e(traduire('properties.none_agent')) ?>
                 </h3>
                 <p>
-                    Publiez votre premier bien pour recevoir des demandes de visite.
+                    <?= e(traduire('properties.first_copy')) ?>
                 </p>
                 <a class="button" href="<?= e(base_url('/agent/biens/nouveau')) ?>">
-                    Ajouter mon premier bien
+                    <?= e(traduire('properties.add_first')) ?>
                 </a>
             </div>
         <?php else: ?>
@@ -115,16 +112,16 @@
                     <thead>
                         <tr>
                             <th>
-                                Bien
+                                <?= e(traduire('properties.property')) ?>
                             </th>
                             <th>
-                                Type / surface
+                                <?= e(traduire('properties.type_area')) ?>
                             </th>
                             <th>
-                                Loyer mensuel
+                                <?= e(traduire('properties.monthly_rent')) ?>
                             </th>
                             <th>
-                                Statut
+                                <?= e(traduire('properties.status')) ?>
                             </th>
                             <th>
                             </th>
@@ -149,7 +146,7 @@
                                         <?= e($bien->surface_m2) ?>
                                         m² ·
                                         <?= e($bien->nb_pieces) ?>
-                                        pièces
+                                        <?= e(traduire('common.rooms')) ?>
                                     </small>
                                 </td>
                                 <td class="nowrap">
@@ -162,12 +159,12 @@
                                 </td>
                                 <td>
                                     <div class="row-actions">
-                                        <a class="text-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>">Voir ↗</a>
+                                        <a class="text-link" href="<?= e(base_url('/biens/' . $bien->id)) ?>"><?= e(traduire('properties.view')) ?></a>
                                         <a class="text-link"
-                                            href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">Modifier</a>
+                                            href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>"><?= e(traduire('properties.edit')) ?></a>
                                         <?php if ($bien->statut != 'LOUE'): ?>
                                             <a class="text-link archive-link"
-                                                href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>">Archiver</a>
+                                                href="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>"><?= e(traduire('properties.archive')) ?></a>
                                         <?php endif; ?>
                                     </div>
                                 </td>
@@ -184,20 +181,20 @@
         <div class="section-heading">
             <div>
                 <h2>
-                    Demandes de visite
+                    <?= e(traduire('visits.requests')) ?>
                 </h2>
                 <p class="muted">
-                    Confirmez un créneau, puis préparez le bail.
+                    <?= e(traduire('visits.agent_copy')) ?>
                 </p>
             </div>
             <span class="result-count">
-                <?= e(count($visites)) ?> visite<?= count($visites) > 1 ? 's' : '' ?>
+                <?= e(traduire('visits.count', ['count' => count($visites)])) ?>
             </span>
         </div>
         <?php if (empty($visites)): ?>
             <div class="empty-state compact">
                 <p>
-                    Aucune demande de visite pour le moment.
+                    <?= e(traduire('visits.none_agent')) ?>
                 </p>
             </div>
         <?php else: ?>
@@ -206,19 +203,19 @@
                     <thead>
                         <tr>
                             <th>
-                                Bien / client
+                                <?= e(traduire('visits.property_client')) ?>
                             </th>
                             <th>
-                                Créneau souhaité
+                                <?= e(traduire('visits.desired_slot')) ?>
                             </th>
                             <th>
-                                Message
+                                <?= e(traduire('visits.message')) ?>
                             </th>
                             <th>
-                                Statut
+                                <?= e(traduire('common.status')) ?>
                             </th>
                             <th>
-                                Action
+                                <?= e(traduire('visits.action')) ?>
                             </th>
                         </tr>
                     </thead>
@@ -241,7 +238,7 @@
                                     <?= e(display_date($visite->date_visite, true)) ?>
                                 </td>
                                 <td class="message-cell">
-                                    <?= e($visite->message_client ?: '—') ?>
+                                    <?= e($visite->message_client ?: traduire('common.none')) ?>
                                 </td>
                                 <td>
                                     <span class="badge <?= e(strtolower($visite->statut)) ?>">
@@ -253,13 +250,13 @@
                                         <form method="post" action="<?= e(base_url('/agent/visites/' . $visite->id . '/confirmer')) ?>">
                                             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                             <button class="button button-small" type="submit">
-                                                Confirmer
+                                                <?= e(traduire('visits.confirm')) ?>
                                             </button>
                                         </form>
                                     <?php elseif ($visite->bien_statut === 'DISPONIBLE' && $visite->statut === 'CONFIRMEE'): ?>
                                         <a class="button button-small button-light"
                                             href="<?= e(base_url('/agent/visites/' . $visite->id . '/contrat')) ?>">
-                                            Créer le bail →
+                                            <?= e(traduire('visits.create_lease')) ?>
                                         </a>
                                     <?php else: ?>
                                         <span class="muted">
@@ -280,17 +277,17 @@
         <div class="section-heading">
             <div>
                 <h2>
-                    Contrats de location
+                    <?= e(traduire('contracts.rental')) ?>
                 </h2>
                 <p class="muted">
-                    Les engagements qui font vivre votre portefeuille.
+                    <?= e(traduire('contracts.agent_copy')) ?>
                 </p>
             </div>
         </div>
         <?php if (empty($contrats)): ?>
             <div class="empty-state compact">
                 <p>
-                    Créez votre premier bail depuis une visite confirmée.
+                    <?= e(traduire('contracts.none_agent')) ?>
                 </p>
             </div>
         <?php else: ?>
@@ -299,22 +296,22 @@
                     <thead>
                         <tr>
                             <th>
-                                Bail / bien
+                                <?= e(traduire('contracts.lease_property')) ?>
                             </th>
                             <th>
-                                Locataire
+                                <?= e(traduire('contracts.tenant')) ?>
                             </th>
                             <th>
-                                Début
+                                <?= e(traduire('contracts.start')) ?>
                             </th>
                             <th>
-                                Loyer / échéance
+                                <?= e(traduire('contracts.rent_due')) ?>
                             </th>
                             <th>
-                                Caution versée
+                                <?= e(traduire('contracts.deposit')) ?>
                             </th>
                             <th>
-                                Statut
+                                <?= e(traduire('common.status')) ?>
                             </th>
                         </tr>
                     </thead>
@@ -339,9 +336,7 @@
                                 <td class="nowrap">
                                     <?= e(money($contrat->loyer_fixe)) ?>
                                     <small>
-                                        Le
-                                        <?= e($contrat->jour_echeance) ?>
-                                        de chaque mois
+                                        <?= e(traduire('contracts.due_day', ['day' => $contrat->jour_echeance])) ?>
                                     </small>
                                 </td>
                                 <td class="nowrap">
@@ -365,21 +360,21 @@
         <div class="section-heading">
             <div>
                 <h2>
-                    Suivi des loyers
+                    <?= e(traduire('rents.tracking')) ?>
                 </h2>
                 <p class="muted">
-                    Les échéances et les règlements de vos locataires.
+                    <?= e(traduire('rents.agent_copy')) ?>
                 </p>
             </div>
             <span class="badge en_retard">
                 <?= e(money($totalRetard)) ?>
-                en retard
+                <?= e(money($totalRetard)) ?> <?= e(traduire('status.EN_RETARD')) ?>
             </span>
         </div>
         <?php if (empty($loyers)): ?>
             <div class="empty-state compact">
                 <p>
-                    Aucune échéance à afficher.
+                    <?= e(traduire('rents.none')) ?>
                 </p>
             </div>
         <?php else: ?>
@@ -388,22 +383,22 @@
                     <thead>
                         <tr>
                             <th>
-                                Bien / locataire
+                                <?= e(traduire('rents.property_tenant')) ?>
                             </th>
                             <th>
-                                Mois
+                                <?= e(traduire('rents.month')) ?>
                             </th>
                             <th>
-                                Montant
+                                <?= e(traduire('rents.amount')) ?>
                             </th>
                             <th>
-                                Échéance
+                                <?= e(traduire('rents.due_date')) ?>
                             </th>
                             <th>
-                                Règlement
+                                <?= e(traduire('rents.payment')) ?>
                             </th>
                             <th>
-                                Statut
+                                <?= e(traduire('common.status')) ?>
                             </th>
                         </tr>
                     </thead>
@@ -420,7 +415,7 @@
                                     </small>
                                 </td>
                                 <td>
-                                    <?= e($loyer->mois_concerne) ?>
+                                    <?= e(display_month($loyer->mois_concerne)) ?>
                                 </td>
                                 <td class="nowrap">
                                     <?= e(money($loyer->montant)) ?>
@@ -454,20 +449,20 @@
         <div class="section-heading">
             <div>
                 <h2>
-                    Incidents et interventions
+                    <?= e(traduire('issues.title')) ?>
                 </h2>
                 <p class="muted">
-                    Gardez le lien et apportez une réponse à chaque signalement.
+                    <?= e(traduire('issues.copy')) ?>
                 </p>
             </div>
             <span class="result-count">
-                <?= e($open) ?> ouvert<?= $open > 1 ? 's' : '' ?>
+                <?= e(traduire('issues.open_count', ['count' => $open])) ?>
             </span>
         </div>
         <?php if (empty($incidents)): ?>
             <div class="empty-state compact">
                 <p>
-                    Aucun incident signalé. Tout va bien.
+                    <?= e(traduire('issues.none')) ?>
                 </p>
             </div>
         <?php else: ?>
@@ -476,19 +471,19 @@
                     <thead>
                         <tr>
                             <th>
-                                Signalement
+                                <?= e(traduire('client.report')) ?>
                             </th>
                             <th>
-                                Bien / locataire
+                                <?= e(traduire('issues.property_tenant')) ?>
                             </th>
                             <th>
-                                Priorité
+                                <?= e(traduire('client.priority')) ?>
                             </th>
                             <th>
-                                Statut
+                                <?= e(traduire('common.status')) ?>
                             </th>
                             <th>
-                                Résolution
+                                <?= e(traduire('issues.resolution')) ?>
                             </th>
                         </tr>
                     </thead>
@@ -530,13 +525,12 @@
                                             class="form-stack tight">
                                             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                             <label class="sr-only" for="resolution-<?= e($incident->id) ?>">
-                                                Commentaire de
-                                                résolution
+                                                <?= e(traduire('issues.resolution_comment')) ?>
                                             </label>
                                             <textarea id="resolution-<?= e($incident->id) ?>" name="commentaire_resolution"
-                                                placeholder="Décrivez l’intervention…" rows="2" required></textarea>
+                                                placeholder="<?= e(traduire('issues.resolution_placeholder')) ?>" rows="2" required></textarea>
                                             <button class="button button-small button-light" type="submit">
-                                                Marquer comme résolu
+                                                <?= e(traduire('issues.mark_resolved')) ?>
                                             </button>
                                         </form>
                                     <?php else: ?>

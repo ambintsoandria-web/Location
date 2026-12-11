@@ -33,17 +33,17 @@ class AgentController
         $db = Flight::db();
         $visite = (new Visite($db))->getDetailsById($id);
         if (!$visite) {
-            stop_request(404, 'Visite introuvable.');
+            stop_request(404, traduire('error.visit_not_found'));
         }
 
         $isAdmin = ($_SESSION['role'] ?? '') === 'ADMIN';
         if (!$isAdmin && (int) $visite->agent_id !== (int) $_SESSION['user_id']) {
-            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+            stop_request(403, traduire('error.not_assigned_property'));
         }
 
         $basePath = $isAdmin ? '/admin' : '/agent';
         page('visites/detail', [
-            'title' => 'Détail de la visite',
+            'title' => traduire('visit_detail.history'),
             'visite' => $visite,
             'historique' => (new HistoriqueStatutVisite($db))->getByVisiteId($id),
             'isClient' => false,
@@ -69,17 +69,14 @@ class AgentController
     public function dashboard($section = 'overview')
     {
         $isAdmin = ($_SESSION['role'] ?? '') === 'ADMIN';
-        $titles = ['overview' => 'Tableau de bord', 'biens' => 'Mes biens', 'visites' => 'Mes visites', 'contrats' => 'Contrats de location', 'loyers' => 'Suivi des loyers', 'incidents' => 'Incidents et interventions'];
-        if ($isAdmin) {
-            $titles = [
-                'overview' => 'Vue d’ensemble',
-                'biens' => 'Tous les biens',
-                'visites' => 'Toutes les visites',
-                'contrats' => 'Tous les contrats',
-                'loyers' => 'Tous les loyers',
-                'incidents' => 'Incidents et interventions',
-            ];
-        }
+        $titles = [
+            'overview' => traduire('dashboard.overview'),
+            'biens' => traduire($isAdmin ? 'properties.all' : 'properties.mine'),
+            'visites' => traduire($isAdmin ? 'visits.all' : 'visits.requests'),
+            'contrats' => traduire($isAdmin ? 'contracts.all' : 'contracts.rental'),
+            'loyers' => traduire($isAdmin ? 'rents.all' : 'rents.tracking'),
+            'incidents' => traduire('issues.title'),
+        ];
         $db = Flight::db();
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
@@ -92,11 +89,11 @@ class AgentController
             $anneeDemandee = $_GET['annee'] ?? null;
             if ($anneeDemandee !== null && $anneeDemandee !== '') {
                 if (!is_string($anneeDemandee) || !preg_match('/\A\d{4}\z/', $anneeDemandee)) {
-                    stop_request(422, 'Sélectionnez une année valide.');
+                    stop_request(422, traduire('error.year_invalid'));
                 }
                 $annee = (int) $anneeDemandee;
                 if ($annee < 2000 || $annee > $anneeCourante) {
-                    stop_request(422, 'L’année doit être comprise entre 2000 et l’année en cours.');
+                    stop_request(422, traduire('error.year_range'));
                 }
             }
 
@@ -108,10 +105,9 @@ class AgentController
                 $maxPaiementMensuel = max($maxPaiementMensuel, $mois->total);
                 $totalPaiements += $mois->total;
             }
-            $libellesMois = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
             foreach ($evolutionPaiements as $mois) {
                 $date = \DateTimeImmutable::createFromFormat('!Y-m', $mois->month);
-                $mois->label = $libellesMois[(int) $date->format('n') - 1];
+                $mois->label = traduire('month_short.' . $date->format('m'));
                 $mois->height = $maxPaiementMensuel > 0 && $mois->total > 0
                     ? max(2, round($mois->total / $maxPaiementMensuel * 100, 2))
                     : 0;
@@ -121,16 +117,20 @@ class AgentController
         $visite = new Visite($db);
         $contrat = new Contrat($db);
         $incidents = new Incident($db);
-        $isFilteredList = in_array($section, ['biens', 'visites', 'contrats', 'loyers'], true);
+        $isFilteredList = in_array($section, ['biens', 'visites', 'contrats', 'loyers', 'incidents'], true);
         $biens = [];
         $visites = [];
         $contrats = [];
+        $incidentList = [];
         $loyers = [];
         $agents = [];
         $types = [];
         $filters = [
             'q' => query_input('q'),
             'statut' => query_input('statut'),
+            'date' => query_input('date'),
+            'date_debut' => query_input('date_debut'),
+            'date_fin' => query_input('date_fin'),
             'agent_id' => query_input('agent_id'),
             'tri' => query_input('tri') ?: 'recent',
             'type_bien' => query_input('type_bien'),
@@ -149,16 +149,18 @@ class AgentController
         if ($isFilteredList) {
             $agents = $isAdmin ? (new User($db))->getAgentsForFilter() : [];
             $statusOptions = [
-                'biens' => ['DISPONIBLE' => 'Disponibles', 'LOUE' => 'Loués', 'MAINTENANCE' => 'En maintenance'],
-                'visites' => ['EN_ATTENTE' => 'En attente', 'CONFIRMEE' => 'Confirmées', 'EFFECTUEE' => 'Effectuées', 'ANNULEE' => 'Annulées'],
-                'contrats' => ['ACTIF' => 'Actifs', 'TERMINE' => 'Terminés', 'RESILIE' => 'Résiliés'],
-                'loyers' => ['EN_ATTENTE' => 'En attente', 'EN_RETARD' => 'En retard', 'PAYE' => 'Payés'],
+                'biens' => ['DISPONIBLE' => 'status.DISPONIBLE', 'LOUE' => 'status.LOUE', 'MAINTENANCE' => 'status.MAINTENANCE'],
+                'visites' => ['EN_ATTENTE' => 'status.EN_ATTENTE', 'CONFIRMEE' => 'status.CONFIRMEE', 'EFFECTUEE' => 'status.EFFECTUEE', 'ANNULEE' => 'status.ANNULEE'],
+                'contrats' => ['ACTIF' => 'status.ACTIF', 'TERMINE' => 'status.TERMINE', 'RESILIE' => 'status.RESILIE'],
+                'loyers' => ['EN_ATTENTE' => 'status.EN_ATTENTE', 'EN_RETARD' => 'status.EN_RETARD', 'PAYE' => 'status.PAYE'],
+                'incidents' => ['OUVERT' => 'status.OUVERT', 'RESOLU' => 'status.RESOLU'],
             ][$section];
             $sortOptions = [
-                'biens' => ['recent' => 'Plus récents', 'loyer_asc' => 'Loyer croissant', 'loyer_desc' => 'Loyer décroissant'],
-                'visites' => ['recent' => 'Plus récentes', 'date_asc' => 'Date croissante', 'date_desc' => 'Date décroissante'],
-                'contrats' => ['recent' => 'Plus récents', 'date_asc' => 'Date de début croissante', 'date_desc' => 'Date de début décroissante'],
-                'loyers' => ['recent' => 'Plus récents', 'due_asc' => 'Échéance croissante', 'due_desc' => 'Échéance décroissante'],
+                'biens' => ['recent' => 'sort.newest', 'loyer_asc' => 'sort.rent_asc', 'loyer_desc' => 'sort.rent_desc'],
+                'visites' => ['recent' => 'sort.newest', 'date_asc' => 'sort.date_asc', 'date_desc' => 'sort.date_desc'],
+                'contrats' => ['recent' => 'sort.newest', 'date_asc' => 'sort.start_asc', 'date_desc' => 'sort.start_desc'],
+                'loyers' => ['recent' => 'sort.newest', 'due_asc' => 'sort.due_asc', 'due_desc' => 'sort.due_desc'],
+                'incidents' => ['recent' => 'sort.newest', 'date_asc' => 'sort.date_asc', 'date_desc' => 'sort.date_desc'],
             ][$section];
 
             if (!isset($sortOptions[$filters['tri']])) {
@@ -166,6 +168,16 @@ class AgentController
             }
             if (!isset($statusOptions[$filters['statut']])) {
                 $filters['statut'] = '';
+            }
+            if ($section === 'visites' && $filters['date'] !== '' && !valid_date($filters['date'])) {
+                $filters['date'] = '';
+            }
+            if ($section === 'incidents') {
+                foreach (['date_debut', 'date_fin'] as $dateFilter) {
+                    if ($filters[$dateFilter] !== '' && !valid_date($filters[$dateFilter])) {
+                        $filters[$dateFilter] = '';
+                    }
+                }
             }
             if (!$isAdmin || ($filters['agent_id'] !== '' && !ctype_digit($filters['agent_id']))) {
                 $filters['agent_id'] = '';
@@ -196,20 +208,25 @@ class AgentController
                 $pages = max(1, (int) ceil($total / 10));
                 $pageNumber = min($pages, max(1, (int) query_input('page')));
                 $contrats = $contrat->getListPage($filters, $pageNumber, $listAgentId);
+            } elseif ($section === 'incidents') {
+                $total = $incidents->getListCount($filters, $listAgentId);
+                $pages = max(1, (int) ceil($total / 10));
+                $pageNumber = min($pages, max(1, (int) query_input('page')));
+                $incidentList = $incidents->getListPage($filters, $pageNumber, $listAgentId);
             } else {
                 $filterMonthOptions = [
-                    ['value' => '01', 'label' => 'Janvier'],
-                    ['value' => '02', 'label' => 'Février'],
-                    ['value' => '03', 'label' => 'Mars'],
-                    ['value' => '04', 'label' => 'Avril'],
-                    ['value' => '05', 'label' => 'Mai'],
-                    ['value' => '06', 'label' => 'Juin'],
-                    ['value' => '07', 'label' => 'Juillet'],
-                    ['value' => '08', 'label' => 'Août'],
-                    ['value' => '09', 'label' => 'Septembre'],
-                    ['value' => '10', 'label' => 'Octobre'],
-                    ['value' => '11', 'label' => 'Novembre'],
-                    ['value' => '12', 'label' => 'Décembre'],
+                    ['value' => '01', 'label' => 'month.01'],
+                    ['value' => '02', 'label' => 'month.02'],
+                    ['value' => '03', 'label' => 'month.03'],
+                    ['value' => '04', 'label' => 'month.04'],
+                    ['value' => '05', 'label' => 'month.05'],
+                    ['value' => '06', 'label' => 'month.06'],
+                    ['value' => '07', 'label' => 'month.07'],
+                    ['value' => '08', 'label' => 'month.08'],
+                    ['value' => '09', 'label' => 'month.09'],
+                    ['value' => '10', 'label' => 'month.10'],
+                    ['value' => '11', 'label' => 'month.11'],
+                    ['value' => '12', 'label' => 'month.12'],
                 ];
                 foreach ($paiement->getAvailableMonths($listAgentId) as $availableMonth) {
                     if (is_string($availableMonth) && preg_match('/\A(\d{4})-(0[1-9]|1[0-2])\z/', $availableMonth, $matches)) {
@@ -247,7 +264,7 @@ class AgentController
             'biens' => $biens,
             'visites' => $visites,
             'contrats' => $contrats,
-            'incidents' => $incidents->getByAgent($userId),
+            'incidents' => $section === 'incidents' ? $incidentList : $incidents->getByAgent($userId),
             'loyers' => $loyers,
             'pending' => $isAdmin ? $visite->getPendingForAdmin() : $visite->getPendingAgent($userId),
             'open' => $incidents->getOpenAgent($userId),
@@ -278,7 +295,7 @@ class AgentController
     public function deleteForm($id)
     {
         $bien = $this->bienForAgent($id);
-        page('agent/delete', ['title' => 'Archiver un bien', 'bien' => $bien]);
+        page('agent/delete', ['title' => traduire('archive.title'), 'bien' => $bien]);
     }
 
     public function deleteBien($id)
@@ -289,7 +306,7 @@ class AgentController
         } catch (\DomainException $error) {
             stop_request($error->getCode(), $error->getMessage());
         }
-        flash('Le bien a été archivé. Son historique est conservé.');
+        flash(traduire('message.property_archived'));
         redirect_to('/agent/biens');
     }
 
@@ -311,7 +328,7 @@ class AgentController
             $this->deleteStoredPhotos($photoPaths);
             throw $error;
         }
-        flash('Le bien a été publié.');
+        flash(traduire('message.property_published'));
         redirect_to('/agent/biens');
     }
 
@@ -350,7 +367,7 @@ class AgentController
             throw $error;
         }
         $this->deleteStoredPhotos($removedPhotoPaths);
-        flash('Les informations du bien ont été mises à jour.');
+        flash(traduire('message.property_updated'));
         redirect_to('/biens/' . $bien->id);
     }
 
@@ -358,17 +375,17 @@ class AgentController
     {
         $visite = (new Visite(Flight::db()))->getById($id);
         if (!$visite->id) {
-            stop_request(404, 'Visite introuvable.');
+            stop_request(404, traduire('error.visit_not_found'));
         }
         $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $visite->bien_id);
         if (!$bien->id) {
-            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+            stop_request(403, traduire('error.not_assigned_property'));
         }
         if ($visite->statut !== 'EN_ATTENTE' || $bien->statut !== 'DISPONIBLE') {
-            stop_request(409, 'Cette visite ne peut plus être confirmée.');
+            stop_request(409, traduire('error.visit_unconfirmable'));
         }
         $visite->markConfirmee($_SESSION['user_id']);
-        flash('La visite est confirmée.');
+        flash(traduire('message.visit_confirmed'));
         redirect_to('/agent/visites');
     }
 
@@ -376,17 +393,17 @@ class AgentController
     {
         $visite = (new Visite(Flight::db()))->getById($id);
         if (!$visite->id) {
-            stop_request(404, 'Visite introuvable.');
+            stop_request(404, traduire('error.visit_not_found'));
         }
         $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $visite->bien_id);
         if (!$bien->id) {
-            stop_request(403, 'Cette visite ne concerne pas un de vos biens.');
+            stop_request(403, traduire('error.not_assigned_property'));
         }
         if ($visite->statut !== 'EN_ATTENTE' || $bien->statut !== 'DISPONIBLE') {
-            stop_request(409, 'Cette visite ne peut plus être confirmée.');
+            stop_request(409, traduire('error.visit_unconfirmable'));
         }
         $visite->markRefused($_SESSION['user_id']);
-        flash('La visite est confirmée.');
+        flash(traduire('message.visit_confirmed'));
         redirect_to('/agent/visites');
     }
 
@@ -394,18 +411,18 @@ class AgentController
     {
         $visite = (new Visite(Flight::db()))->getById($id);
         if (!$visite->id) {
-            stop_request(404, 'Visite introuvable.');
+            stop_request(404, traduire('error.visit_not_found'));
         }
         $bien = (new Bien(Flight::db()))->getBienAgent($_SESSION['user_id'], $visite->bien_id);
         if (!$bien->id) {
-            stop_request(403, 'Ce bien ne vous appartient pas.');
+            stop_request(403, traduire('error.not_owner'));
         }
         if ($visite->statut !== 'CONFIRMEE' || $bien->statut !== 'DISPONIBLE') {
-            stop_request(409, 'Une visite confirmée sur un bien disponible est nécessaire.');
+            stop_request(409, traduire('error.confirmed_visit_required'));
         }
         $client = (new User(Flight::db()))->getClientActif($visite->client_id);
         if (!$client->id) {
-            stop_request(409, 'Ce client n’est plus disponible.');
+            stop_request(409, traduire('error.client_unavailable'));
         }
         return ['visite' => $visite, 'bien' => $bien, 'client' => $client];
     }
@@ -441,7 +458,7 @@ class AgentController
         } catch (\DomainException $error) {
             stop_request($error->getCode(), $error->getMessage());
         }
-        flash('Le bail est créé et la première échéance a été ajoutée.');
+        flash(traduire('message.lease_created'));
         redirect_to('/agent/contrats');
     }
 
@@ -449,27 +466,27 @@ class AgentController
     {
         $incident = (new Incident(Flight::db()))->getById($id);
         if (!$incident->id) {
-            stop_request(404, 'Incident introuvable.');
+            stop_request(404, traduire('error.incident_not_found'));
         }
         $contrat = (new Contrat(Flight::db()))->getByAgentId($_SESSION['user_id'], $incident->contrat_id);
         if (!$contrat->id) {
-            stop_request(403, 'Cet incident ne concerne pas un de vos contrats.');
+            stop_request(403, traduire('error.incident_not_owned'));
         }
         if ($incident->statut === 'RESOLU') {
-            stop_request(409, 'Cet incident est déjà résolu.');
+            stop_request(409, traduire('error.incident_resolved'));
         }
         if (input('commentaire_resolution') === '') {
-            stop_request(422, 'Précisez comment l’incident a été résolu.');
+            stop_request(422, traduire('error.resolution_required'));
         }
         $incident->markResolu(input('commentaire_resolution'));
-        flash('L’incident a été résolu.');
+        flash(traduire('message.incident_resolved'));
         redirect_to('/agent/incidents');
     }
 
     private function renderBienForm($bien, $photos, $error, $isEdit, $status = 200, $removePhotoIds = [])
     {
         page('agent/bien', [
-            'title' => $isEdit ? 'Modifier le bien' : 'Ajouter un bien',
+            'title' => traduire($isEdit ? 'property_form.edit_title' : 'property_form.add_title'),
             'error' => $error,
             'types' => (new TypeBien(Flight::db()))->getAll(),
             'bien' => $bien,
@@ -483,7 +500,7 @@ class AgentController
     {
         $requested = $_POST['remove_photos'] ?? [];
         if (!is_array($requested)) {
-            return ['ids' => [], 'selected' => [], 'error' => 'La sélection des photos à supprimer est invalide.'];
+            return ['ids' => [], 'selected' => [], 'error' => traduire('upload.selection_invalid')];
         }
 
         $existingIds = [];
@@ -494,7 +511,7 @@ class AgentController
         $ids = [];
         foreach ($requested as $id) {
             if (!is_string($id) || !ctype_digit($id) || (int) $id < 1 || !isset($existingIds[(string) (int) $id])) {
-                return ['ids' => [], 'selected' => [], 'error' => 'La sélection des photos à supprimer est invalide.'];
+                return ['ids' => [], 'selected' => [], 'error' => traduire('upload.selection_invalid')];
             }
             $ids[(int) $id] = true;
         }
@@ -512,9 +529,9 @@ class AgentController
 
         $existing = (new Bien(Flight::db()))->getById($id);
         if (!$existing->id || $existing->deleted_at !== null) {
-            stop_request(404, 'Bien introuvable.');
+            stop_request(404, traduire('error.property_not_found'));
         }
-        stop_request(403, 'Vous ne gérez pas ce bien.');
+        stop_request(403, traduire('error.not_manage_property'));
     }
 
     private function bienData()
@@ -545,7 +562,7 @@ class AgentController
             || !is_array($uploads['tmp_name'])
             || !is_array($uploads['size'])
         ) {
-            return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+            return ['files' => [], 'error' => traduire('upload.invalid')];
         }
 
         $allowedTypes = [
@@ -558,7 +575,7 @@ class AgentController
 
         foreach ($uploads['error'] as $index => $uploadError) {
             if (!is_numeric($uploadError)) {
-                return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+                return ['files' => [], 'error' => traduire('upload.invalid')];
             }
             $uploadError = (int) $uploadError;
             if ($uploadError === UPLOAD_ERR_NO_FILE) {
@@ -574,27 +591,27 @@ class AgentController
             $temporaryPath = $uploads['tmp_name'][$index] ?? '';
             $size = $uploads['size'][$index] ?? 0;
             if (!is_string($temporaryPath) || !is_numeric($size) || (int) $size < 1) {
-                return ['files' => [], 'error' => 'Le téléversement des photos est invalide.'];
+                return ['files' => [], 'error' => traduire('upload.invalid')];
             }
             if ((int) $size > self::MAX_PHOTO_BYTES) {
-                return ['files' => [], 'error' => 'Chaque photo doit peser au maximum 5 Mo.'];
+                return ['files' => [], 'error' => traduire('upload.too_large')];
             }
             if (!is_uploaded_file($temporaryPath)) {
-                return ['files' => [], 'error' => 'Le fichier téléversé est invalide.'];
+                return ['files' => [], 'error' => traduire('upload.file_invalid')];
             }
 
             $imageInfo = @getimagesize($temporaryPath);
             $mimeType = $finfo->file($temporaryPath);
             if (!$imageInfo || !isset($allowedTypes[$mimeType]) || ($imageInfo['mime'] ?? '') !== $mimeType) {
-                return ['files' => [], 'error' => 'Utilisez uniquement des images JPG, PNG ou WEBP valides.'];
+                return ['files' => [], 'error' => traduire('upload.type_invalid')];
             }
             if ($imageInfo[0] > 10000 || $imageInfo[1] > 10000 || $imageInfo[0] * $imageInfo[1] > 40000000) {
-                return ['files' => [], 'error' => 'La résolution de la photo est trop élevée.'];
+                return ['files' => [], 'error' => traduire('upload.resolution_too_large')];
             }
 
             $files[] = ['temporaryPath' => $temporaryPath, 'extension' => $allowedTypes[$mimeType]];
             if (count($files) > $maximum) {
-                return ['files' => [], 'error' => 'Un bien ne peut pas avoir plus de 10 photos.'];
+                return ['files' => [], 'error' => traduire('upload.max_photos')];
             }
         }
 
@@ -644,13 +661,13 @@ class AgentController
         $types = new TypeBien(Flight::db());
         $error = '';
         if (input('titre') === '' || input('quartier') === '' || input('adresse') === '') {
-            $error = 'Le titre, le quartier et l’adresse sont obligatoires.';
+            $error = traduire('error.property_required_fields');
         } elseif (!$types->isValid(input('type_bien'))) {
-            $error = 'Choisissez un type de bien valide.';
+            $error = traduire('error.property_type_invalid');
         } elseif (!valid_amount(input('surface_m2')) || !valid_amount(input('loyer_mensuel')) || !valid_amount(input('caution'), true)) {
-            $error = 'Vérifiez la surface, le loyer et la caution.';
+            $error = traduire('error.property_amounts_invalid');
         } elseif (!ctype_digit(input('nb_pieces')) || (int) input('nb_pieces') < 1) {
-            $error = 'Le bien doit avoir au moins une pièce.';
+            $error = traduire('error.property_rooms_required');
         }
         return $error;
     }
@@ -659,11 +676,11 @@ class AgentController
     {
         $error = '';
         if (!valid_date(input('date_debut'))) {
-            $error = 'Indiquez une date de début valide.';
+            $error = traduire('error.lease_start_invalid');
         } elseif (!ctype_digit(input('jour_echeance')) || (int) input('jour_echeance') < 1 || (int) input('jour_echeance') > 28) {
-            $error = 'Le jour d’échéance doit être compris entre 1 et 28.';
+            $error = traduire('error.lease_due_day_invalid');
         } elseif (!valid_amount(input('loyer_fixe')) || !valid_amount(input('caution_versee'), true)) {
-            $error = 'Vérifiez le montant du loyer et de la caution versée.';
+            $error = traduire('error.lease_amounts_invalid');
         }
         return $error;
     }

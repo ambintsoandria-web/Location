@@ -1,33 +1,31 @@
 <div class="auth-layout">
     <section class="auth-story">
         <span class="eyebrow">
-            VOTRE IMMOBILIER, SIMPLEMENT
+            <?= e(traduire('auth.login.story_eyebrow')) ?>
         </span>
         <h1>
-            Un chez-vous.
-            <br>
-            Tout commence ici.
+            <?= e(traduire('auth.login.story_title')) ?>
         </h1>
         <p>
-            Vos visites, votre logement et vos échanges avec votre agent. Tout est réuni dans un seul espace.
+            <?= e(traduire('auth.login.story_copy')) ?>
         </p>
-        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="Illustration d’une résidence moderne"
+        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="<?= e(traduire('auth.login.story_eyebrow')) ?>"
             width="600" height="390">
         <div class="story-caption">
             <span class="status-dot">
             </span>
-            De la première visite à votre installation.
+            <?= e(traduire('auth.login.story_caption')) ?>
         </div>
     </section>
     <section class="auth-card card">
         <span class="eyebrow">
-            RÉINITIALISATION DU MOT DE PASSE
+            <?= e(traduire('auth.reset.eyebrow')) ?>
         </span>
         <h2>
-            Mot de passe oublié ?
+            <?= e(traduire('auth.reset.title')) ?>
         </h2>
         <p class="muted">
-            Saisissez votre adresse email et nous vous enverra un lien pour réinitialiser votre mot de passe.
+            <?= e(traduire('auth.reset.copy')) ?>
         </p>
         <?php if (isset($success) && $success !== ''): ?>
             <div class="alert alert-success" role="status">
@@ -42,18 +40,18 @@
         <form action="<?= e(base_url('/reinit-password')) ?>" method="post" class="form-stack">
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <label for="email">
-                Adresse email
+                <?= e(traduire('common.email')) ?>
                 <input id="email" type="email" name="email" value="<?= e(input('email')) ?>" required
-                    autocomplete="email" placeholder="vous@exemple.com">
+                    autocomplete="email" placeholder="<?= e(traduire('common.email_placeholder')) ?>">
             </label>
             <button class="button button-full" type="submit">
-                <?= (isset($envoye) && $envoye) ? "Renvoyer" : "Envoyer" ?> le lien
+                <?= e(traduire(isset($envoye) && $envoye ? 'auth.reset.resend' : 'auth.reset.send')) ?>
             </button>
         </form>
         <p class="auth-switch">
-            Vous vous souvenez du mot de passe ?
+            <?= e(traduire('auth.reset.remember')) ?>
             <a href="<?= e(base_url('/login')) ?>">
-                Se connecter
+                <?= e(traduire('common.login')) ?>
             </a>
         </p>
     </section>

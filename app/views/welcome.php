@@ -1,4 +1,6 @@
-<h1>Welcome to the FlightPHP Skeleton Example!</h1>
+<h1><?= e(traduire('welcome.title')) ?></h1>
 <?php if(!empty($message)) { ?>
-<h3><?=$message?></h3>
+<h3><?= e($message) ?></h3>
+<?php } else { ?>
+<h3><?= e(traduire('welcome.message')) ?></h3>
 <?php } ?>

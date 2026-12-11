@@ -1,23 +1,22 @@
-<a class="back-link" href="<?= e(base_url('/profil')) ?>">← Mon profil</a>
+<a class="back-link" href="<?= e(base_url('/profil')) ?>">← <?= e(traduire('common.profile')) ?></a>
 <section class="card confirmation-card">
-    <span class="eyebrow">BOÎTE EMAIL LOCALE · DÉMONSTRATION</span>
-    <h1>Vérifiez votre adresse email</h1>
+    <span class="eyebrow"><?= e(traduire('verification.demo_label')) ?></span>
+    <h1><?= e(traduire('verification.title')) ?></h1>
     <p><strong><?= e($user->pending_email ?: $user->email) ?></strong></p>
     <?php if ($user->pending_email): ?>
-        <p>L’adresse actuelle <?= e($user->email) ?> reste active jusqu’à la confirmation de la nouvelle.</p><?php endif; ?>
+        <p><?= e(traduire('verification.current_email_note', ['email' => $user->email])) ?></p><?php endif; ?>
     <?php if ($user->email_verifie && !$user->pending_email): ?>
-        <div class="alert alert-success">Votre adresse email est vérifiée.</div>
+        <div class="alert alert-success"><?= e(traduire('verification.success')) ?></div>
     <?php else: ?>
         <?php if ($mail && $mail['email'] === ($user->pending_email ?: $user->email)): ?>
             <div class="info-box">
-                <h2><?= e($mail['subject']) ?></h2>
-                <p>Cliquez sur le lien ci-dessous pour confirmer votre adresse. Ce lien est valable 24 heures et ne peut être
-                    utilisé qu’une fois.</p><a class="button" href="<?= e($mail['link']) ?>">Vérifier mon adresse email</a>
+                <h2><?= e(traduire('verification.email_subject')) ?></h2>
+                <p><?= e(traduire('verification.instructions')) ?></p><a class="button" href="<?= e($mail['link']) ?>"><?= e(traduire('verification.action')) ?></a>
             </div>
         <?php endif; ?>
         <form method="post" action="<?= e(base_url('/resend-verification')) ?>" class="form-actions">
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-            <button class="button button-light" type="submit">Générer un nouveau lien</button>
+            <button class="button button-light" type="submit"><?= e(traduire('verification.generate_link')) ?></button>
         </form>
     <?php endif; ?>
 </section>

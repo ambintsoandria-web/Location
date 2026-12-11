@@ -1,32 +1,32 @@
 <div class="dashboard-heading">
     <div>
         <span class="eyebrow">
-            ESPACE LOCATAIRE
+            <?= e(traduire('client.workspace')) ?>
         </span>
         <?php if ($section === 'overview'): ?>
-            <h1>Bienvenue, <?= e($_SESSION['prenom'] ?? '') ?><span class="heading-dot">.</span></h1>
+            <h1><?= e(traduire('dashboard.greeting', ['name' => $_SESSION['prenom'] ?? ''])) ?><span class="heading-dot">.</span></h1>
         <?php else: ?>
             <h1><?= e($sectionTitle) ?></h1>
         <?php endif; ?>
         <p class="muted">
-            Votre logement et vos démarches, en toute simplicité.
+            <?= e(traduire('client.copy')) ?>
         </p>
     </div>
     <a class="button button-light" href="<?= e(base_url('/biens')) ?>">
-        Explorer les biens ↗
+        <?= e(traduire('client.explore')) ?>
     </a>
 </div>
 <?php if ($section === 'overview'): ?>
 <div class="stats-grid client-stats">
     <div class="card stat-card">
         <span class="stat-label">
-            Mes visites
+            <?= e(traduire('client.visits')) ?>
         </span>
         <strong>
             <?= e(count($visites)) ?>
         </strong>
         <small>
-            Vos rencontres avec les biens
+            <?= e(traduire('client.viewing_relationship')) ?>
         </small>
         <span class="stat-icon" aria-hidden="true">
             ◷
@@ -34,13 +34,13 @@
     </div>
     <div class="card stat-card">
         <span class="stat-label">
-            Mon contrat
+            <?= e(traduire('client.my_contract')) ?>
         </span>
         <strong>
-            <?= $active->id ? 'Actif' : 'À venir' ?>
+            <?= e(traduire($active->id ? 'status.ACTIF' : 'client.upcoming')) ?>
         </strong>
         <small>
-            <?= $active->id ? e($active->numero_bail) : 'Votre prochain chapitre' ?>
+            <?= $active->id ? e($active->numero_bail) : e(traduire('client.next_chapter')) ?>
         </small>
         <span class="stat-icon purple" aria-hidden="true">
             ⌂
@@ -48,13 +48,13 @@
     </div>
     <div class="card stat-card">
         <span class="stat-label">
-            Loyers à régler
+            <?= e(traduire('client.rent_to_pay')) ?>
         </span>
         <strong class="stat-money">
             <?= e(money($totalDu)) ?>
         </strong>
         <small>
-            Le total de vos échéances impayées
+            <?= e(traduire('client.unpaid_total')) ?>
         </small>
         <span class="stat-icon amber" aria-hidden="true">
             ↗
@@ -68,7 +68,7 @@
     <?php if ($active->id): ?>
         <div class="home-contract-intro">
             <span class="eyebrow">
-                VOTRE CHEZ-VOUS
+                <?= e(traduire('client.home')) ?>
             </span>
             <h2>
                 <?= e($activeBien->titre) ?>
@@ -79,13 +79,13 @@
                 <?= e($activeBien->quartier) ?>
             </p>
             <span class="badge actif">
-                Bail actif
+                <?= e(traduire('client.active_lease')) ?>
             </span>
         </div>
         <div class="contract-details">
             <div>
                 <span>
-                    Numéro de bail
+                    <?= e(traduire('client.lease_number')) ?>
                 </span>
                 <strong>
                     <?= e($active->numero_bail) ?>
@@ -93,7 +93,7 @@
             </div>
             <div>
                 <span>
-                    Depuis le
+                    <?= e(traduire('client.since')) ?>
                 </span>
                 <strong>
                     <?= e(display_date($active->date_debut)) ?>
@@ -101,7 +101,7 @@
             </div>
             <div>
                 <span>
-                    Loyer mensuel
+                    <?= e(traduire('client.monthly_rent')) ?>
                 </span>
                 <strong>
                     <?= e(money($active->loyer_fixe)) ?>
@@ -109,17 +109,15 @@
             </div>
             <div>
                 <span>
-                    Échéance mensuelle
+                    <?= e(traduire('client.monthly_due')) ?>
                 </span>
                 <strong>
-                    Le
-                    <?= e($active->jour_echeance) ?>
-                    du mois
+                    <?= e(traduire('client.day_of_month', ['day' => $active->jour_echeance])) ?>
                 </strong>
             </div>
             <div>
                 <span>
-                    Caution versée
+                    <?= e(traduire('client.deposit_paid')) ?>
                 </span>
                 <strong>
                     <?= e(money($active->caution_versee)) ?>
@@ -129,16 +127,16 @@
     <?php else: ?>
         <div class="empty-state">
             <span class="eyebrow">
-                UN NOUVEAU DÉPART
+                <?= e(traduire('client.new_start')) ?>
             </span>
             <h2>
-                Votre futur chez-vous vous attend
+                <?= e(traduire('client.future_home')) ?>
             </h2>
             <p>
-                Choisissez un bien et demandez une visite. Votre contrat apparaîtra ici une fois établi avec votre agent.
+                <?= e(traduire('client.future_home_copy')) ?>
             </p>
             <a class="button" href="<?= e(base_url('/biens')) ?>">
-                Découvrir les biens →
+                <?= e(traduire('client.discover_properties')) ?>
             </a>
         </div>
     <?php endif; ?>
@@ -149,17 +147,17 @@
     <div class="section-heading">
         <div>
             <h2>
-                Mes visites
+                <?= e(traduire('client.visits')) ?>
             </h2>
             <p class="muted">
-                Un premier regard sur votre futur logement.
+                <?= e(traduire('client.viewing_intro')) ?>
             </p>
         </div>
     </div>
     <?php if (empty($visites)): ?>
         <div class="empty-state compact">
             <p>
-                Aucune visite demandée. Commencez par explorer les biens disponibles.
+                <?= e(traduire('client.no_viewings')) ?>
             </p>
         </div>
     <?php else: ?>
@@ -168,13 +166,13 @@
                 <thead>
                     <tr>
                         <th>
-                            Bien
+                            <?= e(traduire('client.property')) ?>
                         </th>
                         <th>
-                            Date souhaitée
+                            <?= e(traduire('client.desired_date')) ?>
                         </th>
                         <th>
-                            Mon message
+                            <?= e(traduire('client.my_message')) ?>
                         </th>
                         <th>
                             Statut
@@ -197,7 +195,7 @@
                                 <?= e(display_date($visite->date_visite, true)) ?>
                             </td>
                             <td class="message-cell">
-                                <?= e($visite->message_client ?: '—') ?>
+                                <?= e($visite->message_client ?: traduire('common.none')) ?>
                             </td>
                             <td>
                                 <span class="badge <?= e(strtolower($visite->statut)) ?>">
@@ -217,21 +215,21 @@
     <div class="section-heading">
         <div>
             <h2>
-                Mes loyers
+                <?= e(traduire('nav.my_rents')) ?>
             </h2>
             <p class="muted">
-                Retrouvez vos échéances et enregistrez vos règlements.
+                <?= e(traduire('client.rent_intro')) ?>
             </p>
         </div>
         <span class="result-count">
             <?= e(money($totalDu)) ?>
-            à régler
+            <?= e(traduire('client.to_pay')) ?>
         </span>
     </div>
     <?php if (empty($loyers)): ?>
         <div class="empty-state compact">
             <p>
-                Vos échéances apparaîtront ici après la création de votre bail.
+                <?= e(traduire('client.rent_empty')) ?>
             </p>
         </div>
     <?php else: ?>
@@ -240,19 +238,19 @@
                 <thead>
                     <tr>
                         <th>
-                            Mois / logement
+                            <?= e(traduire('client.month_property')) ?>
                         </th>
                         <th>
-                            Montant
+                            <?= e(traduire('client.amount')) ?>
                         </th>
                         <th>
-                            Échéance
+                            <?= e(traduire('client.due_date')) ?>
                         </th>
                         <th>
-                            Statut
+                            <?= e(traduire('client.status')) ?>
                         </th>
                         <th>
-                            Règlement
+                            <?= e(traduire('client.payment')) ?>
                         </th>
                     </tr>
                 </thead>
@@ -262,7 +260,7 @@
                         <tr>
                             <td>
                                 <strong>
-                                    <?= e($loyer->mois_concerne) ?>
+                                    <?= e(display_month($loyer->mois_concerne)) ?>
                                 </strong>
                                 <small>
                                     <?= e($loyer->bien_titre) ?>
@@ -284,27 +282,27 @@
                                     <form class="payment-form" method="post" action="<?= e(base_url('/client/loyers/' . $loyer->id . '/payer')) ?>">
                                         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                                         <label class="sr-only" for="mode-<?= e($loyer->id) ?>">
-                                            Mode de paiement
+                                            <?= e(traduire('client.payment_method')) ?>
                                         </label>
                                         <select id="mode-<?= e($loyer->id) ?>" name="mode_paiement" required>
                                             <option value="">
-                                                Mode de paiement
+                                                <?= e(traduire('client.payment_method')) ?>
                                             </option>
                                             <option value="MOBILE_MONEY">
-                                                Mobile money
+                                                <?= e(traduire('client.mobile_money')) ?>
                                             </option>
                                             <option value="VIREMENT">
-                                                Virement
+                                                <?= e(traduire('client.bank_transfer')) ?>
                                             </option>
                                             <option value="ESPECES">
-                                                Espèces
+                                                <?= e(traduire('client.cash')) ?>
                                             </option>
                                             <option value="CHEQUE">
-                                                Chèque
+                                                <?= e(traduire('client.cheque')) ?>
                                             </option>
                                         </select>
                                         <button class="button button-small" type="submit">
-                                            Payer
+                                            <?= e(traduire('client.pay')) ?>
                                         </button>
                                     </form>
                                 <?php else: ?>
@@ -327,22 +325,22 @@
     <div class="section-heading">
         <div>
             <h2>
-                Mes incidents
+                <?= e(traduire('client.incidents')) ?>
             </h2>
             <p class="muted">
-                Un problème dans votre logement ? Gardons le contact.
+                <?= e(traduire('client.incident_intro')) ?>
             </p>
         </div>
         <?php if ($active->id): ?>
             <a class="text-link" href="#signaler">
-                + Signaler un incident
+                <?= e(traduire('client.report_incident')) ?>
             </a>
         <?php endif; ?>
     </div>
     <?php if (empty($incidents)): ?>
         <div class="empty-state compact">
             <p>
-                Aucun incident signalé.
+                <?= e(traduire('client.no_incidents')) ?>
             </p>
         </div>
     <?php else: ?>
@@ -351,16 +349,16 @@
                 <thead>
                     <tr>
                         <th>
-                            Signalement
+                            <?= e(traduire('client.report')) ?>
                         </th>
                         <th>
-                            Priorité
+                            <?= e(traduire('client.priority')) ?>
                         </th>
                         <th>
-                            Statut
+                            <?= e(traduire('client.status')) ?>
                         </th>
                         <th>
-                            Réponse de l’agent
+                            <?= e(traduire('client.agent_response')) ?>
                         </th>
                     </tr>
                 </thead>
@@ -393,12 +391,11 @@
                             </td>
                             <td class="message-cell">
                                 <p class="preserve-lines">
-                                    <?= e($incident->commentaire_resolution ?: 'Votre signalement a été transmis à votre agent.') ?>
+                                    <?= e($incident->commentaire_resolution ?: traduire('client.report_sent')) ?>
                                 </p>
                                 <?php if ($incident->resolved_at): ?>
                                     <small>
-                                        Résolu le
-                                        <?= e(display_date($incident->resolved_at)) ?>
+                                        <?= e(traduire('client.resolved_on', ['date' => display_date($incident->resolved_at)])) ?>
                                     </small>
                                 <?php endif; ?>
                             </td>
@@ -416,13 +413,13 @@
         <div class="section-heading">
             <div>
                 <span class="eyebrow">
-                    NOUS SOMMES À VOTRE ÉCOUTE
+                    <?= e(traduire('client.listening')) ?>
                 </span>
                 <h2>
-                    Signaler un incident
+                    <?= e(traduire('client.report_title')) ?>
                 </h2>
                 <p class="muted">
-                    Votre agent recevra les détails de votre signalement.
+                    <?= e(traduire('client.report_copy')) ?>
                 </p>
             </div>
         </div>
@@ -431,31 +428,31 @@
             <input type="hidden" name="contrat_id" value="<?= e($active->id) ?>">
             <div class="form-grid">
                 <label for="incident_titre">
-                    Titre
-                    <input id="incident_titre" name="titre" required placeholder="Ex. : fuite sous l’évier">
+                    <?= e(traduire('client.title')) ?>
+                    <input id="incident_titre" name="titre" required placeholder="<?= e(traduire('client.title_placeholder')) ?>">
                 </label>
                 <label for="priorite">
-                    Priorité
+                    <?= e(traduire('client.priority')) ?>
                     <select id="priorite" name="priorite">
                         <option value="BASSE">
-                            Basse
+                            <?= e(traduire('status.BASSE')) ?>
                         </option>
                         <option value="NORMALE" selected>
-                            Normale
+                            <?= e(traduire('status.NORMALE')) ?>
                         </option>
                         <option value="URGENTE">
-                            Urgente
+                            <?= e(traduire('status.URGENTE')) ?>
                         </option>
                     </select>
                 </label>
                 <label class="full-width" for="incident_description">
-                    Description
-                    <textarea id="incident_description" name="description" rows="4" required placeholder="Décrivez ce qui se passe et où se situe le problème."></textarea>
+                    <?= e(traduire('client.description')) ?>
+                    <textarea id="incident_description" name="description" rows="4" required placeholder="<?= e(traduire('client.description_placeholder')) ?>"></textarea>
                 </label>
             </div>
             <div class="form-actions">
                 <button class="button" type="submit">
-                    Envoyer le signalement →
+                    <?= e(traduire('client.send_report')) ?>
                 </button>
             </div>
         </form>

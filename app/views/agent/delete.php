@@ -1,16 +1,15 @@
 <a class="back-link" href="<?= e(base_url('/agent/biens')) ?>">
-    ← Retour à mes biens
+    <?= e(traduire('archive.back')) ?>
 </a>
 <section class="card confirmation-card">
     <span class="eyebrow">
-        PRENDRE LE TEMPS DE CONFIRMER
+        <?= e(traduire('archive.eyebrow')) ?>
     </span>
     <h1>
-        Retirer ce bien du catalogue ?
+        <?= e(traduire('archive.title')) ?>
     </h1>
     <p class="muted">
-        Le bien sera archivé et ne sera plus proposé aux visiteurs. Les visites et l’historique de location
-        seront conservés.
+        <?= e(traduire('archive.copy')) ?>
     </p>
     <div class="confirmation-property">
         <span class="badge">
@@ -23,16 +22,16 @@
             <?= e($bien->quartier) ?>
             ·
             <?= e(money($bien->loyer_mensuel)) ?>
-            / mois
+            <?= e(traduire('archive.month')) ?>
         </p>
     </div>
     <form method="post" action="<?= e(base_url('/agent/biens/' . $bien->id . '/supprimer')) ?>" class="form-actions">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
         <a class="button button-light" href="<?= e(base_url('/agent/biens')) ?>">
-            Conserver le bien
+            <?= e(traduire('archive.keep')) ?>
         </a>
         <button class="button button-danger" type="submit">
-            Confirmer l’archivage
+            <?= e(traduire('archive.confirm')) ?>
         </button>
     </form>
 </section>

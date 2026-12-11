@@ -1,33 +1,31 @@
 <div class="auth-layout">
     <section class="auth-story">
         <span class="eyebrow">
-            VOTRE IMMOBILIER, SIMPLEMENT
+            <?= e(traduire('auth.login.story_eyebrow')) ?>
         </span>
         <h1>
-            Un chez-vous.
-            <br>
-            Tout commence ici.
+            <?= e(traduire('auth.login.story_title')) ?>
         </h1>
         <p>
-            Vos visites, votre logement et vos échanges avec votre agent. Tout est réuni dans un seul espace.
+            <?= e(traduire('auth.login.story_copy')) ?>
         </p>
-        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="Illustration d’une résidence moderne"
+        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="<?= e(traduire('auth.login.story_eyebrow')) ?>"
             width="600" height="390">
         <div class="story-caption">
             <span class="status-dot">
             </span>
-            De la première visite à votre installation.
+            <?= e(traduire('auth.login.story_caption')) ?>
         </div>
     </section>
     <section class="auth-card card">
         <span class="eyebrow">
-            RÉINITIALISATION DU MOT DE PASSE
+            <?= e(traduire('auth.reset.eyebrow')) ?>
         </span>
         <h2>
-            Réinitialisation du mot de passe
+            <?= e(traduire('auth.reset.new_password_title')) ?>
         </h2>
         <p class="muted">
-            Saisissez votre nouveau mot de passe.
+            <?= e(traduire('auth.reset.new_password_copy')) ?>
         </p>
         <?php if (isset($error) && $error !== ''): ?>
             <div class="alert alert-error" role="alert">
@@ -38,12 +36,12 @@
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="user_id" value="<?= e($user_id) ?>">
             <label for="mot_de_passe">
-                Mot de passe
+                <?= e(traduire('common.password')) ?>
                 <input id="mot_de_passe" type="password" name="mot_de_passe" required
-                    placeholder="Votre mot de passe">
+                    placeholder="<?= e(traduire('common.password_placeholder')) ?>">
             </label>
             <button class="button button-full" type="submit">
-                Réinitialiser le mot de passe
+                <?= e(traduire('auth.reset.submit')) ?>
             </button>
         </form>
     </section>

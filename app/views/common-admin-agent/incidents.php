@@ -2,23 +2,23 @@
     <section class="card table-section" id="incidents">
         <div class="section-heading">
             <div>
-                <h2>Incidents et interventions</h2>
-                <p class="muted">Gardez le lien et apportez une réponse à chaque signalement.</p>
+                <h2><?= e(traduire('issues.title')) ?></h2>
+                <p class="muted"><?= e(traduire('issues.copy')) ?></p>
             </div>
-            <span class="result-count"><?= e($open) ?> ouvert<?= $open > 1 ? 's' : '' ?></span>
+            <span class="result-count"><?= e(traduire('issues.open_count', ['count' => $open])) ?></span>
         </div>
         <?php if (empty($incidents)): ?>
-            <div class="empty-state compact"><p>Aucun incident signalé. Tout va bien.</p></div>
+            <div class="empty-state compact"><p><?= e(traduire('issues.none')) ?></p></div>
         <?php else: ?>
             <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
-                            <th>Signalement</th>
-                            <th>Bien / locataire</th>
-                            <th>Priorité</th>
-                            <th>Statut</th>
-                            <th>Résolution</th>
+                            <th><?= e(traduire('client.report')) ?></th>
+                            <th><?= e(traduire('issues.property_tenant')) ?></th>
+                            <th><?= e(traduire('client.priority')) ?></th>
+                            <th><?= e(traduire('common.status')) ?></th>
+                            <th><?= e(traduire('issues.resolution')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -39,9 +39,9 @@
                                     <?php if ($incident->statut !== 'RESOLU'): ?>
                                         <form method="post" action="<?= e(base_url('/agent/incidents/' . $incident->id . '/resoudre')) ?>" class="form-stack tight">
                                             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
-                                            <label class="sr-only" for="resolution-<?= e($incident->id) ?>">Commentaire de résolution</label>
-                                            <textarea id="resolution-<?= e($incident->id) ?>" name="commentaire_resolution" placeholder="Décrivez l’intervention…" rows="2" required></textarea>
-                                            <button class="button button-small button-light" type="submit">Marquer comme résolu</button>
+                                            <label class="sr-only" for="resolution-<?= e($incident->id) ?>"><?= e(traduire('issues.resolution_comment')) ?></label>
+                                            <textarea id="resolution-<?= e($incident->id) ?>" name="commentaire_resolution" placeholder="<?= e(traduire('issues.resolution_placeholder')) ?>" rows="2" required></textarea>
+                                            <button class="button button-small button-light" type="submit"><?= e(traduire('issues.mark_resolved')) ?></button>
                                         </form>
                                     <?php else: ?>
                                         <p class="preserve-lines"><?= e($incident->commentaire_resolution) ?></p>

@@ -27,11 +27,11 @@ class ClientController
         $db = Flight::db();
         $visite = (new Visite($db))->getDetailsById($id);
         if (!$visite || (int) $visite->client_id !== (int) $_SESSION['user_id']) {
-            stop_request(404, 'Visite introuvable.');
+            stop_request(404, traduire('error.visit_not_found'));
         }
 
         page('visites/detail', [
-            'title' => 'Détail de la visite',
+            'title' => traduire('visit_detail.history'),
             'visite' => $visite,
             'historique' => (new HistoriqueStatutVisite($db))->getByVisiteId($id),
             'isClient' => true,
@@ -51,7 +51,13 @@ class ClientController
 
     public function dashboard($section = 'overview')
     {
-        $titles = ['overview' => 'Mon espace', 'logement' => 'Mon logement', 'visites' => 'Mes visites', 'loyers' => 'Mes loyers', 'incidents' => 'Mes incidents'];
+        $titles = [
+            'overview' => traduire('nav.workspace.personal'),
+            'logement' => traduire('nav.my_housing'),
+            'visites' => traduire('nav.my_visits'),
+            'loyers' => traduire('nav.my_rents'),
+            'incidents' => traduire('nav.my_incidents'),
+        ];
         $db = Flight::db();
         $userId = $_SESSION['user_id'];
         $paiement = new PaiementLoyer($db);
@@ -74,27 +80,27 @@ class ClientController
     public function requestVisite($id)
     {
         if (empty($_SESSION['user']['email_verified_at'])) {
-            flash('Veuillez vérifier votre adresse e-mail avant de demander une visite.', 'error');
+            flash(traduire('error.email_verification_required'), 'error');
             redirect_to('/profil');
             return;
         }
         $bien = (new Bien(Flight::db()))->getDisponible($id);
         if (!$bien->id) {
-            stop_request(404, 'Ce bien n’est plus disponible.');
+            stop_request(404, traduire('error.property_unavailable'));
         }
         $date = input('date_visite');
         if (!valid_date($date, 'Y-m-d\TH:i') || strtotime($date) <= time()) {
-            stop_request(422, 'Choisissez une date et une heure de visite futures.');
+            stop_request(422, traduire('error.future_visit_required'));
         }
         $existing = (new Visite(Flight::db()))->getDemandesClient($bien->id, $_SESSION['user_id']);
         foreach ($existing as $visite) {
             if ($visite->statut === 'EN_ATTENTE' || $visite->statut === 'CONFIRMEE') {
-                stop_request(409, 'Vous avez déjà une demande en cours pour ce bien.');
+                stop_request(409, traduire('error.visit_already_requested'));
             }
         }
         $visite = new Visite(Flight::db());
         $visite->createVisite($bien->id, $_SESSION['user_id'], $date, input('message_client'));
-        flash('Votre demande de visite a été envoyée.');
+        flash(traduire('message.visit_requested'));
         redirect_to('/client/visites');
     }
 
@@ -102,21 +108,21 @@ class ClientController
     {
         $loyer = (new PaiementLoyer(Flight::db()))->getById($id);
         if (!$loyer->id) {
-            stop_request(404, 'Échéance introuvable.');
+            stop_request(404, traduire('error.rent_not_found'));
         }
         $contrat = (new Contrat(Flight::db()))->getByLocataireId($_SESSION['user_id'], $loyer->contrat_id);
         if (!$contrat->id) {
-            stop_request(403, 'Cette échéance ne vous appartient pas.');
+            stop_request(403, traduire('error.rent_not_owned'));
         }
         if ($loyer->statut === 'PAYE') {
-            stop_request(409, 'Ce loyer a déjà été payé.');
+            stop_request(409, traduire('error.rent_already_paid'));
         }
         $modes = ['ESPECES', 'MOBILE_MONEY', 'VIREMENT', 'CHEQUE'];
         if (!in_array(input('mode_paiement'), $modes, true)) {
-            stop_request(422, 'Choisissez un mode de paiement valide.');
+            stop_request(422, traduire('error.payment_method_invalid'));
         }
         $loyer->markPaye(input('mode_paiement'));
-        flash('Le règlement de votre loyer a été enregistré.');
+        flash(traduire('message.rent_paid'));
         redirect_to('/client/loyers');
     }
 
@@ -124,17 +130,17 @@ class ClientController
     {
         $contrat = (new Contrat(Flight::db()))->getContratActifClient($_SESSION['user_id'], input('contrat_id'));
         if (!$contrat->id) {
-            stop_request(403, 'Un contrat actif à votre nom est nécessaire.');
+            stop_request(403, traduire('error.active_contract_required'));
         }
         if (input('titre') === '' || input('description') === '') {
-            stop_request(422, 'Le titre et la description sont obligatoires.');
+            stop_request(422, traduire('error.required_title_description'));
         }
         if (!in_array(input('priorite'), ['BASSE', 'NORMALE', 'URGENTE'], true)) {
-            stop_request(422, 'Choisissez une priorité valide.');
+            stop_request(422, traduire('error.priority_invalid'));
         }
         $incident = new Incident(Flight::db());
         $incident->createIncident($contrat->id, input('titre'), input('description'), input('priorite'));
-        flash('Votre incident a été transmis à votre agent.');
+        flash(traduire('message.incident_sent'));
         redirect_to('/client/incidents');
     }
 }

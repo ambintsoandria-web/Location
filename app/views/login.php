@@ -1,33 +1,31 @@
 <div class="auth-layout">
     <section class="auth-story">
         <span class="eyebrow">
-            VOTRE IMMOBILIER, SIMPLEMENT
+            <?= e(traduire('auth.login.story_eyebrow')) ?>
         </span>
         <h1>
-            Un chez-vous.
-            <br>
-            Tout commence ici.
+            <?= e(traduire('auth.login.story_title')) ?>
         </h1>
         <p>
-            Vos visites, votre logement et vos échanges avec votre agent. Tout est réuni dans un seul espace.
+            <?= e(traduire('auth.login.story_copy')) ?>
         </p>
-        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="Illustration d’une résidence moderne"
+        <img src="<?= e(base_url('/assets/images/property.svg')) ?>" alt="<?= e(traduire('auth.login.story_eyebrow')) ?>"
             width="600" height="390">
         <div class="story-caption">
             <span class="status-dot">
             </span>
-            De la première visite à votre installation.
+            <?= e(traduire('auth.login.story_caption')) ?>
         </div>
     </section>
     <section class="auth-card card">
         <span class="eyebrow">
-            HEUREUX DE VOUS RETROUVER
+            <?= e(traduire('auth.login.eyebrow')) ?>
         </span>
         <h2>
-            Connectez-vous
+            <?= e(traduire('auth.login.title')) ?>
         </h2>
         <p class="muted">
-            Accédez à votre espace personnel.
+            <?= e(traduire('auth.login.subtitle')) ?>
         </p>
         <?php if ($error !== ''): ?>
             <div class="alert alert-error" role="alert">
@@ -37,30 +35,30 @@
         <form action="<?= e(base_url('/login')) ?>" method="post" class="form-stack">
             <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
             <label for="email">
-                Adresse email
+                <?= e(traduire('common.email')) ?>
                 <input id="email" type="email" name="email" value="<?= e(input('email')) ?>" required
-                    autocomplete="email" placeholder="vous@exemple.com">
+                    autocomplete="email" placeholder="<?= e(traduire('common.email_placeholder')) ?>">
             </label>
             <label for="mot_de_passe">
-                <span>Mot de passe</span>
+                <span><?= e(traduire('common.password')) ?></span>
                 <a href="<?= e(base_url('/reinit-password')) ?>">
-                    Mot de passe oublié ?
+                    <?= e(traduire('common.forgot_password')) ?>
                 </a>
 
                 <input id="mot_de_passe" type="password" name="mot_de_passe" required autocomplete="current-password"
-                    placeholder="Votre mot de passe">
+                    placeholder="<?= e(traduire('common.password_placeholder')) ?>">
             </label>
             <button class="button button-full" type="submit">
-                Se connecter
+                <?= e(traduire('common.login')) ?>
                 <span aria-hidden="true">
                     →
                 </span>
             </button>
         </form>
         <p class="auth-switch">
-            Pas encore de compte ?
+            <?= e(traduire('auth.login.no_account')) ?>
             <a href="<?= e(base_url('/register')) ?>">
-                Créer un compte
+                <?= e(traduire('common.create_account')) ?>
             </a>
         </p>
     </section>
