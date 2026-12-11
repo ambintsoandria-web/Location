@@ -155,3 +155,10 @@ function valid_amount($value, $allowZero = false)
 {
     return is_numeric($value) && is_finite((float) $value) && ($allowZero ? (float) $value >= 0 : (float) $value > 0);
 }
+
+function send_email($email, $content)
+{
+    echo "SENT TO: " . $email;
+    echo "<br>";
+    echo $content;
+}

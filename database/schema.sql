@@ -20,11 +20,12 @@ CREATE TABLE users (
 
 CREATE TABLE auth_tokens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
+    user_id INTEGER,
     token_hash TEXT NOT NULL UNIQUE,
     email_cible TEXT,
     type TEXT NOT NULL
         CHECK (type IN ('EMAIL_VERIFICATION','RESET_PASSWORD')),
+    created_at TEXT NOT NULL DEFAULT(datetime('now')),
     expires_at TEXT NOT NULL,
     utilise INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE

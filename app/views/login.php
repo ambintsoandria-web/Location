@@ -42,7 +42,11 @@
                     autocomplete="email" placeholder="vous@exemple.com">
             </label>
             <label for="mot_de_passe">
-                Mot de passe
+                <span>Mot de passe</span>
+                <a href="<?= e(base_url('/reinit-password')) ?>">
+                    Mot de passe oublié ?
+                </a>
+
                 <input id="mot_de_passe" type="password" name="mot_de_passe" required autocomplete="current-password"
                     placeholder="Votre mot de passe">
             </label>
