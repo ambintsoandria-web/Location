@@ -2,9 +2,11 @@
 
 namespace app\controllers;
 
+use App\Model\AuditLog;
 use App\Model\User;
 use App\Model\AuthToken;
 use app\utils\LocalMailbox;
+use flight\ActiveRecord;
 use Flight;
 use PDOException;
 
@@ -56,12 +58,24 @@ class AuthController
 
     public function login()
     {
+        $db = Flight::db();
         $email = strtolower(input('email'));
         $password = $_POST['mot_de_passe'] ?? '';
         $user = (new User(Flight::db()))->login($email, $password);
 
         if (!$user) {
             page('login', ['title' => 'Connexion', 'error' => 'Email ou mot de passe incorrect.'], 422);
+            $log = new AuditLog($db);
+            $existingUser = (new User($db))->getByEmail($email);
+            if ($existingUser && $existingUser->id) {
+                $log->user_id = $existingUser->id;
+            } else {
+                $log->user_id = null;
+            }
+            $log->action = "Connexion impossible";
+            $log->table_cible = "users";
+            $log->enregistrement_id = 0;
+            $log->save();
             return;
         }
         if ($user->deleted_at !== null) {
