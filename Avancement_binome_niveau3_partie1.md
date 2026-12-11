@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
+- Durée de validité du jeton et raison de ce choix : Le jeton est valide pendant 1 heure. Ce n’est ni trop court, ni trop long.
+- Jeton stocké en clair ou haché, avec la raison : stocké en hash. Comme ça, si quelqu’un accède à la base, directement utiliser le lien.
 - Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+L’expiration limite la durée pendant laquelle un lien de réinitialisation volé ou intercepté peut être utilisé.
+L’usage unique empêche toute réutilisation du jeton après un changement de mot de passe réussi.
+Cela réduit les risques d'accès non autorisé au compte et protège l'utilisateur.
 
 ---
 
