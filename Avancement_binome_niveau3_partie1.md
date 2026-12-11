@@ -75,24 +75,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU1 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU1 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU1 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU1 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU1 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU1 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
-
-…
-
+- L'utilisateur a le droit de se connecter
+- L'utilisateur n'a pas le droit de : de voir la vue d'ensemble ,ses logements , ses visites, ses loyers, ses incidents car il se peut que l'email soit une fausse email alors que toutes ces informations sont importantes donc on a bloqué
 ---
 
 ## Étape 3 : Journal des actions sensibles
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 06/12/2026 | ETU1 |
 | Connexions échouées enregistrées | [ ] | … | … |
 | Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
 | Changements de rôle enregistrés | [ ] | … | … |
