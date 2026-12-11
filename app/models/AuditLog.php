@@ -28,6 +28,7 @@ class AuditLog extends ActiveRecord
         $this->action = $action;
         $this->table_cible = $tables[$action];
         $this->enregistrement_id = $targetId;
+        $this->created_at = date('Y-m-d H:i:s');
         return $this->insert();
     }
 

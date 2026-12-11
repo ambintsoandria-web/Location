@@ -65,20 +65,11 @@ class AuthController
 
         if (!$user) {
             page('login', ['title' => 'Connexion', 'error' => 'Email ou mot de passe incorrect.'], 422);
-            $log = new AuditLog($db);
-            $existingUser = (new User($db))->getByEmail($email);
-            if ($existingUser && $existingUser->id) {
-                $log->user_id = $existingUser->id;
-            } else {
-                $log->user_id = null;
-            }
-            $log->action = "Connexion impossible";
-            $log->table_cible = "users";
-            $log->enregistrement_id = 0;
-            $log->save();
+            (new AuditLog($db))->failedLogin($email);
             return;
         }
         if ($user->deleted_at !== null) {
+            (new AuditLog($db))->failedLogin($email);
             page('login', ['title' => 'Connexion', 'error' => 'Il n’est pas possible de se connecter à ce compte.'], 422);
             return;
         }

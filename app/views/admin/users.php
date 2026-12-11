@@ -126,7 +126,18 @@
                                 <?= e($user->telephone ?: '—') ?>
                             </td>
                             <td>
-                                <?= e(status_label($user->role)) ?>
+                                <?php if ((int) $user->id === (int) $_SESSION['user_id']): ?>
+                                    <?= e(status_label($user->role)) ?>
+                                <?php else: ?>
+                                    <form class="payment-form" method="post" action="<?= e(base_url('/admin/users/' . $user->id . '/role')) ?>" data-confirm="Confirmer le changement de rôle ?">
+                                        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                                        <label class="sr-only" for="role-<?= e($user->id) ?>">Rôle de <?= e($user->prenom) ?></label>
+                                        <select name="role" id="role-<?= e($user->id) ?>">
+                                            <?php foreach (['CLIENT' => 'Client', 'AGENT' => 'Agent', 'ADMIN' => 'Admin'] as $code => $label): ?><option value="<?= e($code) ?>" <?= $user->role === $code ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+                                        </select>
+                                        <button class="button button-small button-light" type="submit">Appliquer</button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <?= e(display_date($user->created_at)) ?>
