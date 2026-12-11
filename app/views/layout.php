@@ -13,6 +13,7 @@ if ($role === 'ADMIN') {
         '/admin/loyers' => 'Tous les loyers',
         '/admin/users' => 'Utilisateurs',
         '/admin/journal' => 'Journal',
+        '/admin/corbeille' => 'Corbeille',
     ];
 } elseif ($role === 'AGENT') {
     $links = [
@@ -22,6 +23,7 @@ if ($role === 'ADMIN') {
         '/agent/contrats' => 'Contrats',
         '/agent/loyers' => 'Loyers',
         '/agent/incidents' => 'Incidents',
+
     ];
 } elseif ($role === 'CLIENT') {
     $links = [
@@ -35,6 +37,7 @@ if ($role === 'ADMIN') {
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,14 +46,17 @@ if ($role === 'ADMIN') {
     <link rel="stylesheet" href="<?= e(base_url('/assets/css/style.css')) ?>">
     <script src="<?= e(base_url('/assets/js/app.js')) ?>" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
 </head>
+
 <body class="<?= $connected ? 'is-connected' : 'is-public' ?>">
     <a class="skip-link" href="#main">Aller au contenu</a>
     <header class="site-header">
         <div class="header-inner">
-            <a class="brand" href="<?= e(base_url($connected ? dashboard_path() : '/')) ?>" aria-label="Location, accueil">
+            <a class="brand" href="<?= e(base_url($connected ? dashboard_path() : '/')) ?>"
+                aria-label="Location, accueil">
                 <span class="brand-symbol" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none">
-                        <path d="m4 10 8-6 8 6v10H4V10Z M9 20v-7h6v7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                        <path d="m4 10 8-6 8 6v10H4V10Z M9 20v-7h6v7" stroke="currentColor" stroke-width="1.6"
+                            stroke-linejoin="round" />
                     </svg>
                 </span>
                 <span>
@@ -58,13 +64,15 @@ if ($role === 'ADMIN') {
                     <small>DES LIEUX, DES LIENS.</small>
                 </span>
             </a>
-            <a class="catalog-nav <?= $path === base_url('/biens') || $path === base_url() ? 'current' : '' ?>" href="<?= e(base_url('/biens')) ?>">
+            <a class="catalog-nav <?= $path === base_url('/biens') || $path === base_url() ? 'current' : '' ?>"
+                href="<?= e(base_url('/biens')) ?>">
                 Explorer les biens <span aria-hidden="true">↗</span>
             </a>
             <div class="header-actions">
                 <?php if ($connected): ?>
                     <?php if ($role === 'AGENT'): ?>
-                        <a class="button button-small add-property" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+ Ajouter un bien</a>
+                        <a class="button button-small add-property" href="<?= e(base_url('/agent/biens/nouveau')) ?>">+ Ajouter
+                            un bien</a>
                     <?php endif; ?>
                     <details class="account-menu">
                         <summary>
@@ -91,7 +99,8 @@ if ($role === 'ADMIN') {
                     </a>
                 <?php endif; ?>
                 <?php if ($links): ?>
-                    <button class="menu-toggle" type="button" aria-controls="top-navigation" aria-expanded="false" aria-label="Ouvrir le menu">☰</button>
+                    <button class="menu-toggle" type="button" aria-controls="top-navigation" aria-expanded="false"
+                        aria-label="Ouvrir le menu">☰</button>
                 <?php endif; ?>
             </div>
         </div>
@@ -109,7 +118,8 @@ if ($role === 'ADMIN') {
                 </nav>
                 <span class="workspace-label">
                     <span class="status-dot"></span>
-                    Votre espace <?= $role === 'CLIENT' ? 'personnel' : ($role === 'ADMIN' ? 'administration' : 'de gestion') ?>
+                    Votre espace
+                    <?= $role === 'CLIENT' ? 'personnel' : ($role === 'ADMIN' ? 'administration' : 'de gestion') ?>
                 </span>
             </div>
         <?php endif; ?>
@@ -136,4 +146,5 @@ if ($role === 'ADMIN') {
         </div>
     </footer>
 </body>
+
 </html>

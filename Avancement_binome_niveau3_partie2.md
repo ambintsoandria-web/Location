@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | ambintsoandria-web |
+| ETU 1 (numéro étudiant du membre 1) | 3943 |
+| Membre 2 (nom, prénom) | r-tokiniaina |
+| ETU 2 (numéro étudiant du membre 2) | 4158 |
+| Contexte choisi (gargote, papeterie, autre) | location |
+| Nom du projet | Location |
+| Adresse du dépôt Git | https://github.com/ambintsoandria-web/Location |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -57,7 +57,7 @@
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
+- Restaurer un user remet en place ses 
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 

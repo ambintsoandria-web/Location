@@ -191,6 +191,10 @@ class User extends ActiveRecord
         $this->email_verifie = 0;
         return $this->insert();
     }
+    public function getDeletedUsers()
+    {
+        return $this->isNotNull('deleted_at')->findAll();
+    }
 
     public function changePassword($password)
     {

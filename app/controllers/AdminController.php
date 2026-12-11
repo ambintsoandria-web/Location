@@ -9,7 +9,9 @@ use App\Model\PaiementLoyer;
 use App\Model\Incident;
 use App\Model\User;
 use App\Model\AuditLog;
+use App\Model\Corbeille;
 use Flight;
+use PDOException;
 use App\Model\TypeBien;
 
 class AdminController
@@ -39,6 +41,45 @@ class AdminController
             'userFilter' => $userId,
             'dateFilter' => $date,
         ]);
+    }
+    public function corbeille()
+    {
+        $db = Flight::db();
+        $biens = (new Bien($db))->getDeletedBiens();
+        $users = (new User($db))->getDeletedUsers();
+
+        page('admin/corbeille', [
+            'title' => 'Corbeille',
+            'biens' => $biens,
+            'users' => $users,
+        ]);
+    }
+
+    public function restore($type, $id)
+    {
+        try {
+            (new Corbeille(Flight::db()))->restore($type, $id, $_SESSION['user_id']);
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        }
+        flash('L’élément a été restauré. Les données liées sont inchangées.');
+        redirect_to('/admin/corbeille');
+    }
+
+    public function forceDelete($type, $id)
+    {
+        try {
+            (new Corbeille(Flight::db()))->forceDelete($type, $id, $_SESSION['user_id']);
+        } catch (\DomainException $error) {
+            stop_request($error->getCode(), $error->getMessage());
+        } catch (PDOException $error) {
+            if ($error->getCode() !== '23000') {
+                throw $error;
+            }
+            stop_request(409, 'Cet élément est encore lié à des données conservées.');
+        }
+        flash('L’élément a été supprimé définitivement.');
+        redirect_to('/admin/corbeille');
     }
 
 

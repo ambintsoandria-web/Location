@@ -20,6 +20,9 @@ class AuditLog extends ActiveRecord
             'SUPPRESSION_BIEN' => 'biens',
             'DESACTIVATION_UTILISATEUR' => 'users',
             'CHANGEMENT_ROLE' => 'users',
+            'RESTAURATION_BIEN' => 'biens',
+            'RESTAURATION_UTILISATEUR' => 'users',
+            'SUPPRESSION_UTILISATEUR' => 'users',
         ];
         if (!isset($tables[$action])) {
             throw new \InvalidArgumentException('Action de journal inconnue.');

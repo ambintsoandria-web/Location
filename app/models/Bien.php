@@ -162,6 +162,10 @@ class Bien extends ActiveRecord
     {
         return $this->eq('statut', 'DISPONIBLE')->isNull('deleted_at')->find($id);
     }
+    public function getDeletedBiens()
+    {
+        return $this->isNotNull('deleted_at')->findAll();
+    }
 
     private function getFiltresCatalogue($quartier, $type, $maximum, $recherche)
     {
