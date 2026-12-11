@@ -52,18 +52,34 @@ document.querySelectorAll('[data-photo-input]').forEach(function (input) {
     });
 });
 
-document.querySelectorAll('form[data-submit]').forEach(function (form) {
-    form.addEventListener('submit', function () {
-        const button = form.querySelector('button[type="submit"]');
-        if (button) {
-            button.disabled = true;
-            button.textContent = 'Enregistrement…';
+document.querySelectorAll('form[method="post"]').forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
         }
+        if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+            return;
+        }
+        if (event.defaultPrevented) return;
+
+        form.dataset.submitting = 'true';
+        form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (button) {
+            if (!button.disabled) {
+                button.disabled = true;
+                button.dataset.submitLocked = 'true';
+            }
+        });
     });
 });
 
-document.querySelectorAll('form[data-confirm]').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
-        if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-submitting]').forEach(function (form) {
+        delete form.dataset.submitting;
+    });
+    document.querySelectorAll('[data-submit-locked]').forEach(function (button) {
+        button.disabled = false;
+        delete button.dataset.submitLocked;
     });
 });

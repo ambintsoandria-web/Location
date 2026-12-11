@@ -36,6 +36,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('/admin', function (Router $router) {
 		$router->get('', [AgentController::class, 'dashboard']);
 		$router->get('/biens', [AgentController::class, 'biens']);
+		$router->post('/biens/@id:[0-9]+/delete', [AdminController::class, 'deleteBien']);
 		$router->get('/visites', [AgentController::class, 'visites']);
 		$router->get('/contrats', [AgentController::class, 'contrats']);
 		$router->get('/loyers', [AgentController::class, 'loyers']);
@@ -60,6 +61,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/biens/@id:[0-9]+/supprimer', [AgentController::class, 'deleteForm']);
 		$router->post('/biens/@id:[0-9]+/supprimer', [AgentController::class, 'deleteBien']);
 		$router->post('/visites/@id:[0-9]+/confirmer', [AgentController::class, 'confirmVisite']);
+		$router->post('/visites/@id:[0-9]+/refuser', [AgentController::class, 'refuserVisite']);
 		$router->get('/visites/@id:[0-9]+/contrat', [AgentController::class, 'contratForm']);
 		$router->post('/visites/@id:[0-9]+/contrat', [AgentController::class, 'createContrat']);
 		$router->post('/incidents/@id:[0-9]+/resoudre', [AgentController::class, 'resolveIncident']);

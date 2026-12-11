@@ -18,11 +18,17 @@
         </p>
     </div>
     <div class="detail-actions">
-        <?php if ($isOwner): ?>
+        <?php if ($isOwner || $isAdmin) { ?>
             <a class="button button-small" href="<?= e(base_url('/agent/biens/' . $bien->id . '/modifier')) ?>">
                 Modifier le bien
             </a>
-        <?php endif; ?>
+        <?php } ?>
+        <?php if ($isAdmin) { ?>
+            <form method="post" action="<?= e(base_url('/admin/biens/' . $bien->id . '/delete')) ?>" data-confirm="Supprimer definitivement ce bien et ses visites ? Cette action est irreversible.">
+                <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
+                <button class="button button-small button-danger" type="submit">Supprimer définitivement</button>
+            </form>
+        <?php } ?>
         <span class="badge <?= e(strtolower($bien->statut)) ?>">
             <?= e(status_label($bien->statut)) ?>
         </span>
@@ -39,23 +45,30 @@
                 <?php else: ?>
                     <?php foreach ($photos as $index => $photo): ?>
                         <figure class="carousel-slide">
-                            <img src="<?= e(photo_url($photo->url_photo)) ?>" alt="<?= e($bien->titre) ?> — photo <?= e($index + 1) ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
+                            <img src="<?= e(photo_url($photo->url_photo)) ?>"
+                                alt="<?= e($bien->titre) ?> — photo <?= e($index + 1) ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?>>
                         </figure>
                     <?php endforeach; ?>
                 <?php endif; ?>
             </div>
             <?php if (count($photos) > 1): ?>
-                <button class="carousel-control carousel-previous" type="button" data-carousel-previous aria-label="Photo précédente">‹</button>
-                <button class="carousel-control carousel-next" type="button" data-carousel-next aria-label="Photo suivante">›</button>
+                <button class="carousel-control carousel-previous" type="button" data-carousel-previous
+                    aria-label="Photo précédente">‹</button>
+                <button class="carousel-control carousel-next" type="button" data-carousel-next
+                    aria-label="Photo suivante">›</button>
                 <div class="carousel-indicators" role="group" aria-label="Choisir une photo">
                     <?php foreach ($photos as $index => $photo): ?>
-                        <button type="button" data-carousel-indicator="<?= e($index) ?>" aria-label="Afficher la photo <?= e($index + 1) ?>" aria-current="<?= $index === 0 ? 'true' : 'false' ?>"></button>
+                        <button type="button" data-carousel-indicator="<?= e($index) ?>"
+                            aria-label="Afficher la photo <?= e($index + 1) ?>"
+                            aria-current="<?= $index === 0 ? 'true' : 'false' ?>"></button>
                     <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </div>
-        <script src="<?= e(base_url('/assets/js/carousel.js')) ?>" nonce="<?= e(Flight::get('csp_nonce')) ?>" defer></script>
-        <?php if (strpos($bien->reference, 'DEMO-') === 0): ?><p class="photo-feedback">Photos d’illustration · Bien de démonstration</p><?php endif; ?>
+        <script src="<?= e(base_url('/assets/js/carousel.js')) ?>" nonce="<?= e(Flight::get('csp_nonce')) ?>"
+            defer></script>
+        <?php if (strpos($bien->reference, 'DEMO-') === 0): ?>
+            <p class="photo-feedback">Photos d’illustration · Bien de démonstration</p><?php endif; ?>
         <section class="card detail-info">
             <h2>
                 Un espace à découvrir
@@ -140,14 +153,16 @@
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <label for="date_visite">
                     Date et heure souhaitées
-                    <input id="date_visite" name="date_visite" type="datetime-local" min="<?= e(date('Y-m-d\TH:i', time() + 60)) ?>" required>
+                    <input id="date_visite" name="date_visite" type="datetime-local"
+                        min="<?= e(date('Y-m-d\TH:i', time() + 60)) ?>" required>
                 </label>
                 <label for="message_client">
                     Un message pour l’agent
                     <span class="optional">
                         (facultatif)
                     </span>
-                    <textarea id="message_client" name="message_client" rows="3" placeholder="Vos disponibilités, vos questions…"></textarea>
+                    <textarea id="message_client" name="message_client" rows="3"
+                        placeholder="Vos disponibilités, vos questions…"></textarea>
                 </label>
                 <button class="button button-full" type="submit">
                     Demander une visite →

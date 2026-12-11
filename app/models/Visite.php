@@ -43,6 +43,11 @@ class Visite extends ActiveRecord
         $this->statut = 'CONFIRMEE';
         $this->update();
     }
+    public function markRefused()
+    {
+        $this->statut = 'ANNULEE';
+        $this->update();
+    }
 
     public function markEffectuee()
     {
