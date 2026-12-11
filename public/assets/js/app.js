@@ -52,8 +52,8 @@ document.querySelectorAll('[data-photo-input]').forEach(function (input) {
     });
 });
 
-document.querySelectorAll('form[method="post"]').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
+document.querySelectorAll('form[method="post" i]').forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
         if (form.dataset.submitting === 'true') {
             event.preventDefault();
             return;
@@ -64,6 +64,17 @@ document.querySelectorAll('form[method="post"]').forEach(function (form) {
         }
         if (event.defaultPrevented) return;
 
+        event.preventDefault();
+        const message = document.getElementById('erreur-reseau');
+        if (!navigator.onLine) {
+            message.hidden = false;
+            return;
+        }
+        message.hidden = true;
+        const data = new FormData(form);
+        if (event.submitter && event.submitter.name) {
+            data.append(event.submitter.name, event.submitter.value);
+        }
         form.dataset.submitting = 'true';
         form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(function (button) {
             if (!button.disabled) {
@@ -71,6 +82,24 @@ document.querySelectorAll('form[method="post"]').forEach(function (form) {
                 button.dataset.submitLocked = 'true';
             }
         });
+        try {
+            const response = await fetch(form.action, { method: 'POST', body: data });
+            const content = await response.text();
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                document.open();
+                document.write(content);
+                document.close();
+            }
+        } catch (error) {
+            message.hidden = false;
+            delete form.dataset.submitting;
+            form.querySelectorAll('[data-submit-locked]').forEach(function (button) {
+                button.disabled = false;
+                delete button.dataset.submitLocked;
+            });
+        }
     });
 });
 
@@ -83,3 +112,13 @@ window.addEventListener('pageshow', function () {
         delete button.dataset.submitLocked;
     });
 });
+
+window.addEventListener('offline', function () {
+    document.getElementById('erreur-reseau').hidden = false;
+});
+window.addEventListener('online', function () {
+    document.getElementById('erreur-reseau').hidden = true;
+});
+if (!navigator.onLine) {
+    document.getElementById('erreur-reseau').hidden = false;
+}

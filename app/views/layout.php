@@ -145,6 +145,10 @@ if ($role === 'ADMIN') {
             </span>
         </div>
     </footer>
+    <div id="erreur-reseau" class="alert alert-error network-error" role="alert" hidden>
+        La requete a echoue : v?rifiez votre connexion, puis reessayez. Vos saisies restent sur cette page.
+    </div>
+
 </body>
 
 </html>
