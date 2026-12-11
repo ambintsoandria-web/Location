@@ -49,20 +49,21 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [x] | 11/12/2026 | ETU1 |
+| Restauration d'un élément | [x] | 11/12/2026 | ETU1 |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [x] | 11/12/2026 | ETU1 |
+| Restauration et suppression définitive écrites dans le journal | [x] | 11/12/2026 | ETU1 |
+| Règle appliquée aux données liées lors d'une restauration | [x] | 11/12/2026 | ETU1 |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-- Restaurer un user remet en place ses 
+- Restaurer un user ne remet pas à sa place les demande de visites cette action change juste ses visites du statut de : ANNULEE à en EN_ATTENTE
+
+- Restaurer un bien change juste le deleted_at à null ca restaure juste aussi visite en statut EN_ATTENTE
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
-
+Oui il faut vider la corbeille automatiquement pour une question de gestion de mémoire et de performances, pour les améliorer
 ---
 
 ## Étape 2 : Alertes du tableau de bord
@@ -108,19 +109,18 @@ Les textes traduits sont retenues dans un fichier PHP. Ainsi, l’import des tex
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU1 |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU1 |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+- Utilisation de l'onglet network : on met en offline et on voit que le réseau se coupe et le message d'erreur s'affiche
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
-
-…
+Un nouvel essaie peut créer un doublon car le formulaire est renvoyé une deuxième fois, pour éviter cela on peut utiliser un token unique pour chaque envoi de formulaire et vérifier si ce token a déjà été utilisé avant de traiter la requête.
 
 ---
 

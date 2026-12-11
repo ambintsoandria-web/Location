@@ -98,4 +98,4 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/incidents', [ClientController::class, 'createIncident']);
 	}, [AuthMiddleware::class, new RoleMiddleware(['CLIENT']), CsrfMiddleware::class]);
 
-}, [SecurityHeadersMiddleware::class]);
+}, [SecurityHeadersMiddleware::class, \app\middlewares\RequestOnceMiddleware::class]);

@@ -439,3 +439,6 @@ td p { font-size:13px; margin:8px 0; }
 @media(max-width:900px) { .list-filters.admin-data-filters { grid-template-columns:1fr 1fr; } .admin-data-filters .filter-actions { grid-column:1/-1; } }
 
 .workspace-date { color:var(--muted); font-size:13px; padding:9px 15px; background:white; border:1px solid var(--line); border-radius:8px; }
+
+.network-error { position:fixed; bottom:20px; right:20px; left:20px; max-width:640px; margin:0 auto; z-index:9999; }
+.network-error[hidden] { display:none; }
