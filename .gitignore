@@ -11,3 +11,4 @@ composer.lock
 public/uploads/biens/
 *.db
 *.db
+*.db
