@@ -89,8 +89,8 @@ CREATE TABLE visites (
 CREATE TABLE historiques_statut_visite (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     visite_id INTEGER NOT NULL,
-    ancien_statut TEXT NOT NULL
-        CHECK (ancien_statut IN ('EN_ATTENTE','CONFIRMEE','EFFECTUEE','ANNULEE')),
+    ancien_statut TEXT
+        CHECK (ancien_statut IS NULL OR ancien_statut IN ('EN_ATTENTE','CONFIRMEE','EFFECTUEE','ANNULEE')),
     nouveau_statut TEXT NOT NULL
         CHECK (nouveau_statut IN ('EN_ATTENTE','CONFIRMEE','EFFECTUEE','ANNULEE')),
     utilisateur_id INTEGER,

@@ -38,12 +38,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
+| 6 | Jalon de la partie 1 | Terminé | 11/12/2026 |
 
 ---
 
@@ -153,7 +153,7 @@ Cela réduit les risques d'accès non autorisé au compte et protège l'utilisat
 - [x] `schema.sql` et `seed.sql` à jour
 - [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/ambintsoandria-web/Location/commit/347b1c487756046fe2a6b81a67bdacf08f3110e0**
 
 ---
 
@@ -214,4 +214,3 @@ Une ligne par séance de travail.
 
 **Points à reprendre avec l'enseignant :** 
 - Validation de l'organisation de notre journal d'audit et des règles de traçabilité lors des suppressions définitives.
-

@@ -42,6 +42,41 @@ INSERT INTO users (nom, prenom, email, mot_de_passe, telephone, role, email_veri
 SELECT 'Raja', 'Nomena', 'client6@location.test', '$2y$12$jCiRitxvRODQSYRS88FaNew6fSSkwPW8w1No/QnNQJogYvRnNvify', NULL, 'CLIENT', 0, 0, NULL, '2026-12-07 17:39:22', NULL
 WHERE NOT EXISTS (SELECT 1 FROM users WHERE email = 'client6@location.test');
 
+UPDATE users
+SET email_verifie = 1,
+    email_verified_at = COALESCE(email_verified_at, datetime('now'))
+WHERE email IN (
+    'admin@location.test',
+    'agent@location.test',
+    'agent2@location.test',
+    'agent3@location.test',
+    'client@location.test',
+    'client2@location.test',
+    'client3@location.test',
+    'client4@location.test',
+    'client5@location.test',
+    'client6@location.test'
+);
+
+INSERT INTO user_preference (user_id)
+SELECT u.id
+FROM users u
+WHERE u.email IN (
+    'admin@location.test',
+    'agent@location.test',
+    'agent2@location.test',
+    'agent3@location.test',
+    'client@location.test',
+    'client2@location.test',
+    'client3@location.test',
+    'client4@location.test',
+    'client5@location.test',
+    'client6@location.test'
+)
+AND NOT EXISTS (
+    SELECT 1 FROM user_preference preference WHERE preference.user_id = u.id
+);
+
 INSERT INTO biens (agent_id, reference, titre, description, type_bien, quartier, adresse, surface_m2, nb_pieces, meuble, loyer_mensuel, caution, statut, created_at, deleted_at)
 SELECT (SELECT id FROM users WHERE email = 'agent@location.test'), 'DEMO-001', 'Appartement lumineux avec balcon', 'Ce bien de démonstration offre un cadre agréable dans le quartier de Analakely. Pièces lumineuses, agencement pratique et proximité des services. Demandez une visite pour le découvrir.', 'APPARTEMENT', 'Analakely', '12 rue des Jardins', 75.0, 3, 1, 650000.0, 1300000.0, 'DISPONIBLE', '2026-12-07 17:39:22', NULL
 WHERE NOT EXISTS (SELECT 1 FROM biens WHERE reference = 'DEMO-001');
@@ -201,5 +236,120 @@ WHERE NOT EXISTS (SELECT 1 FROM bien_photos WHERE bien_id = (SELECT id FROM bien
 INSERT INTO bien_photos (bien_id, url_photo, est_principale)
 SELECT (SELECT id FROM biens WHERE reference = 'DEMO-010'), 'uploads/demo/bf3f7ab7c8bcf3376a6054255c93b731.jpg', 0
 WHERE NOT EXISTS (SELECT 1 FROM bien_photos WHERE bien_id = (SELECT id FROM biens WHERE reference = 'DEMO-010') AND url_photo = 'uploads/demo/bf3f7ab7c8bcf3376a6054255c93b731.jpg');
+
+WITH visit_seed(reference, client_email, jours, statut, message_client) AS (
+    VALUES
+        ('DEMO-001', 'client@location.test', 4, 'EN_ATTENTE', 'DEMO-VISITE-001 — Demande de visite pour un appartement avec balcon.'),
+        ('DEMO-002', 'client2@location.test', 7, 'CONFIRMEE', 'DEMO-VISITE-002 — Visite confirmée pour une villa familiale.'),
+        ('DEMO-003', 'client3@location.test', -7, 'EFFECTUEE', 'DEMO-VISITE-003 — Visite effectuée, le logement nous intéresse.'),
+        ('DEMO-004', 'client2@location.test', -12, 'ANNULEE', 'DEMO-VISITE-004 — Demande annulée avant le rendez-vous.'),
+        ('DEMO-005', 'client3@location.test', 10, 'CONFIRMEE', 'DEMO-VISITE-005 — Visite confirmée pour le bureau moderne.'),
+        ('DEMO-006', 'client@location.test', -30, 'EFFECTUEE', 'DEMO-VISITE-006 — Visite terminée, dossier en préparation.')
+),
+visit_rows AS (
+    SELECT
+        b.id AS bien_id,
+        u.id AS client_id,
+        datetime('now', printf('%+d days', visit_seed.jours), printf('+%d hours', 9 + (b.id % 8))) AS date_visite,
+        visit_seed.statut,
+        visit_seed.message_client,
+        CASE
+            WHEN visit_seed.jours >= 0 THEN datetime('now', '-2 days')
+            ELSE datetime('now', printf('%+d days', visit_seed.jours - 14))
+        END AS created_at
+    FROM visit_seed
+    JOIN biens b ON b.reference = visit_seed.reference
+    JOIN users u ON u.email = visit_seed.client_email
+)
+INSERT INTO visites (bien_id, client_id, date_visite, message_client, statut, created_at)
+SELECT bien_id, client_id, date_visite, message_client, statut, created_at
+FROM visit_rows
+WHERE NOT EXISTS (
+    SELECT 1 FROM visites existing WHERE existing.message_client = visit_rows.message_client
+);
+
+INSERT INTO historiques_statut_visite (
+    visite_id, ancien_statut, nouveau_statut, utilisateur_id, date_changement
+)
+SELECT
+    v.id,
+    NULL,
+    'EN_ATTENTE',
+    v.client_id,
+    v.created_at
+FROM visites v
+WHERE v.message_client LIKE 'DEMO-VISITE-%'
+    AND NOT EXISTS (
+        SELECT 1 FROM historiques_statut_visite h
+        WHERE h.visite_id = v.id
+            AND h.ancien_statut IS NULL
+            AND h.nouveau_statut = 'EN_ATTENTE'
+    );
+
+INSERT INTO historiques_statut_visite (
+    visite_id, ancien_statut, nouveau_statut, utilisateur_id, date_changement
+)
+SELECT
+    v.id,
+    'EN_ATTENTE',
+    'CONFIRMEE',
+    b.agent_id,
+    CASE
+        WHEN v.date_visite < datetime('now') THEN datetime(v.date_visite, '-1 day')
+        ELSE datetime(v.created_at, '+1 hour')
+    END
+FROM visites v
+JOIN biens b ON b.id = v.bien_id
+WHERE v.message_client LIKE 'DEMO-VISITE-%'
+    AND v.statut IN ('CONFIRMEE', 'EFFECTUEE')
+    AND NOT EXISTS (
+        SELECT 1 FROM historiques_statut_visite h
+        WHERE h.visite_id = v.id
+            AND h.ancien_statut = 'EN_ATTENTE'
+            AND h.nouveau_statut = 'CONFIRMEE'
+    );
+
+INSERT INTO historiques_statut_visite (
+    visite_id, ancien_statut, nouveau_statut, utilisateur_id, date_changement
+)
+SELECT
+    v.id,
+    'CONFIRMEE',
+    'EFFECTUEE',
+    b.agent_id,
+    datetime(v.date_visite, '+1 hour')
+FROM visites v
+JOIN biens b ON b.id = v.bien_id
+WHERE v.message_client LIKE 'DEMO-VISITE-%'
+    AND v.statut = 'EFFECTUEE'
+    AND NOT EXISTS (
+        SELECT 1 FROM historiques_statut_visite h
+        WHERE h.visite_id = v.id
+            AND h.ancien_statut = 'CONFIRMEE'
+            AND h.nouveau_statut = 'EFFECTUEE'
+    );
+
+INSERT INTO historiques_statut_visite (
+    visite_id, ancien_statut, nouveau_statut, utilisateur_id, date_changement
+)
+SELECT
+    v.id,
+    'EN_ATTENTE',
+    'ANNULEE',
+    b.agent_id,
+    CASE
+        WHEN v.date_visite < datetime('now') THEN datetime(v.date_visite, '-1 day')
+        ELSE datetime(v.created_at, '+1 hour')
+    END
+FROM visites v
+JOIN biens b ON b.id = v.bien_id
+WHERE v.message_client LIKE 'DEMO-VISITE-%'
+    AND v.statut = 'ANNULEE'
+    AND NOT EXISTS (
+        SELECT 1 FROM historiques_statut_visite h
+        WHERE h.visite_id = v.id
+            AND h.ancien_statut = 'EN_ATTENTE'
+            AND h.nouveau_statut = 'ANNULEE'
+    );
 
 COMMIT;

@@ -261,6 +261,13 @@ try {
     check(request('/client/biens/' . $bien->id . '/visites', $client, $visitData)['status'] === 303, 'Demande de visite');
     $visite = (new App\Model\Visite($db))->eq('bien_id', $bien->id)->find();
     check((int) $visite->client_id === (int) $user->id && $visite->statut === 'EN_ATTENTE', 'Client de la visite imposé par la session');
+    $historiqueVisite = (new App\Model\HistoriqueStatutVisite($db))->getByVisiteId($visite->id);
+    check(
+        count($historiqueVisite) === 1
+            && $historiqueVisite[0]->ancien_statut === null
+            && $historiqueVisite[0]->nouveau_statut === 'EN_ATTENTE',
+        'Historique initial de visite : aucun statut vers en attente'
+    );
     check(request('/client/biens/' . $bien->id . '/visites', $client, $visitData)['status'] === 409, 'Demande de visite en doublon refusée');
     login('autre-agent@example.test', $other);
     $otherToken = token('/agent', $other);
@@ -269,6 +276,15 @@ try {
     check(request('/agent/visites/' . $visite->id . '/contrat', $agent)['status'] === 409, 'Bail avant confirmation refusé');
     check(request('/agent/visites/' . $visite->id . '/confirmer', $agent, ['csrf' => $agentToken])['status'] === 303, 'Confirmation de visite');
     check((new App\Model\Visite($db))->find($visite->id)->statut === 'CONFIRMEE', 'Statut de visite confirmé');
+    $historiqueVisite = (new App\Model\HistoriqueStatutVisite($db))->getByVisiteId($visite->id);
+    check(
+        count($historiqueVisite) === 2
+            && $historiqueVisite[0]->ancien_statut === null
+            && $historiqueVisite[0]->nouveau_statut === 'EN_ATTENTE'
+            && $historiqueVisite[1]->ancien_statut === 'EN_ATTENTE'
+            && $historiqueVisite[1]->nouveau_statut === 'CONFIRMEE',
+        'Transition initiale conservée avant la confirmation'
+    );
     check(request('/agent/visites/' . $visite->id . '/contrat', $other)['status'] === 403, 'Agent tiers ne peut pas créer le bail');
     $contratData = [
         'csrf' => token('/agent/visites/' . $visite->id . '/contrat', $agent),

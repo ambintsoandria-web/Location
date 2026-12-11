@@ -61,8 +61,8 @@
                         <tr>
                             <td class="nowrap"><?= e(display_date($changement->date_changement, true)) ?></td>
                             <td>
-                                <span class="badge <?= e(strtolower($changement->ancien_statut)) ?>">
-                                    <?= e(status_label($changement->ancien_statut)) ?>
+                                <span class="badge <?= $changement->ancien_statut === null ? 'none' : e(strtolower($changement->ancien_statut)) ?>">
+                                    <?= e($changement->ancien_statut === null ? traduire('common.none') : status_label($changement->ancien_statut)) ?>
                                 </span>
                             </td>
                             <td>

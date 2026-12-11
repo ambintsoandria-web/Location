@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | 11/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | 11/12/2026 |
-| 3 | Préférences de l'utilisateur | À faire | 11/12/2026 |
-| 4 | Gestion de la perte de connexion | À faire | 11/12/2026 |
-| 5 | Contrôle qualité final | À faire | … |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 1 | Corbeille et restauration | Terminé | 11/12/2026 |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
+| 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
+| 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
+| 5 | Contrôle qualité final | Terminé | 11/12/2026 |
+| 6 | Jalon final du niveau 3 et démonstration | Terminé | 11/12/2026 |
 
 ---
 
@@ -64,6 +64,7 @@
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
 Oui il faut vider la corbeille automatiquement pour une question de gestion de mémoire et de performances, pour les améliorer
+
 ---
 
 ## Étape 2 : Alertes du tableau de bord
@@ -137,7 +138,7 @@ Un nouvel essaie peut créer un doublon car le formulaire est renvoyé une deuxi
 
 Les faiblesses principales du projet sont : 
 - la gestion des erreurs coté serveur n'est pas encore parfaitement gérée, il faut améliorer la gestion des erreurs pour que l'utilisateur puisse comprendre ce qui se passe.
-- l'envoi des emails
+- l'envoi des emails (néanmoins, il peut déjà envoyer des emails sur un serveur mailtip local)
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
@@ -157,7 +158,7 @@ Les faiblesses principales du projet sont :
 - [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
 - [x] Simuler une perte de connexion pendant un envoi de formulaire
 
-**Adresse du dernier commit : https://github.com/ambintsoandria-web/Location/commit/716f362968505f97fbdbb86c94b4c08f2af0406e**
+**Adresse du dernier commit : https://github.com/ambintsoandria-web/Location/commit/469496d3db19266931b67a003ddc26847d5f94b0**
 
 Commit relevé au moment de cette rédaction. Les dernières modifications locales restent à committer.
 
@@ -171,7 +172,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Connexion échouée | On peut repérer ce qui tentent de se connecter trop rapidement, pour voir les spams |
 | Aide au niveau syntaxique de l'email | l'IA nous a permis d'en savoir plus sur les syntaxes difficiles |
 | Design | Elle est utile pour améliorer l'expérience utilisateur, le design général de l'application et tout  |
-| Vérification d'erreurs | Elle est utile pour voir es erreurs cachées tres difficiles |
+| Vérification d'erreurs | Elle est utile pour voir ses erreurs cachées très difficiles |
 
 
 

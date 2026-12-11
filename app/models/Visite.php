@@ -33,13 +33,31 @@ class Visite extends ActiveRecord
 
     public function createVisite($bien_id, $client_id, $date_visite, $message_client)
     {
-        $this->bien_id = $bien_id;
-        $this->client_id = $client_id;
-        $this->date_visite = str_replace('T', ' ', $date_visite) . ':00';
-        $this->message_client = $message_client;
-        $this->statut = 'EN_ATTENTE';
-        $this->insert();
-        return $this;
+        $ownsTransaction = !$this->db->inTransaction();
+        if ($ownsTransaction) {
+            $this->db->beginTransaction();
+        }
+
+        try {
+            $this->bien_id = $bien_id;
+            $this->client_id = $client_id;
+            $this->date_visite = str_replace('T', ' ', $date_visite) . ':00';
+            $this->message_client = $message_client;
+            $this->statut = 'EN_ATTENTE';
+            $this->insert();
+
+            (new HistoriqueStatutVisite($this->db))->saveInitialStatus($this->id, $client_id);
+
+            if ($ownsTransaction) {
+                $this->db->commit();
+            }
+            return $this;
+        } catch (\Throwable $error) {
+            if ($ownsTransaction && $this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     public function markConfirmee($utilisateur_id)
