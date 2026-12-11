@@ -146,7 +146,8 @@ if ($role === 'ADMIN') {
         </div>
     </footer>
     <div id="erreur-reseau" class="alert alert-error network-error" role="alert" hidden>
-        La requete a echoue : v?rifiez votre connexion, puis reessayez. Vos saisies restent sur cette page.
+        <span>Connexion interrompue. Vérifiez votre réseau. Vos saisies restent sur cette page.</span>
+        <button type="button" id="retry-request" class="button button-small">Réessayer</button>
     </div>
 
 </body>

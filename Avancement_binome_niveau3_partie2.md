@@ -109,11 +109,11 @@ Oui il faut vider la corbeille automatiquement pour une question de gestion de m
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU1 |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU1 |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU1 |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU1 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU1 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
