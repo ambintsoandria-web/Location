@@ -13,42 +13,79 @@ class ClientController
 {
     public function logement()
     {
-        $this->dashboard('logement');
+        $userId = $_SESSION['user_id'];
+        $db = Flight::db();
+        (new PaiementLoyer($db))->refreshRetards();
+        $active = (new Contrat($db))->getActifClient($userId);
+        $bien = $active->id ? (new Bien($db))->getById($active->bien_id) : null;
+        page('client/dashboard', [
+            'title' => 'Mon logement',
+            'sectionTitle' => 'Mon logement',
+            'section' => 'logement',
+            'active' => $active,
+            'activeBien' => $bien,
+        ]);
     }
 
     public function visites()
     {
-        $this->dashboard('visites');
+        $userId = $_SESSION['user_id'];
+        $db = Flight::db();
+        (new PaiementLoyer($db))->refreshRetards();
+        $visites = (new Visite($db))->getByClient($userId);
+        page('client/dashboard', [
+            'title' => 'Mes visites',
+            'sectionTitle' => 'Mes visites',
+            'section' => 'visites',
+            'visites' => $visites,
+        ]);
     }
 
     public function loyers()
     {
-        $this->dashboard('loyers');
+        $userId = $_SESSION['user_id'];
+        $paiement = new PaiementLoyer(Flight::db());
+        $paiement->refreshRetards();
+        page('client/dashboard', [
+            'title' => 'Mes loyers',
+            'sectionTitle' => 'Mes loyers',
+            'section' => 'loyers',
+            'loyers' => $paiement->getByClient($userId),
+            'totalDu' => $paiement->getTotalClient($userId),
+        ]);
     }
 
     public function incidents()
     {
-        $this->dashboard('incidents');
+        $userId = $_SESSION['user_id'];
+        $db = Flight::db();
+        (new PaiementLoyer($db))->refreshRetards();
+        $active = (new Contrat($db))->getActifClient($userId);
+        $incidents = (new Incident($db))->getByClient($userId);
+        page('client/dashboard', [
+            'title' => 'Mes incidents',
+            'sectionTitle' => 'Mes incidents',
+            'section' => 'incidents',
+            'active' => $active,
+            'incidents' => $incidents,
+        ]);
     }
 
-    public function dashboard($section = 'overview')
+    public function dashboard()
     {
-        $titles = ['overview' => 'Mon espace', 'logement' => 'Mon logement', 'visites' => 'Mes visites', 'loyers' => 'Mes loyers', 'incidents' => 'Mes incidents'];
-        $db = Flight::db();
         $userId = $_SESSION['user_id'];
+        $db = Flight::db();
         $paiement = new PaiementLoyer($db);
         $paiement->refreshRetards();
         $active = (new Contrat($db))->getActifClient($userId);
         $bien = $active->id ? (new Bien($db))->getById($active->bien_id) : null;
         page('client/dashboard', [
-            'title' => $titles[$section],
-            'sectionTitle' => $titles[$section],
-            'section' => $section,
+            'title' => 'Mon espace',
+            'sectionTitle' => 'Mon espace',
+            'section' => 'overview',
             'visites' => (new Visite($db))->getByClient($userId),
             'active' => $active,
             'activeBien' => $bien,
-            'loyers' => $paiement->getByClient($userId),
-            'incidents' => (new Incident($db))->getByClient($userId),
             'totalDu' => $paiement->getTotalClient($userId),
         ]);
     }
