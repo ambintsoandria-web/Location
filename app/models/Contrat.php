@@ -33,6 +33,7 @@ class Contrat extends ActiveRecord
             $data['statut'],
             $id
         ]);
+        
     }
     public static function supprimer(int $id): bool
     {
