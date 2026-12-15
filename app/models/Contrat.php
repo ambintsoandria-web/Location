@@ -44,7 +44,9 @@ class Contrat extends ActiveRecord
     public static function trouver(int $id)
     {
         $DBH = Flight::db();
-        return $DBH->fetchRow("SELECT * FROM contrats WHERE id = ?", [$id]);
+        $stmt = $DBH->prepare("SELECT * FROM contrats WHERE id = ?");
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
     public static function modifier(int $id, array $data): bool
     {
@@ -70,6 +72,76 @@ class Contrat extends ActiveRecord
         $DBH = Flight::db();
         $stmt = $DBH->prepare("DELETE FROM contrats WHERE id = ?");
         return $stmt->execute([$id]);
+    }
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+
+        if (!isset($data['bien_id'])) {
+            $erreurs['bien_id'] = 'obligatoire';
+        } else {
+            $stmt = Flight::db()->prepare("SELECT 1 FROM biens WHERE id = ? LIMIT 1");
+            $stmt->execute([$data['bien_id']]);
+            $exists = (bool) $stmt->fetchColumn();
+            if (!$exists) {
+                $erreurs['bien_id'] = 'inexistant';
+            }
+        }
+
+        if (!isset($data['locataire_id'])) {
+            $erreurs['locataire_id'] = 'obligatoire';
+        } else {
+            $stmt = Flight::db()->prepare("SELECT 1 FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$data['locataire_id']]);
+            $exists = (bool) $stmt->fetchColumn();
+            if (!$exists) {
+                $erreurs['locataire_id'] = 'inexistant';
+            }
+        }
+
+        if (!isset($data['agent_id'])) {
+            $erreurs['agent_id'] = 'obligatoire';
+        } else {
+            $stmt = Flight::db()->prepare("SELECT 1 FROM users WHERE id = ? LIMIT 1");
+            $stmt->execute([$data['agent_id']]);
+            $exists = (bool) $stmt->fetchColumn();
+            if (!$exists) {
+                $erreurs['agent_id'] = 'inexistant';
+            }
+        }
+
+        if (!isset($data['date_debut'])) {
+            $erreurs['date_debut'] = 'obligatoire';
+        } else if (!valid_date($data['date_debut'])) {
+            $erreurs['date_debut'] = 'format invalide';
+        }
+
+        if (isset($data['date_fin'])) {
+            if (!valid_date($data['date_fin'])) {
+                $erreurs['date_fin'] = 'format invalide';
+            }
+            else if ($data['date_debut'] >= $data['date_fin']) {
+                $erreurs['date_fin'] = 'doit être après date_debut';
+            }
+        }
+
+        if (isset($data['jour_echeance']) && is_int($data['jour_echeance']) && !(1 <= $data['jour_echeance'] && $data['jour_echeance'] <= 28)) {
+            $erreurs['jour_echeance'] = 'nombre entre 1 et 28 attendu';
+        }
+
+        if (!isset($data['loyer_fixe']) || !valid_amount($data['loyer_fixe'])) {
+            $erreurs['loyer_fixe'] = 'entier positif attendu';
+        }
+
+        if (isset($data['caution_versee']) && !valid_amount($data['caution_versee'], true)) {
+            $erreurs['caution_versee'] = 'entier positif attendu';
+        }
+
+        if (isset($data['statut']) && !in_array($data['statut'], ['ACTIF', 'TERMINE', 'RESILIE'])) {
+            $erreurs['caution_versee'] = 'invalide';
+        }
+
+        return $erreurs;
     }
 
     public function getActifBien($bien_id)
