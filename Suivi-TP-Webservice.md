@@ -99,7 +99,22 @@ Content-Type: application/json
 ### Partie 5 — Validation (400)
 
 ```
-(commande + réponse)
+curl -i -X POST http://localhost:8000/api/v1/contrats \
+  -H "Content-Type: application/json" -d '{"bien_id":999999,"locataire_id":999999,"agent_id":999999,"date_debut":"2026-10-30","date_fin":"2026-10-20","jour_echeance":30,"loyer_fixe":-5,"caution_versee":-5,"statut":"INVALIDE"}'
+
+HTTP/1.1 404 Not Found
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:47:32 GMT
+Connection: close
+X-Powered-By: PHP/8.5.12
+Set-Cookie: tracy-session=5974a3f9bc; expires=Wed, 15 Dec 2027 14:47:32 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: location_session=e0c41c46510f99a93759be2b22864497; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-Type: application/json
+
+{"erreur":"bien_id : inexistant ; locataire_id : inexistant ; agent_id : inexistant ; date_fin : doit \u00eatre apr\u00e8s date_debut ; jour_echeance : nombre entre 1 et 28 attendu ; loyer_fixe : entier positif attendu ; caution_versee : invalide"}
 ```
 
 ### Partie 7 — Liste v2 avec pagination et filtre
