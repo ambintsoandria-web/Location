@@ -17,11 +17,11 @@
 | 1 | Isoler le modèle | Fait | 10min | 2ae6089548f12e63e030a1d41dc0968915bd0a4b |
 | 2 | Première route API v1 | Fait | 10min | f515e406c6dd6e789300fceb606dd20743db8257 |
 | 3 | Codes HTTP et erreurs JSON | Fait | 10min | 61780b87b9a4b095e6d5425a94bd3f965060d889 |
-| 4 | POST, PUT, DELETE | Fait | 10min | |
-| 5 | Validation et format d'erreur v1 | Fait | 20min | |
-| 6 | Pourquoi versionner (exercice) | Fait | 10min | |
+| 4 | POST, PUT, DELETE | Fait | 10min | 43f1a2272f29efebd0f5387aadd30dc9af1dc1b2 |
+| 5 | Validation et format d'erreur v1 | Fait | 20min | 13c5ad8ce4969f9d42fc8d4d25267c4942a1dd02 |
+| 6 | Pourquoi versionner (exercice) | Fait | 10min | 0676537e6c9b3bad5c0dc15f9a1b1e91f568f2d4 |
 | 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | Fait | 10min | |
+| 8 | Dépréciation de la v1 | Fait | 10min | a090febafcaa62fa65c512023a3d10de7b959c8e |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -48,7 +48,7 @@ Cache-Control: no-store, no-cache, must-revalidate
 Pragma: no-cache
 Content-Type: application/json
 
-[]
+[{"id":1,"numero_bail":"BAIL-2026-001","bien_id":1,"locataire_id":4,"agent_id":2,"date_debut":"2026-08-01","date_fin":"2027-07-31","jour_echeance":5,"loyer_fixe":1500000,"caution_versee":1500000,"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":4,"numero_bail":"BAIL-2026-004","bien_id":4,"locataire_id":7,"agent_id":2,"date_debut":"2026-09-15","date_fin":"2028-09-14","jour_echeance":15,"loyer_fixe":2200000,"caution_versee":2200000,"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":5,"numero_bail":"BAIL-2026-005","bien_id":5,"locataire_id":8,"agent_id":3,"date_debut":"2026-10-01","date_fin":null,"jour_echeance":5,"loyer_fixe":900000,"caution_versee":900000,"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":6,"numero_bail":"BAIL-2026-006","bien_id":7,"locataire_id":4,"agent_id":3,"date_debut":"2026-11-01","date_fin":"2027-10-31","jour_echeance":8,"loyer_fixe":2800000,"caution_versee":2800000,"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":9,"numero_bail":"BAIL-2026-099","bien_id":2,"locataire_id":6,"agent_id":3,"date_debut":"2026-12-15","date_fin":null,"jour_echeance":10,"loyer_fixe":1800000,"caution_versee":1800000,"statut":"ACTIF","created_at":"2026-12-15 08:12:58"}]
 ```
 
 ### Partie 3 — 404 JSON
@@ -93,7 +93,90 @@ Content-Type: application/json
 ### Partie 4 — POST / PUT / DELETE
 
 ```
-(commandes + codes de statut obtenus)
+curl -i -X POST http://localhost:8000/api/v1/contrats \
+  -H "Content-Type: application/json" \
+  -d '{
+    "numero_bail": "BAIL-DEMO-001",
+    "bien_id": 1,
+    "locataire_id": 5,
+    "agent_id": 2,
+    "date_debut": "2026-12-15",
+    "jour_echeance": 5,
+    "loyer_fixe": 650000,
+    "caution_versee": 1300000
+  }'
+
+HTTP/1.1 201 Created
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:35:09 GMT
+Connection: close
+X-Powered-By: PHP/8.5.12
+Set-Cookie: tracy-session=b80bd0b09d; expires=Wed, 15 Dec 2027 15:35:09 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: location_session=ae022dd72f00874b66f96c6bbed204f7; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Location: /api/v1/contrats/10
+Content-Type: application/json
+
+{"id":10}
+```
+
+```
+curl -i -X PUT http://localhost:8000/api/v1/contrats/10 \
+  -H "Content-Type: application/json" \
+  -d '{
+    "numero_bail": "BAIL-DEMO-001",
+    "bien_id": 1,
+    "locataire_id": 5,
+    "agent_id": 2,
+    "date_debut": "2026-12-15",
+    "jour_echeance": 10,
+    "loyer_fixe": 700000,
+    "caution_versee": 1300000,
+    "statut": "ACTIF"
+  }'
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:35:54 GMT
+Connection: close
+X-Powered-By: PHP/8.5.12
+Set-Cookie: tracy-session=a8ab5cd1c1; expires=Wed, 15 Dec 2027 15:35:54 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: location_session=1aba8c94c7651be417be80cd059e4860; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
+{"message":"Contrat modifi\u00e9","id":10}
+```
+
+```
+curl -i -X DELETE http://localhost:8000/api/v1/contrats/10
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 09:37:40 GMT
+Connection: close
+X-Powered-By: PHP/8.5.12
+Set-Cookie: tracy-session=3fc2cb60ca; expires=Wed, 15 Dec 2027 15:37:40 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: location_session=74c3a251f88b447f4b9b68df95c5cf75; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
+
+{"message":"Contrat supprim\u00e9","id":10}
 ```
 
 ### Partie 5 — Validation (400)
@@ -102,7 +185,7 @@ Content-Type: application/json
 curl -i -X POST http://localhost:8000/api/v1/contrats \
   -H "Content-Type: application/json" -d '{"bien_id":999999,"locataire_id":999999,"agent_id":999999,"date_debut":"2026-10-30","date_fin":"2026-10-20","jour_echeance":30,"loyer_fixe":-5,"caution_versee":-5,"statut":"INVALIDE"}'
 
-HTTP/1.1 404 Not Found
+HTTP/1.1 400 Bad Request
 Host: localhost:8000
 Date: Tue, 15 Dec 2026 08:47:32 GMT
 Connection: close
