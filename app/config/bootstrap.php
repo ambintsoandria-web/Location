@@ -1,5 +1,5 @@
 <?php
-
+use App\api\Reponse;
 /*
  * This is the file called bootstrap who's job is to make sure that all the
  * required services, plugins, connections, etc. are loaded and ready to go
@@ -7,7 +7,7 @@
  */
 $ds = DIRECTORY_SEPARATOR;
 require(__DIR__ . $ds . '..' . $ds . '..' . $ds . 'vendor' . $ds . 'autoload.php');
-if(file_exists(__DIR__. $ds . 'config.php') === false) {
+if (file_exists(__DIR__ . $ds . 'config.php') === false) {
 	Flight::halt(500, 'Config file not found. Please create a config.php file in the app/config directory to get started.');
 }
 
@@ -60,10 +60,15 @@ require(__DIR__ . '/../api/routes.php');
 require('routes.php');
 
 $app->map('notFound', function () {
-	page('error', [
-		'title' => traduire('error.page_not_found_title'),
-		'message' => traduire('error.page_not_found_message'),
-	], 404);
+	if (str_starts_with(Flight::request()->url, '/api')) {
+		Reponse::erreur('Route introuvable', 404);
+	} else {
+		// page 404 HTML existante
+		page('error', [
+			'title' => traduire('error.page_not_found_title'),
+			'message' => traduire('error.page_not_found_message'),
+		], 404);
+	}
 });
 
 // At this point, your app should have all the instructions it needs and it'll

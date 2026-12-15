@@ -4,6 +4,7 @@ namespace app\api\v1;
 
 use Flight;
 use App\Model\Contrat;
+use App\api\Reponse;
 
 class ContratControllerV1
 {
@@ -13,9 +14,13 @@ class ContratControllerV1
         Flight::json($liste);
     }
 
-    public static function lire(int $id): void
+    public static function lire($id): void
     {
-        $contrat = Contrat::trouver($id);
+        $contrat = Contrat::trouver((int) $id);
+        if (!$contrat) {
+            Reponse::erreur('Contrat introuvable', 404);
+            return;
+        }
         Flight::json($contrat);
     }
 }
