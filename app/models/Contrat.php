@@ -2,6 +2,7 @@
 namespace App\Model;
 use Flight;
 use flight\ActiveRecord;
+use PDO;
 
 class Contrat extends ActiveRecord
 {
@@ -11,6 +12,12 @@ class Contrat extends ActiveRecord
     {
         $this->db = $db;
         parent::__construct($db, 'contrats');
+    }
+    public static function lister(): array
+    {
+        $pdo = Flight::db();
+        return $pdo->query('SELECT * FROM contrats ORDER BY id')
+                   ->fetchAll(PDO::FETCH_ASSOC);
     }
     public static function trouver(int $id)
     {
@@ -33,7 +40,7 @@ class Contrat extends ActiveRecord
             $data['statut'],
             $id
         ]);
-        
+
     }
     public static function supprimer(int $id): bool
     {

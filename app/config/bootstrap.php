@@ -36,14 +36,14 @@ foreach (glob(__DIR__ . '/../models/*.php') as $modelFile) {
  * Need caching? You can setup a Redis service
  * Need to send email? You can setup a mailgun/sendgrid/whatever service to send emails.
  * Need to send SMS? You can setup a Twilio service.
- * 
+ *
  * All the services and how they are configured are setup in the services file.
  * In many cases, services are all attached to something called a "services container"
  * or more simply, a "container". The container manages if you should share the same
  * service, or if you should create a new instance of the service every time you need it.
  * That's a discussion for another day. Suffice to say, that Flight has a basic concept
  * of a services container by registering classes to the Engine class.
- */ 
+ */
 require('services.php');
 
 // Whip out the ol' router and we'll pass that to the routes file
@@ -53,9 +53,10 @@ $router = $app->router();
  * Load the routes file. the $router variable above is passed into the routes.php
  * file below so that you can define routes in that file.
  * A route is really just a URL, but saying route makes you sound cooler.
- * When someone hits that URL, you point them to a function or method 
+ * When someone hits that URL, you point them to a function or method
  * that will handle the request.
  */
+require(__DIR__ . '/../api/routes.php');
 require('routes.php');
 
 $app->map('notFound', function () {
@@ -70,7 +71,7 @@ $app->map('notFound', function () {
 $app->start();
 /*
  .----..---.  .--.  .----.  .---.     .---. .-. .-.  .--.  .---.    .----. .-. .-..----. .----..-.  .-.
-{ {__ {_   _}/ {} \ | {}  }{_   _}   {_   _}| {_} | / {} \{_   _}   | {}  }| { } || {}  }| {}  }\ \/ / 
-.-._} } | | /  /\  \| .-. \  | |       | |  | { } |/  /\  \ | |     | .--' | {_} || .--' | .--'  }  {  
-`----'  `-' `-'  `-'`-' `-'  `-'       `-'  `-' `-'`-'  `-' `-'     `-'    `-----'`-'    `-'     `--'  
+{ {__ {_   _}/ {} \ | {}  }{_   _}   {_   _}| {_} | / {} \{_   _}   | {}  }| { } || {}  }| {}  }\ \/ /
+.-._} } | | /  /\  \| .-. \  | |       | |  | { } |/  /\  \ | |     | .--' | {_} || .--' | .--'  }  {
+`----'  `-' `-'  `-'`-' `-'  `-'       `-'  `-' `-'`-'  `-' `-'     `-'    `-----'`-'    `-'     `--'
 */
