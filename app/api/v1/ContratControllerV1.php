@@ -8,11 +8,26 @@ use App\api\Reponse;
 
 class ContratControllerV1
 {
+    public static function presenter(array $c)
+    {
+        return $c;
+    }
     public function modifier($id): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $erreurs = Contrat::valider($data);
+        if (!empty($erreurs)) {
+            $msg = implode(' ; ', array_map(
+                fn($key, $value) => "$key : $value",
+                array_keys($erreurs),
+                $erreurs
+            ));;
+            Reponse::erreur($msg, 404);
             return;
         }
 
@@ -34,31 +49,35 @@ class ContratControllerV1
     }
     public function create()
     {
-
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
 
-        if (empty($data['visite_id']) || empty($data['agent_id']) || empty($data['date_debut'])) {
-            Reponse::erreur('Champs obligatoires manquants', 400);
+        $erreurs = Contrat::valider($data);
+        if (!empty($erreurs)) {
+            $msg = implode(' ; ', array_map(
+                fn($key, $value) => "$key : $value",
+                array_keys($erreurs),
+                $erreurs
+            ));;
+            Reponse::erreur($msg, 404);
             return;
         }
 
         try {
             $db = Flight::db();
-            (new Contrat($db))->creerDepuisVisite(
-                (int) $data['visite_id'],
-                (int) $data['agent_id'],
+            $contrat = (new Contrat($db))->createContrat(
+                $data['bien_id'],
+                $data['locataire_id'],
+                $data['agent_id'],
                 $data['date_debut'],
-                (int) ($data['jour_echeance'] ?? 5),
-                (float) ($data['loyer_fixe'] ?? 0),
-                (float) ($data['caution_versee'] ?? 0)
+                $data['jour_echeance'] ?? 5,
+                $data['loyer_fixe'],
+                $data['caution_versee'] ?? 0
             );
-
-            $id = $db->query("SELECT MAX(id) FROM contrats")->fetchColumn();
-
+            $id = $contrat->id;
             Flight::response()->header('Location', "/api/v1/contrats/$id");
             Flight::json(['id' => (int) $id], 201);
         } catch (\Throwable $error) {
