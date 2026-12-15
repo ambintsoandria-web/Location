@@ -20,9 +20,9 @@
 | 4 | POST, PUT, DELETE | Fait | 10min | 43f1a2272f29efebd0f5387aadd30dc9af1dc1b2 |
 | 5 | Validation et format d'erreur v1 | Fait | 20min | 13c5ad8ce4969f9d42fc8d4d25267c4942a1dd02 |
 | 6 | Pourquoi versionner (exercice) | Fait | 10min | 0676537e6c9b3bad5c0dc15f9a1b1e91f568f2d4 |
-| 7 | Version 2 | À faire | | |
+| 7 | Version 2 | Fait | 20min | 598f5488bd5adf955508b096085158b2f084b151 |
 | 8 | Dépréciation de la v1 | Fait | 10min | a090febafcaa62fa65c512023a3d10de7b959c8e |
-| 9 | Documentation | À faire | | |
+| 9 | Documentation | Fait | 20min | d8c823e67ffd6aac0b4225bf581a97e71bce62e8 |
 | 10 | Facultatif | À faire | | |
 
 ---
@@ -203,7 +203,15 @@ Content-Type: application/json
 ### Partie 7 — Liste v2 avec pagination et filtre
 
 ```
-(commande + réponse)
+curl -s "http://localhost:8000/api/v2/contrats?page=1&limite=3&statut=ACTIF"
+
+{"data":[{"id":1,"numero_contrat":"BAIL-2026-001","bien_id":1,"locataire_id":4,"agent_id":2,"date_contrat":"2026-08-01","date_fin":"2027-07-31","jour_echeance":5,"loyer_fixe":{"valeur":1500000,"devise":"MGA"},"caution_versee":{"valeur":1500000,"devise":"MGA"},"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":4,"numero_contrat":"BAIL-2026-004","bien_id":4,"locataire_id":7,"agent_id":2,"date_contrat":"2026-09-15","date_fin":"2028-09-14","jour_echeance":15,"loyer_fixe":{"valeur":2200000,"devise":"MGA"},"caution_versee":{"valeur":2200000,"devise":"MGA"},"statut":"ACTIF","created_at":"2026-12-15 07:43:11"},{"id":5,"numero_contrat":"BAIL-2026-005","bien_id":5,"locataire_id":8,"agent_id":3,"date_contrat":"2026-10-01","date_fin":null,"jour_echeance":5,"loyer_fixe":{"valeur":900000,"devise":"MGA"},"caution_versee":{"valeur":900000,"devise":"MGA"},"statut":"ACTIF","created_at":"2026-12-15 07:43:11"}],"meta":{"page":1,"limite":3,"total":5}}
+```
+
+```
+curl -s  http://localhost:8000/api/v1/contrats
+
+[{"id":1,"0":1,"numero_bail":"BAIL-2026-001","1":"BAIL-2026-001","bien_id":1,"2":1,"locataire_id":4,"3":4,"agent_id":2,"4":2,"date_debut":"2026-08-01","5":"2026-08-01","date_fin":"2027-07-31","6":"2027-07-31","jour_echeance":5,"7":5,"loyer_fixe":1500000,"8":1500000,"caution_versee":1500000,"9":1500000,"statut":"ACTIF","10":"ACTIF","created_at":"2026-12-15 07:43:11","11":"2026-12-15 07:43:11"},{"id":4,"0":4,"numero_bail":"BAIL-2026-004","1":"BAIL-2026-004","bien_id":4,"2":4,"locataire_id":7,"3":7,"agent_id":2,"4":2,"date_debut":"2026-09-15","5":"2026-09-15","date_fin":"2028-09-14","6":"2028-09-14","jour_echeance":15,"7":15,"loyer_fixe":2200000,"8":2200000,"caution_versee":2200000,"9":2200000,"statut":"ACTIF","10":"ACTIF","created_at":"2026-12-15 07:43:11","11":"2026-12-15 07:43:11"},{"id":5,"0":5,"numero_bail":"BAIL-2026-005","1":"BAIL-2026-005","bien_id":5,"2":5,"locataire_id":8,"3":8,"agent_id":3,"4":3,"date_debut":"2026-10-01","5":"2026-10-01","date_fin":null,"6":null,"jour_echeance":5,"7":5,"loyer_fixe":900000,"8":900000,"caution_versee":900000,"9":900000,"statut":"ACTIF","10":"ACTIF","created_at":"2026-12-15 07:43:11","11":"2026-12-15 07:43:11"},{"id":6,"0":6,"numero_bail":"BAIL-2026-006","1":"BAIL-2026-006","bien_id":7,"2":7,"locataire_id":4,"3":4,"agent_id":3,"4":3,"date_debut":"2026-11-01","5":"2026-11-01","date_fin":"2027-10-31","6":"2027-10-31","jour_echeance":8,"7":8,"loyer_fixe":2800000,"8":2800000,"caution_versee":2800000,"9":2800000,"statut":"ACTIF","10":"ACTIF","created_at":"2026-12-15 07:43:11","11":"2026-12-15 07:43:11"},{"id":9,"0":9,"numero_bail":"BAIL-2026-099","1":"BAIL-2026-099","bien_id":2,"2":2,"locataire_id":6,"3":6,"agent_id":3,"4":3,"date_debut":"2026-12-15","5":"2026-12-15","date_fin":null,"6":null,"jour_echeance":10,"7":10,"loyer_fixe":1800000,"8":1800000,"caution_versee":1800000,"9":1800000,"statut":"ACTIF","10":"ACTIF","created_at":"2026-12-15 08:12:58","11":"2026-12-15 08:12:58"}]
 ```
 
 ### Partie 8 — En-têtes de dépréciation sur la v1
@@ -262,12 +270,12 @@ Un changement qui aurait pu être ajouté à la v1 sans la casser est l'ajout d'
 
 | Appel testé | Réponse identique avant/après la v2 ? (oui/non) | Si non, correction apportée |
 |-------------|-----------------------------------------------|-----------------------------|
-| Liste | | |
-| Un élément | | |
-| Élément inexistant (404) | | |
-| Création | | |
-| Validation (400) | | |
-| Suppression | | |
+| Liste | oui | |
+| Un élément | oui | |
+| Élément inexistant (404) | oui | |
+| Création | oui | |
+| Validation (400) | oui | |
+| Suppression | oui | |
 
 ---
 
@@ -275,9 +283,7 @@ Un changement qui aurait pu être ajouté à la v1 sans la casser est l'ajout d'
 
 | Partie | Difficulté | Solution trouvée (ou question restée ouverte) |
 |--------|------------|-----------------------------------------------|
-| | | |
-| | | |
-| | | |
+| api/routes.php | Ce n’était pas évident où il fallait l’appeler | Il fallait revoir tout le parcours d’une requête à partir de public/index.php |
 
 ---
 
@@ -287,22 +293,21 @@ L'IA est autorisée. Notez chaque usage significatif.
 
 | Partie | Outil utilisé | Demande formulée (résumé) | Réponse utilisée telle quelle, adaptée ou rejetée ? | Vérification faite (test, lecture, curl) |
 |--------|---------------|---------------------------|------------------------------------------------------|-------------------------------------------|
-| | | | | |
-| | | | | |
-| | | | | |
+| Documentation de l’API | ChatGPT | Génération de la documentation | Adaptée | Vérification du résultat |
+| Aide pour le codage | ChatGPT | Questions sur l’utilisation des fonctions PHP et Flight | Adaptée | Lecture du code et test |
 
 Question : citez une proposition de l'IA que vous avez dû corriger, et expliquez l'erreur.
 
-…
+Les propositions ne sont pas toujours cohérents avec notre base de données, et il fallait alors les adapter.
 
 ---
 
 ## 8. Répartition du travail dans le binôme
 
-| Membre | Parties principalement réalisées | Parties relues ou testées pour l'autre |
-|--------|----------------------------------|----------------------------------------|
-| | | |
-| | | |
+| Membre | Travaux principalement réalisés | Travaux relus ou testés pour l'autre |
+|--------|----------------------------------|-------------------------------------|
+| Étudiant 1 | Extraction du modèle Commande, gestion des erreurs HTTP, création des routes POST/PUT/DELETE, étude de la compatibilité, création de la version 2 avec pagination et présentateurs. | Routes de lecture API, validation des données, middleware de dépréciation et documentation. |
+| Étudiant 2 | Création des routes API GET, gestion de la lecture des commandes, validation des données, middleware de dépréciation et documentation de l'API. | Modèle, gestion des erreurs HTTP, routes d'écriture et versionnement de l'API. |
 
 ---
 
@@ -310,10 +315,10 @@ Question : citez une proposition de l'IA que vous avez dû corriger, et explique
 
 **Trois notions retenues :**
 
-1. …
-2. …
-3. …
+1. La séparation entre le modèle, les contrôleurs et les routes permet d'avoir un code mieux organisé et plus facile à maintenir.
+2. Les codes HTTP permettent d'indiquer clairement le résultat d'une requête API, tandis que JSON facilite l'échange de données.
+3. Le versionnement permet de faire évoluer une API sans perturber les applications qui utilisent encore une ancienne version.
 
-**Une chose à améliorer dans votre API si vous aviez deux heures de plus :**
+**Une chose à améliorer dans notre API si nous avions deux heures de plus :**
 
-…
+Nous aimerions renforcer la sécurité de l'API avec un système d'authentification.
