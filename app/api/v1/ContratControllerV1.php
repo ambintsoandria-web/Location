@@ -27,7 +27,7 @@ class ContratControllerV1
                 array_keys($erreurs),
                 $erreurs
             ));;
-            Reponse::erreur($msg, 404);
+            Reponse::erreur($msg, 400);
             return;
         }
 
@@ -62,7 +62,7 @@ class ContratControllerV1
                 array_keys($erreurs),
                 $erreurs
             ));;
-            Reponse::erreur($msg, 404);
+            Reponse::erreur($msg, 400);
             return;
         }
 
