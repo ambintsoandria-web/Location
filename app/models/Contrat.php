@@ -1,5 +1,6 @@
 <?php
 namespace App\Model;
+use Flight;
 use flight\ActiveRecord;
 
 class Contrat extends ActiveRecord
@@ -10,6 +11,34 @@ class Contrat extends ActiveRecord
     {
         $this->db = $db;
         parent::__construct($db, 'contrats');
+    }
+    public static function trouver(int $id)
+    {
+        $DBH = Flight::db();
+        return $DBH->fetchRow("SELECT * FROM contrats WHERE id = ?", [$id]);
+    }
+    public static function modifier(int $id, array $data): bool
+    {
+        $DBH = Flight::db();
+        $stmt = $DBH->prepare("UPDATE contrats SET numero_bail = ?, bien_id = ?, locataire_id = ?, agent_id = ?, date_debut = ?, jour_echeance = ?, loyer_fixe = ?, caution_versee = ?, statut = ? WHERE id = ?");
+        return $stmt->execute([
+            $data['numero_bail'],
+            $data['bien_id'],
+            $data['locataire_id'],
+            $data['agent_id'],
+            $data['date_debut'],
+            $data['jour_echeance'],
+            $data['loyer_fixe'],
+            $data['caution_versee'],
+            $data['statut'],
+            $id
+        ]);
+    }
+    public static function supprimer(int $id): bool
+    {
+        $DBH = Flight::db();
+        $stmt = $DBH->prepare("DELETE FROM contrats WHERE id = ?");
+        return $stmt->execute([$id]);
     }
 
     public function getActifBien($bien_id)
