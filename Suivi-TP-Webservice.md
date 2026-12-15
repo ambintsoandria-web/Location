@@ -120,12 +120,12 @@ Content-Type: application/json
 
 | # | Changement | Compatible ou cassant | Justification (1 phrase) |
 |---|------------|-----------------------|--------------------------|
-| 1 | Ajouter le champ `email` | | |
-| 2 | Renommer `date_cmd` en `date_commande` | | |
-| 3 | Passer `montant` à un objet `{valeur, devise}` | | |
-| 4 | Ajouter le paramètre facultatif `?statut=` | | |
-| 5 | Entourer la liste d'un objet `{ "data": [...] }` | | |
-| 6 | Renvoyer 404 au lieu d'une liste vide | | |
+| 1 | Ajouter le champ `email` |Compatible| Le client prends le serveur renvoi juste des données et meme si l'user ne le prend pas ca n'a aucun impact car ce sont des données à traiter ou pas |
+| 2 | Renommer `date_cmd` en `date_commande` |cassant| il se peut que des requetes utilisent ce champ et cela peut affecter les clients qui s'appuient sur l'ancien nom |
+| 3 | Passer `montant` à un objet `{valeur, devise}` |cassant| cela modifie la structure des données renvoyées et peut affecter les clients qui s'appuient sur l'ancienne structure |
+| 4 | Ajouter le paramètre facultatif `?statut=` |Compatible| L'ajout d'un paramètre facultatif ne change pas le comportement par défaut et est donc compatible |
+| 5 | Entourer la liste d'un objet `{ "data": [...] }` |cassant| cela modifie la structure des données renvoyées et peut affecter les clients qui s'appuient sur l'ancienne structure |
+| 6 | Renvoyer 404 au lieu d'une liste vide |cassant| cela change le comportement de l'API et peut affecter les clients qui s'appuient sur le comportement précédent |
 
 ---
 
