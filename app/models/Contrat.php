@@ -13,11 +13,33 @@ class Contrat extends ActiveRecord
         $this->db = $db;
         parent::__construct($db, 'contrats');
     }
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM contrats ORDER BY id')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $sql = "SELECT * FROM contrats";
+        $params = [];
+
+        if ($statut !== null && $statut !== '') {
+            $sql .= " WHERE statut = ?";
+            $params[] = strtoupper($statut);
+        }
+
+        if ($limite !== null) {
+            $sql .= " LIMIT ? OFFSET ?";
+            $params[] = $limite;
+            $params[] = $decalage;
+        }
+
+        return $pdo->fetchAll($sql, $params);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = Flight::db();
+        if ($statut !== null && $statut !== '') {
+            return (int) $pdo->fetchRow("SELECT COUNT(*) AS n FROM contrats WHERE statut = ?", [strtoupper($statut)])['n'];
+        }
+        return (int) $pdo->fetchRow("SELECT COUNT(*) AS n FROM contrats")['n'];
     }
     public static function trouver(int $id)
     {

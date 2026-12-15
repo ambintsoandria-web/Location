@@ -8,6 +8,10 @@ use App\api\Reponse;
 
 class ContratControllerV1
 {
+    public static function presenter(array $c)
+    {
+        return $c;
+    }
     public function modifier($id): void
     {
         $data = json_decode(Flight::request()->getBody(), true);
@@ -34,7 +38,6 @@ class ContratControllerV1
     }
     public function create()
     {
-
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);

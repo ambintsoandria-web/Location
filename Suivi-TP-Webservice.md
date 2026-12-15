@@ -136,17 +136,13 @@ Content-Type: application/json
 L’API renvoie une liste vide. C’est du JSON valide.
 
 **Partie 7 — Pourquoi n'est-il pas nécessaire de dupliquer le SQL entre la v1 et la v2 ?**
-
-…
+Il n'est pas nécessaire de dupliquer le SQL entre la v1 et la v2 car les deux versions peuvent partager le même modèle de données et les mêmes requêtes SQL. La logique de présentation des données peut être différente, mais la récupération des données reste identique.
 
 **Partie 7 — Où modifier le code si une nouvelle règle de validation apparaît ? Combien de fichiers sont concernés ?**
 
-…
-
+La modification du code pour une nouvelle règle de validation se ferait dans le contrôleur de l'API, plus précisément dans la méthode qui gère la création ou la mise à jour des ressources. Le nombre de fichiers concernés dépend de l'architecture de l'application, mais généralement, cela pourrait impliquer le fichier du contrôleur correspondant à la ressource concernée et éventuellement le modèle si la validation est effectuée au niveau du modèle.
 **Partie 7 — Quel changement du cahier aurait pu être ajouté à la v1 sans la casser ? Pourquoi ne l'a-t-on pas fait ?**
-
-…
-
+Un changement qui aurait pu être ajouté à la v1 sans la casser est l'ajout d'un champ facultatif dans la réponse JSON, par exemple un champ "description" pour les contrats. Cela n'aurait pas cassé la compatibilité car les clients existants ignoreraient simplement ce nouveau champ s'ils ne l'utilisent pas. Cependant, cela n'a pas été fait probablement pour maintenir la simplicité de l'API et éviter d'introduire des champs qui ne sont pas encore nécessaires ou définis dans le cahier des charges initial.
 ---
 
 ## 5. Test de non-régression de la v1
