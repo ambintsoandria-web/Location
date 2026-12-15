@@ -17,7 +17,7 @@ class Contrat extends ActiveRecord
     {
         $pdo = Flight::db();
         return $pdo->query('SELECT * FROM contrats ORDER BY id')
-                   ->fetchAll(PDO::FETCH_ASSOC);
+            ->fetchAll(PDO::FETCH_ASSOC);
     }
     public static function trouver(int $id)
     {
@@ -28,19 +28,20 @@ class Contrat extends ActiveRecord
     {
         $DBH = Flight::db();
         $stmt = $DBH->prepare("UPDATE contrats SET numero_bail = ?, bien_id = ?, locataire_id = ?, agent_id = ?, date_debut = ?, jour_echeance = ?, loyer_fixe = ?, caution_versee = ?, statut = ? WHERE id = ?");
-        return $stmt->execute([
-            $data['numero_bail'],
-            $data['bien_id'],
-            $data['locataire_id'],
-            $data['agent_id'],
-            $data['date_debut'],
-            $data['jour_echeance'],
-            $data['loyer_fixe'],
-            $data['caution_versee'],
-            $data['statut'],
+        $stmt->execute([
+            $data['numero_bail'] ?? null,
+            $data['bien_id'] ?? null,
+            $data['locataire_id'] ?? null,
+            $data['agent_id'] ?? null,
+            $data['date_debut'] ?? null,
+            $data['jour_echeance'] ?? 5,
+            $data['loyer_fixe'] ?? null,
+            $data['caution_versee'] ?? 0,
+            $data['statut'] ?? 'ACTIF',
             $id
         ]);
 
+        return $stmt->rowCount() > 0;
     }
     public static function supprimer(int $id): bool
     {
