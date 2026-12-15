@@ -13,15 +13,15 @@
 
 | Partie | Intitulé | Statut | Temps passé (min) | Commit (hash court) |
 |--------|----------|--------|-------------------|---------------------|
-| 0 | Préparation | À faire | 10min | 6e122bd107882dd0363b6daca7365ab62ca3b24b |
-| 1 | Isoler le modèle | À faire | 10min | 2ae6089548f12e63e030a1d41dc0968915bd0a4b |
-| 2 | Première route API v1 | À faire | 10min | f515e406c6dd6e789300fceb606dd20743db8257 |
-| 3 | Codes HTTP et erreurs JSON | À faire | 10min | 61780b87b9a4b095e6d5425a94bd3f965060d889 |
-| 4 | POST, PUT, DELETE | À faire | | |
-| 5 | Validation et format d'erreur v1 | À faire | | |
-| 6 | Pourquoi versionner (exercice) | À faire | | |
+| 0 | Préparation | Fait | 10min | 6e122bd107882dd0363b6daca7365ab62ca3b24b |
+| 1 | Isoler le modèle | Fait | 10min | 2ae6089548f12e63e030a1d41dc0968915bd0a4b |
+| 2 | Première route API v1 | Fait | 10min | f515e406c6dd6e789300fceb606dd20743db8257 |
+| 3 | Codes HTTP et erreurs JSON | Fait | 10min | 61780b87b9a4b095e6d5425a94bd3f965060d889 |
+| 4 | POST, PUT, DELETE | Fait | 10min | |
+| 5 | Validation et format d'erreur v1 | Fait | 20min | |
+| 6 | Pourquoi versionner (exercice) | Fait | 10min | |
 | 7 | Version 2 | À faire | | |
-| 8 | Dépréciation de la v1 | À faire | | |
+| 8 | Dépréciation de la v1 | Fait | 10min | |
 | 9 | Documentation | À faire | | |
 | 10 | Facultatif | À faire | | |
 
@@ -126,7 +126,22 @@ Content-Type: application/json
 ### Partie 8 — En-têtes de dépréciation sur la v1
 
 ```
-(commande + en-têtes reçus)
+curl -i http://localhost:8000/api/v1/contrats | head -n 14
+
+HTTP/1.1 200 OK
+Host: localhost:8000
+Date: Tue, 15 Dec 2026 08:58:48 GMT
+Connection: close
+X-Powered-By: PHP/8.5.12
+Set-Cookie: tracy-session=365fff4f0b; expires=Wed, 15 Dec 2027 14:58:48 GMT; Max-Age=31557600; path=/; HttpOnly; SameSite=Lax
+Set-Cookie: location_session=c3e1fcceeb4c568e92dc1912a4329419; path=/; HttpOnly; SameSite=Lax
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Deprecation: true
+Sunset: Wed, 30 Jun 2027 23:59:59 GMT
+Link: </api/v2>; rel="successor-version"
+Content-Type: application/json
 ```
 
 ---
